@@ -1,0 +1,42 @@
+{
+  "name": "ai-news-channel",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Fully automated daily AI-news video channel: find the news, write the script, narrate, render and publish.",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "daily": "tsx src/cli.ts daily",
+    "produce": "tsx src/cli.ts produce",
+    "status": "tsx src/cli.ts status",
+    "demo": "tsx src/cli.ts demo",
+    "youtube:auth": "tsx src/publish/youtube-auth.ts",
+    "wix:setup": "tsx src/store/wix-setup.ts",
+    "studio": "remotion studio remotion/index.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "tsx --test test/*.test.ts"
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "^5.2.8",
+    "@fontsource-variable/jetbrains-mono": "^5.2.8",
+    "@mozilla/readability": "^0.6.0",
+    "@remotion/bundler": "4.0.548",
+    "@remotion/cli": "4.0.548",
+    "@remotion/media-utils": "4.0.548",
+    "@remotion/renderer": "4.0.548",
+    "fast-xml-parser": "^5.12.1",
+    "linkedom": "^0.18.15",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "remotion": "4.0.548",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/react": "^19.0.0",
+    "tsx": "^4.23.15",
+    "typescript": "^5.9.0"
+  }
+}

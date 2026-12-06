@@ -1,0 +1,43 @@
+{
+  "name": "The AI Signal",
+  "hostName": "Signal",
+  "tagline": "The AI news that matters, in minutes.",
+  "audience": "developers, builders and tech-curious professionals",
+  "timezone": "Asia/Jerusalem",
+  "storiesPerEpisode": 4,
+  "shortsPerEpisode": 2,
+  "lookbackHours": 36,
+  "maxCandidates": 60,
+  "voice": {
+    "id": "af_heart",
+    "speed": 1.0
+  },
+  "llm": {
+    "baseUrl": "https://models.github.ai/inference",
+    "models": [
+      "openai/gpt-4.1",
+      "openai/gpt-4o",
+      "openai/gpt-4.1-mini",
+      "openai/gpt-4o-mini"
+    ]
+  },
+  "approval": {
+    "required": true
+  },
+  "youtube": {
+    "autoUpload": true,
+    "apiProjectAudited": false,
+    "privacyStatus": "public",
+    "categoryId": "28",
+    "defaultLanguage": "en",
+    "uploadShorts": true
+  },
+  "brand": {
+    "background": "#060912",
+    "surface": "#0E1424",
+    "primary": "#7C5CFF",
+    "accent": "#22D3EE",
+    "text": "#F4F6FB",
+    "muted": "#8A93A8"
+  }
+}

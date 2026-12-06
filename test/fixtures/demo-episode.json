@@ -1,0 +1,63 @@
+{
+  "id": "demo",
+  "date": "2026-12-06",
+  "status": "approved",
+  "createdAt": "2026-12-06T05:00:00.000Z",
+  "updatedAt": "2026-12-06T05:00:00.000Z",
+  "factCheck": [],
+  "stories": [
+    {
+      "id": "demo1",
+      "title": "Example Labs releases Atlas 2, an open-weight coding model",
+      "url": "https://example.com/blog/atlas-2",
+      "source": "Example Labs",
+      "publishedAt": "2026-12-05T16:00:00.000Z",
+      "relatedUrls": [],
+      "sourceText": "Sample story used only to preview the video template.",
+      "lowConfidence": false
+    },
+    {
+      "id": "demo2",
+      "title": "Sample City pilots AI assistants for permit applications",
+      "url": "https://example.org/news/permits",
+      "source": "Example News",
+      "publishedAt": "2026-12-05T09:30:00.000Z",
+      "relatedUrls": [],
+      "sourceText": "Sample story used only to preview the video template.",
+      "lowConfidence": false
+    }
+  ],
+  "script": {
+    "episodeTitle": "DEMO: Template preview — sample stories only",
+    "description": "This is a template preview with invented sample stories. It is not real news.",
+    "tags": ["demo"],
+    "thumbnailText": "Template preview",
+    "intro": "Hi, I'm Signal, your AI news host. This is a template preview with two made-up sample stories, so you can see how the daily briefing looks and sounds.",
+    "segments": [
+      {
+        "storyId": "demo1",
+        "heading": "Atlas 2 targets coding tasks",
+        "narration": "First up, a sample story. Example Labs says its new Atlas 2 model is built for coding, and that the weights are open for anyone to download. In a real episode, this part would explain what was announced, who it is for, and what the company claims it can do, with every claim taken from the original source. Key details appear on screen as I mention them, and the captions follow my voice word by word. Since this story is invented for the preview, there are no real numbers here.",
+        "keyPoints": ["Sample open-weight coding model", "Weights available to download", "Claims checked against the source"],
+        "whyItMatters": "In a real episode, this line explains why the news matters to builders."
+      },
+      {
+        "storyId": "demo2",
+        "heading": "A city tests AI for permits",
+        "narration": "Second, another made-up example. A fictional city is testing an AI assistant that helps residents fill in permit applications. This segment shows how a second story is introduced, with its own source label, its own key points, and a short analysis at the end. Real episodes cover three to five stories in a few minutes, so viewers get the day's AI news fast.",
+        "keyPoints": ["Fictional city pilot", "Helps residents with forms", "Short analysis at the end"],
+        "whyItMatters": "Public services are a growing area for practical AI tools."
+      }
+    ],
+    "outro": "That's the preview. Real episodes are built automatically every morning from the day's biggest AI stories. Subscribe for tomorrow's briefing, and see the sources in the description.",
+    "shorts": [
+      {
+        "storyId": "demo1",
+        "title": "Template preview: vertical short",
+        "hook": "This is what a daily AI short looks like",
+        "narration": "This is what a daily AI short looks like. Each day the pipeline picks the most share-worthy story and turns it into a vertical video for YouTube Shorts, TikTok and Reels. The hook appears at the top, key points pop in as they are mentioned, and big captions follow the narration. This one uses an invented sample story. Follow for daily AI news.",
+        "keyPoints": ["Vertical 9:16 format", "Big readable captions", "Built automatically"]
+      }
+    ]
+  }
+}

@@ -1,0 +1,9 @@
+node_modules/
+work/
+out/
+models
+models/
+*.log
+.env
+.env.*
+test/still-check.ts

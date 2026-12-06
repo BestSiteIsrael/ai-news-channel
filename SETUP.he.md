@@ -1,0 +1,49 @@
+# הגדרה — מה נשאר לעשות פעם אחת
+
+המערכת כבר רצה ב-GitHub Actions: היא מוצאת חדשות, כותבת תסריט, בודקת עובדות, מקריינת ומרנדרת וידאו.
+שלושה דברים דורשים אותך, כי הם כוללים מפתחות וסיסמאות שרק אתה יוצר:
+
+## 1. חיבור ל-Wix (לוח האישורים) — 3 דקות
+
+1. היכנס ל-https://manage.wix.com/account/api-keys ← **Generate API Key**.
+2. שם: `ai-news-channel`. הרשאות: **Wix Data** (קריאה וכתיבה של CMS). בחר את האתר **The AI Signal**.
+3. העתק את המפתח.
+4. בריפו ב-GitHub: **Settings → Secrets and variables → Actions → New repository secret**
+   - שם: `WIX_API_KEY`, ערך: המפתח.
+
+המשתנה `WIX_SITE_ID` כבר מוגדר.
+
+**איך מאשרים פרק:** דשבורד Wix ← CMS ← **Episodes (control panel)** ← מסמנים ✔ ב-**Approved**.
+(עובד גם מאפליקציית Wix בטלפון.) תוך שעתיים לכל היותר הפרק מרונדר ומתפרסם.
+רוצה מיד? GitHub ← Actions ← **Produce** ← Run workflow ← מזהה הפרק (למשל `2026-12-06`).
+
+## 2. יוטיוב — העלאה אוטומטית (אופציונלי)
+
+**חשוב לדעת:** יוטיוב נועלת כ"פרטי" כל וידאו שהועלה דרך API של פרויקט שלא עבר את ה-Audit שלהם, ואין ערעור.
+לכן ההעלאה האוטומטית כבויה עד שתעבור Audit. בינתיים כל הקבצים מחכים ב-GitHub Release
+(Releases בריפו) עם קובץ `upload-info.txt` שכולל כותרת, תיאור ותגיות מוכנים להדבקה.
+
+כשתרצה להפעיל:
+1. https://console.cloud.google.com ← פרויקט חדש ← הפעל **YouTube Data API v3**.
+2. **OAuth consent screen**: External, והעבר ל-**In production** (אחרת הטוקן פג אחרי 7 ימים).
+3. **Credentials → Create OAuth client → Desktop app** ← העתק Client ID ו-Secret.
+4. במחשב: `YT_CLIENT_ID=... YT_CLIENT_SECRET=... npm run youtube:auth` ← אשר בדפדפן ← יודפס Refresh Token.
+5. הוסף ל-GitHub Secrets: `YT_CLIENT_ID`, `YT_CLIENT_SECRET`, `YT_REFRESH_TOKEN`.
+6. הגש Audit: https://support.google.com/youtube/contact/yt_api_form
+7. אחרי אישור: Settings ← Variables ← `YOUTUBE_API_AUDITED` = `true`.
+
+## 3. טיקטוק ואינסטגרם
+
+ה-API שלהם דורש אישור אפליקציה, אז בשלב הזה ההעלאה ידנית: הורד את קבצי ה-`short-*.mp4` מה-Release
+(אפשר מהטלפון) והעלה. הכיתוב המוכן נמצא ב-`upload-info.txt`.
+טיקטוק מחייבת לסמן תוכן שנוצר ב-AI — סמן את המתג "AI-generated" בהעלאה.
+
+## הגדרות שימושיות (Settings → Variables)
+
+| משתנה | מה עושה |
+|---|---|
+| `APPROVAL_REQUIRED` = `false` | בלי אישור ידני — הכל אוטומטי |
+| `VOICE_ID` | קול אחר, למשל `am_michael`, `bf_emma` |
+| `YOUTUBE_PRIVACY` | `public` / `unlisted` / `private` |
+
+שם הערוץ, צבעים, מספר סיפורים ומקורות: `config/channel.json` ו-`config/sources.json`.

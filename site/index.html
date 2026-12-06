@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The AI Signal — The AI news that matters, in minutes</title>
+  <meta name="description" content="A daily AI news briefing for developers and builders: the biggest AI stories of the day, checked against the original sources and explained in a few minutes.">
+  <meta property="og:title" content="The AI Signal — daily AI news briefing">
+  <meta property="og:description" content="The biggest AI stories of the day, checked against the original sources and explained in a few minutes.">
+  <meta property="og:type" content="website">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;850&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/site.css">
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="/index.html"><span class="dot" aria-hidden="true"></span>The AI Signal</a>
+    <span class="tag">Daily briefing</span>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-text">
+        <p class="eyebrow">AI news · every morning</p>
+        <h1>The AI news that matters, in minutes.</h1>
+        <p class="lede">Every day we pick the most important AI stories — model launches, research, policy and the tools developers actually use — and explain what happened and why it matters. Each briefing is checked against the original sources, which are always linked.</p>
+        <a class="cta" href="#episodes">Latest briefings</a>
+      </div>
+      <div class="orb" aria-hidden="true">
+        <span class="ring r1"></span><span class="ring r2"></span><span class="ring r3"></span>
+        <span class="core"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+      </div>
+    </section>
+
+    <section class="how">
+      <div class="step"><span class="n">01</span><h2>Found</h2><p>Official AI blogs, major tech newsrooms and Hacker News are scanned every morning.</p></div>
+      <div class="step"><span class="n">02</span><h2>Checked</h2><p>Every claim in the script is compared with the source article. Anything unsupported is cut.</p></div>
+      <div class="step"><span class="n">03</span><h2>Explained</h2><p>A short video briefing plus vertical shorts, presented by Signal, our AI host.</p></div>
+    </section>
+
+    <section id="episodes" class="episodes">
+      <div class="section-head">
+        <h2>Latest briefings</h2>
+        <p>New episode every morning.</p>
+      </div>
+      <div id="list" class="list" aria-live="polite"></div>
+      <button id="more" class="more" type="button" hidden>Show older briefings</button>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p>The AI Signal is produced with AI: stories are selected, written and narrated by an automated pipeline and checked against the original sources.</p>
+  </footer>
+
+  <script type="module" src="/js/home.js"></script>
+</body>
+</html>

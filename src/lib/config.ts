@@ -1,0 +1,71 @@
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import path from 'node:path';
+
+export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+
+function readJson<T>(rel: string): T {
+  return JSON.parse(readFileSync(path.join(ROOT, rel), 'utf8')) as T;
+}
+
+export type ChannelConfig = {
+  name: string;
+  hostName: string;
+  tagline: string;
+  audience: string;
+  timezone: string;
+  storiesPerEpisode: number;
+  shortsPerEpisode: number;
+  lookbackHours: number;
+  maxCandidates: number;
+  voice: { id: string; speed: number };
+  llm: { baseUrl: string; models: string[] };
+  approval: { required: boolean };
+  youtube: {
+    autoUpload: boolean;
+    /** Uploads from an API project that has not passed YouTube's compliance audit are locked to private. */
+    apiProjectAudited: boolean;
+    privacyStatus: 'public' | 'unlisted' | 'private';
+    categoryId: string;
+    defaultLanguage: string;
+    uploadShorts: boolean;
+  };
+  brand: Record<'background' | 'surface' | 'primary' | 'accent' | 'text' | 'muted', string>;
+};
+
+export type FeedConfig = { name: string; url: string; weight: number; official: boolean; aiOnly: boolean };
+export type SourcesConfig = {
+  aiKeywords: string[];
+  feeds: FeedConfig[];
+  hackerNews: { enabled: boolean; minPoints: number; weight: number };
+};
+
+const envBool = (v: string | undefined): boolean | undefined =>
+  v === undefined || v === '' ? undefined : ['1', 'true', 'yes', 'on'].includes(v.toLowerCase());
+
+export function loadChannel(): ChannelConfig {
+  const c = readJson<ChannelConfig>('config/channel.json');
+  // Environment overrides (handy for GitHub Actions variables).
+  const approval = envBool(process.env.APPROVAL_REQUIRED);
+  if (approval !== undefined) c.approval.required = approval;
+  if (process.env.LLM_BASE_URL) c.llm.baseUrl = process.env.LLM_BASE_URL;
+  if (process.env.LLM_MODELS) c.llm.models = process.env.LLM_MODELS.split(',').map((s) => s.trim()).filter(Boolean);
+  if (process.env.YOUTUBE_PRIVACY) c.youtube.privacyStatus = process.env.YOUTUBE_PRIVACY as ChannelConfig['youtube']['privacyStatus'];
+  const audited = envBool(process.env.YOUTUBE_API_AUDITED);
+  if (audited !== undefined) c.youtube.apiProjectAudited = audited;
+  if (process.env.VOICE_ID) c.voice.id = process.env.VOICE_ID;
+  if (process.env.STORIES_PER_EPISODE) c.storiesPerEpisode = Number(process.env.STORIES_PER_EPISODE);
+  return c;
+}
+
+export function loadSources(): SourcesConfig {
+  return readJson<SourcesConfig>('config/sources.json');
+}
+
+export const paths = {
+  episodes: path.join(ROOT, 'episodes'),
+  state: path.join(ROOT, 'state'),
+  work: path.join(ROOT, 'work'),
+  out: path.join(ROOT, 'out'),
+  models: process.env.KOKORO_MODEL_DIR ?? path.join(ROOT, 'models'),
+};
