@@ -1,0 +1,267 @@
+{
+  "id": "2026-12-06-2",
+  "date": "2026-12-06",
+  "status": "pending_approval",
+  "createdAt": "2026-12-06T10:58:41.344Z",
+  "updatedAt": "2026-12-06T10:58:41.344Z",
+  "stories": [
+    {
+      "id": "34ef841fbb5f",
+      "title": "Datasette Agent - an AI assistant for analyzing data in SQLite (Datasette Advent Day 4)",
+      "url": "https://simonwillison.net/2026/Dec/5/datasette-agent",
+      "source": "Simon Willison",
+      "publishedAt": "2026-12-05T23:57:34.000Z",
+      "relatedUrls": [
+        "https://simonwillison.net/2026/Dec/5/datasette-llm"
+      ],
+      "sourceText": "5th December 2026 - Link Blog Datasette Agent - an AI assistant for analyzing data in SQLite (Datasette Advent Day 4). A video introduction to Datasette Agent, the AI assistant for Datasette that can help analyze and explore data held in a SQLite database. This demo also shows Datasette Agent's integration with Datasette Charts, including asking the agent to add annotations to a chart to explain a gap in the visualized data. I recorded the video using the agent.datasette.io preview instance, which you can sign in to with GitHub (authentication is there purely to discourage abuse) to try out Datasette Agent yourself. I've also updated the datasette.io homepage to show the advent calendar: Posted 5th December 2026 at 11:57 pm Recent articles Lenny's Podcast: Coding is solved—now what do we do? - 29th November 2026 Code-driven AI illustrations are more useful than images from dedicated image models - 28th November 2026 Three LLM inflection points in twelve months - 24th November 2026 Ladybird's first alpha release - 23rd November 2026 This is a link post by Simon Willison, posted on 5th December 2026. sqlite 887 youtube 72 ai 2,349 datasette 1,593 generative-ai 2,084 llms 2,048 datasette-agent 33 datasette-charts 9 Monthly briefing Sponsor me for $10/month and get a curated email digest of the month's most important LLM developments. Pay me to send you less! Sponsor & subscribe\n\nhome Menu Sign in with GitHub Datasette Agent An AI assistant for Datasette to help explore and analyze data in SQLite This demo on YouTube What it can do Answer questions Ask questions about your data; the agent will write and run SQL queries to find the answers. Explore and find patterns Datasette Agent can explore tables or whole databases to find patterns that you might have missed. Add charts and tools Install plugins like datasette-charts to add extra tools to your agent for visualization and analysis.\n\nUses Documentation Docs Tutorials Examples Plugins Tools News Find stories in data Day 1 Large CSV imports in Datasette Large CSV imports landed in Datasette 1.0a46. You can now import CSV or TSV files of any size into a Datasette table, or use them to create a new table matching the columns. Watch Simon import 26,000 rows of iNaturalist pelican observation data, analyze the data through facets, and demonstrate a new UI for selecting and reordering the columns in a table. Watch on YouTube More notes on this video Day 2 Datasette Charts Datasette Charts is a brand new plugin for Datasette, which suggests charts automatically based on the shape of your data. This demo takes iNaturalist sightings of brown pelicans and explores them using maps, line charts, bar charts, calendar heatmaps and box charts. Watch on YouTube More notes on this video Day 3 Creating tables and data entry in Datasette Today's video covers creating tables in Datasette, inserting and updating data, altering tables, and setting up foreign key and many-to-many relationships. It also shows the new ability to set the \"label column\" for a table (added in Datasette 1.0a47), so that when that table is included in a relationship Datasette knows which columns to use to summarize it. Watch on YouTube More notes on this video Day 5 Datasette Agent - an AI assistant for analyzing data in SQLite A video introduction to Datasette Agent, the AI assistant for Datasette that can help analyze and explore data held in a SQLite database. This demo also shows Datasette Agent's integration with Datasette Charts, including asking the agent to add annotations to a chart to explain a gap in the visualized data. The video was recorded using the agent.datasette.io preview instance, which you can sign in to with GitHub (authentication is there purely to discourage abuse) to try out Datasette Agent yourself. Watch on YouTube More notes on this video 1 Large CSV imports in Datasette 2 Datasette Charts 3 Creating tables and data entry in Datasette 4 Datasette in WebAssembly using Datasette Lite 5 Datasette Agent - an AI assistant for analyzing data in SQLite 6 - opens December 6 7 - opens December 7 8 - opens December 8 9 - opens December 9 10 - opens December 10 11 - opens December 11 12 - opens December 12 13 - opens December 13 14 - opens December 14 15 - opens December 15 16 - opens December 16 17 - opens December 17 18 - opens December 18 19 - opens December 19 20 - opens December 20 21 - opens December 21 22 - opens December 22 23 - opens December 23 24 - opens December 24 25 - opens December 25 Latest news an\n\nReleases 0.2a0 Pre-release Pre-release simonw released this 05 Dec 23:12 New datasette llm command runs the LLM command-line tool inside Datasette's environment. This means datasette llm keys set openai works even when Datasette was installed with uv tool or pipx and the llm command is not on your path. Each prompt() and chain() call now emits an OpenTelemetry span, datasette_llm.prompt, recording the purpose, model ID, whether an actor was present and, on failure, the exception class. Cancelled and abandoned calls are marked with a datasette_llm.outcome attribute. No prompt text, response text or actor details are recorded. Thanks, Alex Garcia. #8 New datasette_llm.token.usage OpenTelemetry histogram records input and output tokens for each model response, broken down by purpose and model. Thanks, Alex Garcia. #9 llm.models() now lists installed models most recently registered first. The llm_prompt_context hook's prompt= argument now falls back to the text of the final message when a caller passes its whole input as messages= with no prompt text, provided that message is from the user. The prompt text argument to prompt() and chain() is now optional, so callers using messages= no longer need to pass None.\n\nInstalling Datasette Agent always pulls in the datasette-llm dependency, which itself pulls in LLM. datasette-llm now adds a datasette llm sub-command to Datasette which makes all of the standard LLM commands available. This means that you can configure an ",
+      "lowConfidence": false,
+      "reason": "Datasette Agent is an immediately usable, open-source AI assistant for exploring and analyzing SQLite data, making it a perfect step-by-step practical tutorial for developers and data professionals.",
+      "pages": [
+        {
+          "id": "P1",
+          "url": "https://simonwillison.net/2026/Dec/5/datasette-agent",
+          "title": "Datasette Agent - an AI assistant for analyzing data in SQLite (Datasette Advent Day 4)",
+          "text": "5th December 2026 - Link Blog Datasette Agent - an AI assistant for analyzing data in SQLite (Datasette Advent Day 4). A video introduction to Datasette Agent, the AI assistant for Datasette that can help analyze and explore data held in a SQLite database. This demo also shows Datasette Agent's integration with Datasette Charts, including asking the agent to add annotations to a chart to explain a gap in the visualized data. I recorded the video using the agent.datasette.io preview instance, which you can sign in to with GitHub (authentication is there purely to discourage abuse) to try out Datasette Agent yourself. I've also updated the datasette.io homepage to show the advent calendar: Posted 5th December 2026 at 11:57 pm Recent articles Lenny's Podcast: Coding is solved—now what do we do? - 29th November 2026 Code-driven AI illustrations are more useful than images from dedicated image models - 28th November 2026 Three LLM inflection points in twelve months - 24th November 2026 Ladybird's first alpha release - 23rd November 2026 This is a link post by Simon Willison, posted on 5th December 2026. sqlite 887 youtube 72 ai 2,349 datasette 1,593 generative-ai 2,084 llms 2,048 datasette-agent 33 datasette-charts 9 Monthly briefing Sponsor me for $10/month and get a curated email digest of the month's most important LLM developments. Pay me to send you less! Sponsor & subscribe",
+          "kind": "article"
+        },
+        {
+          "id": "P2",
+          "url": "https://agent.datasette.io",
+          "title": "Datasette Agent: an AI assistant for Datasette to help explore and analyze data in SQLite",
+          "text": "home Menu Sign in with GitHub Datasette Agent An AI assistant for Datasette to help explore and analyze data in SQLite This demo on YouTube What it can do Answer questions Ask questions about your data; the agent will write and run SQL queries to find the answers. Explore and find patterns Datasette Agent can explore tables or whole databases to find patterns that you might have missed. Add charts and tools Install plugins like datasette-charts to add extra tools to your agent for visualization and analysis.",
+          "kind": "official"
+        },
+        {
+          "id": "P3",
+          "url": "https://datasette.io",
+          "title": "Datasette: An open source multi-tool for exploring and publishing data",
+          "text": "Uses Documentation Docs Tutorials Examples Plugins Tools News Find stories in data Day 1 Large CSV imports in Datasette Large CSV imports landed in Datasette 1.0a46. You can now import CSV or TSV files of any size into a Datasette table, or use them to create a new table matching the columns. Watch Simon import 26,000 rows of iNaturalist pelican observation data, analyze the data through facets, and demonstrate a new UI for selecting and reordering the columns in a table. Watch on YouTube More notes on this video Day 2 Datasette Charts Datasette Charts is a brand new plugin for Datasette, which suggests charts automatically based on the shape of your data. This demo takes iNaturalist sightings of brown pelicans and explores them using maps, line charts, bar charts, calendar heatmaps and box charts. Watch on YouTube More notes on this video Day 3 Creating tables and data entry in Datasette Today's video covers creating tables in Datasette, inserting and updating data, altering tables, and setting up foreign key and many-to-many relationships. It also shows the new ability to set the \"label column\" for a table (added in Datasette 1.0a47), so that when that table is included in a relationship Datasette knows which columns to use to summarize it. Watch on YouTube More notes on this video Day 5 Datasette Agent - an AI assistant for analyzing data in SQLite A video introduction to Datasette Agent, the AI assistant for Datasette that can help analyze and explore data held in a SQLite database. This demo also shows Datasette Agent's integration with Datasette Charts, including asking the agent to add annotations to a chart to explain a gap in the visualized data. The video was recorded using the agent.datasette.io preview instance, which you can sign in to with GitHub (authentication is there purely to discourage abuse) to try out Datasette Agent yourself. Watch on YouTube More notes on this video 1 Large CSV imports in Datasette 2 Datasette Charts 3 Creating tables and data entry in Datasette 4 Datasette in WebAssembly using Datasette Lite 5 Datasette Agent - an AI assistant for analyzing data in SQLite 6 - opens December 6 7 - opens December 7 8 - opens December 8 9 - opens December 9 10 - opens December 10 11 - opens December 11 12 - opens December 12 13 - opens December 13 14 - opens December 14 15 - opens December 15 16 - opens December 16 17 - opens December 17 18 - opens December 18 19 - opens December 19 20 - opens December 20 21 - opens December 21 22 - opens December 22 23 - opens December 23 24 - opens December 24 25 - opens December 25 Latest news an",
+          "kind": "official"
+        },
+        {
+          "id": "P4",
+          "url": "https://github.com/datasette/datasette-llm/releases/tag/0.2a0",
+          "title": "Release 0.2a0 · datasette/datasette-llm · GitHub",
+          "text": "Releases 0.2a0 Pre-release Pre-release simonw released this 05 Dec 23:12 New datasette llm command runs the LLM command-line tool inside Datasette's environment. This means datasette llm keys set openai works even when Datasette was installed with uv tool or pipx and the llm command is not on your path. Each prompt() and chain() call now emits an OpenTelemetry span, datasette_llm.prompt, recording the purpose, model ID, whether an actor was present and, on failure, the exception class. Cancelled and abandoned calls are marked with a datasette_llm.outcome attribute. No prompt text, response text or actor details are recorded. Thanks, Alex Garcia. #8 New datasette_llm.token.usage OpenTelemetry histogram records input and output tokens for each model response, broken down by purpose and model. Thanks, Alex Garcia. #9 llm.models() now lists installed models most recently registered first. The llm_prompt_context hook's prompt= argument now falls back to the text of the final message when a caller passes its whole input as messages= with no prompt text, provided that message is from the user. The prompt text argument to prompt() and chain() is now optional, so callers using messages= no longer need to pass None.",
+          "kind": "repo"
+        },
+        {
+          "id": "P5",
+          "url": "https://simonwillison.net/2026/Dec/5/datasette-llm",
+          "title": "Release: datasette-llm 0.2a0",
+          "text": "Installing Datasette Agent always pulls in the datasette-llm dependency, which itself pulls in LLM. datasette-llm now adds a datasette llm sub-command to Datasette which makes all of the standard LLM commands available. This means that you can configure an API key like this: datasette llm keys set openai # Paste key here Previously you needed to use LLM directly, but if you had installed Datasette using Homebrew or uv tool install datasette followed by the plugin then LLM would not be on your $PATH.",
+          "kind": "article"
+        }
+      ]
+    }
+  ],
+  "script": {
+    "topic": "Datasette Agent",
+    "episodeTitle": "How to Analyze SQLite Databases with Datasette Agent",
+    "description": "Learn how to use Datasette Agent to explore and analyze SQLite databases using AI. We cover running natural language queries, discovering data patterns, and creating annotated charts.",
+    "tags": [
+      "datasette",
+      "sqlite",
+      "datasette agent",
+      "ai",
+      "sql",
+      "data analysis",
+      "llm",
+      "datasette charts"
+    ],
+    "thumbnailText": "AI for SQLite",
+    "scenes": [
+      {
+        "id": "s1",
+        "role": "hook",
+        "title": "Analyze SQLite with AI",
+        "label": "",
+        "narration": "Today, you will learn how to interrogate your SQLite databases with Datasette Agent, an AI assistant that writes SQL, uncovers patterns, and builds annotated charts.",
+        "visual": {
+          "kind": "page",
+          "pageId": "P2",
+          "focus": "An AI assistant for Datasette to help explore and analyze data in SQLite"
+        },
+        "bullets": []
+      },
+      {
+        "id": "s2",
+        "role": "what",
+        "title": "What is Datasette Agent?",
+        "label": "",
+        "narration": "Datasette Agent is an AI assistant built for Datasette. It helps developers, analysts, and researchers explore structured information stored in SQLite. Instead of writing raw SQL queries manually, you converse with an agent that inspects your schema, queries the tables, and surfaces insights directly in your browser.",
+        "visual": {
+          "kind": "page",
+          "pageId": "P2",
+          "focus": "Datasette Agent An AI assistant for Datasette to help explore and analyze data in SQLite"
+        },
+        "bullets": []
+      },
+      {
+        "id": "s3",
+        "role": "step",
+        "title": "Sign In to the Preview",
+        "label": "Step 1",
+        "narration": "To test the preview instance without setting up local servers, visit agent.datasette.io. Simon Willison notes this preview uses GitHub authentication purely to discourage abuse, letting you jump right into an interactive environment.",
+        "visual": {
+          "kind": "page",
+          "pageId": "P2",
+          "focus": "Sign in with GitHub"
+        },
+        "bullets": []
+      },
+      {
+        "id": "s4",
+        "role": "step",
+        "title": "Configure Your Model Key",
+        "label": "Step 2",
+        "narration": "If you are running your own Datasette installation, installing Datasette Agent brings in the datasette-llm dependency. You can configure your API credentials directly in your terminal using the new datasette llm sub-command.",
+        "visual": {
+          "kind": "code",
+          "language": "bash",
+          "code": "datasette llm keys set openai\n# Paste key here",
+          "title": "Configure API Key"
+        },
+        "bullets": []
+      },
+      {
+        "id": "s5",
+        "role": "step",
+        "title": "Ask Questions with SQL",
+        "label": "Step 3",
+        "narration": "Once connected, start asking plain English questions about your dataset. Datasette Agent examines your database schema, constructs the necessary SQL query, runs it against your SQLite tables, and returns the answer.",
+        "visual": {
+          "kind": "page",
+          "pageId": "P2",
+          "focus": "Ask questions about your data; the agent will write and run SQL queries to find the answers."
+        },
+        "bullets": []
+      },
+      {
+        "id": "s6",
+        "role": "step",
+        "title": "Explore Hidden Patterns",
+        "label": "Step 4",
+        "narration": "Next, prompt the assistant to explore full tables or entire databases. Datasette Agent can scan your records across tables to detect trends, anomalies, or patterns that you might otherwise miss.",
+        "visual": {
+          "kind": "page",
+          "pageId": "P2",
+          "focus": "Datasette Agent can explore tables or whole databases to find patterns that you might have missed."
+        },
+        "bullets": []
+      },
+      {
+        "id": "s7",
+        "role": "step",
+        "title": "Generate Annotated Charts",
+        "label": "Step 5",
+        "narration": "You can also install plugins like datasette-charts to give your agent visualization tools. In the demo, Simon asks the agent to create visualizations and add custom annotations directly to a chart to explain gaps in the data.",
+        "visual": {
+          "kind": "page",
+          "pageId": "P1",
+          "focus": "asking the agent to add annotations to a chart to explain a gap in the visualized data."
+        },
+        "bullets": []
+      },
+      {
+        "id": "s8",
+        "role": "usecase",
+        "title": "Practical Use Cases",
+        "label": "",
+        "narration": "Here are two practical ways to put Datasette Agent to work with your datasets.",
+        "visual": {
+          "kind": "page",
+          "pageId": "P2",
+          "focus": "Install plugins like datasette-charts to add extra tools to your agent for visualization and analysis."
+        },
+        "bullets": [
+          "Rapid data exploration without manual SQL",
+          "Annotating data gaps in visual charts"
+        ]
+      },
+      {
+        "id": "s9",
+        "role": "limits",
+        "title": "Current Catches",
+        "label": "",
+        "narration": "Keep in mind a few constraints before deploying this across your stack.",
+        "visual": {
+          "kind": "page",
+          "pageId": "P4"
+        },
+        "bullets": [
+          "Preview instance requires GitHub sign in",
+          "Local setup requires datasette-llm configuration",
+          "Self-hosting requires external LLM keys",
+          "Under active pre-release development"
+        ]
+      },
+      {
+        "id": "s10",
+        "role": "verdict",
+        "title": "The Verdict",
+        "label": "",
+        "narration": "If you already store research, analytics, or application data in SQLite, Datasette Agent is a powerful way to accelerate exploration.",
+        "visual": {
+          "kind": "page",
+          "pageId": "P3",
+          "focus": "Datasette Agent - an AI assistant for analyzing data in SQLite"
+        },
+        "bullets": [
+          "Great for fast SQLite data discovery",
+          "Ideal alongside datasette-charts plugin",
+          "Easy test run at agent.datasette.io"
+        ]
+      },
+      {
+        "id": "s11",
+        "role": "outro",
+        "title": "Subscribe for More",
+        "label": "",
+        "narration": "Subscribe to The AI Signal for a new practical AI tutorial every single day, and drop a comment below on what data you plan to explore.",
+        "visual": {
+          "kind": "page",
+          "pageId": "P3",
+          "focus": "Find stories in data"
+        },
+        "bullets": []
+      }
+    ],
+    "shorts": [
+      {
+        "id": "t1",
+        "title": "AI Assistant for SQLite Data",
+        "hook": "Query SQLite databases with AI using Datasette Agent.",
+        "narration": "Query SQLite databases with AI using Datasette Agent. You do not need to write complex SQL statements from scratch. Datasette Agent inspects your schema, runs queries automatically, and surfaces patterns across whole tables. You can test it online immediately at agent.datasette.io just by signing in with GitHub. Follow for a new AI tool every day.",
+        "visual": {
+          "kind": "page",
+          "pageId": "P2",
+          "focus": "Ask questions about your data; the agent will write and run SQL queries to find the answers."
+        },
+        "tips": [
+          "Ask questions in plain English",
+          "Agent runs SQL queries automatically",
+          "Try preview at agent.datasette.io"
+        ]
+      },
+      {
+        "id": "t2",
+        "title": "Annotate Charts with AI",
+        "hook": "Explain gaps in your data using AI charts.",
+        "narration": "Explain gaps in your data using AI charts. Pairing Datasette Agent with the datasette-charts plugin gives the assistant visualization tools. Instead of standard graphs, you can instruct the agent to generate a chart and place annotations explaining data gaps directly on the plot. Follow for a new AI tool every day.",
+        "visual": {
+          "kind": "page",
+          "pageId": "P1",
+          "focus": "asking the agent to add annotations to a chart to explain a gap in the visualized data."
+        },
+        "tips": [
+          "Install datasette-charts plugin",
+          "Generate automated visualizations",
+          "Add AI annotations to charts"
+        ]
+      }
+    ]
+  },
+  "factCheck": []
+}

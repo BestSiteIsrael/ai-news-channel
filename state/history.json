@@ -44,6 +44,16 @@
       "url": "https://mistral.ai/products/vibe",
       "title": "Mistral Vibe: The coding agent for chonky codebases",
       "date": "2026-12-06"
+    },
+    {
+      "url": "https://simonwillison.net/2026/Dec/5/datasette-agent",
+      "title": "Datasette Agent - an AI assistant for analyzing data in SQLite (Datasette Advent Day 4)",
+      "date": "2026-12-06"
+    },
+    {
+      "url": "https://simonwillison.net/2026/Dec/5/datasette-llm",
+      "title": "Datasette Agent - an AI assistant for analyzing data in SQLite (Datasette Advent Day 4)",
+      "date": "2026-12-06"
     }
   ]
 }
