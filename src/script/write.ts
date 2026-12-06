@@ -67,7 +67,7 @@ FORMAT
 - episodeTitle: specific and clickable, max 70 characters, no clickbait lies, no ALL CAPS.
 - description: 2-3 sentence summary for YouTube (sources are appended automatically).
 - tags: 8-12 lowercase tags.
-- thumbnailText: 2-4 punchy words.
+- thumbnailText: 2-4 punchy words that are strictly accurate (no exaggeration: "found flaws" is not "breaks").
 
 Respond with JSON exactly in this shape:
 {"episodeTitle":"","description":"","tags":[],"thumbnailText":"","intro":"","segments":[{"storyId":"","heading":"","narration":"","keyPoints":[],"whyItMatters":""}],"outro":"","shorts":[{"storyId":"","title":"","hook":"","narration":"","keyPoints":[]}]}`;
