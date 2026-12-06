@@ -244,6 +244,53 @@ def strip_unscripted(wav, script_words, min_extra=6):
     return wav[s:e], removed
 
 
+def align(script_words, heard, duration):
+    """Map each script word to a time span using whisper's words; interpolate the gaps."""
+    n = len(script_words)
+    times = [None] * n
+    if heard:
+        from difflib import SequenceMatcher
+        a = [norm(w) for w in script_words]
+        b = [norm(w) for w, _, _ in heard]
+        for tag, i1, i2, j1, j2 in SequenceMatcher(None, a, b, autojunk=False).get_opcodes():
+            if tag == "equal":
+                for k in range(i2 - i1):
+                    times[i1 + k] = (heard[j1 + k][1], heard[j1 + k][2])
+            elif tag == "replace" and i2 - i1 > 0 and j2 - j1 > 0:
+                s, e = heard[j1][1], heard[j2 - 1][2]
+                for k in range(i2 - i1):
+                    times[i1 + k] = (s + (e - s) * k / (i2 - i1), s + (e - s) * (k + 1) / (i2 - i1))
+    # Fill unknown spans proportionally to word length between known neighbours.
+    known = [i for i, t in enumerate(times) if t]
+    if not known:
+        total = sum(len(w) + 1 for w in script_words)
+        t, out = LEAD_IN, []
+        span = max(0.1, duration - LEAD_IN - TAIL)
+        for w in script_words:
+            d = span * (len(w) + 1) / total
+            out.append((t, t + d))
+            t += d
+        return out
+    i = 0
+    while i < n:
+        if times[i]:
+            i += 1
+            continue
+        j = i
+        while j < n and not times[j]:
+            j += 1
+        start = times[i - 1][1] if i > 0 else LEAD_IN
+        end = times[j][0] if j < n else max(start + 0.3 * (j - i), duration - TAIL)
+        total = sum(len(script_words[k]) + 1 for k in range(i, j))
+        t = start
+        for k in range(i, j):
+            d = (end - start) * (len(script_words[k]) + 1) / total
+            times[k] = (t, t + d)
+            t += d
+        i = j
+    return times
+
+
 def envelope(wav, fps=30):
     hop = SR // fps
     n = len(wav) // hop + 1
