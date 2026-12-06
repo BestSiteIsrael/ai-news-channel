@@ -33,12 +33,12 @@ async function main() {
         break;
       }
       const ep = eps[0];
-      if (ep.status === 'published' && !flag('force')) {
+      if (ep.status === 'published' && !flag('force') && !flag('preview')) {
         log(`Episode ${ep.id} is already published; pass --force to produce it again.`);
         break;
       }
       // One episode per run keeps CI jobs short; the next run picks up the rest.
-      await produce(ep, { upload: !flag('no-upload') });
+      await produce(ep, { upload: !flag('no-upload'), preview: flag('preview') });
       break;
     }
     case 'set-release': {

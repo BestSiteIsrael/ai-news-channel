@@ -15,12 +15,20 @@ on:
         description: 'Render only, do not upload to YouTube'
         type: boolean
         default: false
+      preview:
+        description: 'Preview only: render for review without approving or publishing'
+        type: boolean
+        default: false
   workflow_call:
     inputs:
       episode_id:
         type: string
         required: false
         default: ''
+      preview:
+        type: boolean
+        required: false
+        default: false
 
 permissions:
   contents: write
@@ -67,6 +75,7 @@ jobs:
           ARGS=""
           if [ -n "${{ inputs.episode_id }}" ]; then ARGS="--id ${{ inputs.episode_id }}"; fi
           if [ "${{ inputs.skip_upload }}" = "true" ]; then ARGS="$ARGS --no-upload"; fi
+          if [ "${{ inputs.preview }}" = "true" ]; then ARGS="$ARGS --preview"; fi
           npx tsx src/cli.ts produce $ARGS
         env:
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
@@ -88,10 +97,16 @@ jobs:
           DIR=out/$ID
           if ls $DIR/*.mp4 >/dev/null 2>&1; then
             TITLE=$(node -e "console.log(require('./episodes/$ID.json').script.episodeTitle)")
-            gh release delete "episode-$ID" --yes --cleanup-tag 2>/dev/null || true
-            gh release create "episode-$ID" $DIR/*.mp4 $DIR/*.jpg $DIR/upload-info.txt \
-              --title "$ID — $TITLE" --notes-file $DIR/upload-info.txt
-            URL=$(gh release view "episode-$ID" --json url -q .url)
+            if [ "${{ steps.produce.outputs.preview }}" = "true" ]; then
+              TAG="preview-$ID"; EXTRA="--prerelease"; LABEL="PREVIEW (not approved yet)"
+            else
+              TAG="episode-$ID"; EXTRA=""; LABEL=""
+              gh release delete "preview-$ID" --yes --cleanup-tag 2>/dev/null || true
+            fi
+            gh release delete "$TAG" --yes --cleanup-tag 2>/dev/null || true
+            gh release create "$TAG" $DIR/*.mp4 $DIR/*.jpg $DIR/upload-info.txt $EXTRA \
+              --title "$ID — $TITLE $LABEL" --notes-file $DIR/upload-info.txt
+            URL=$(gh release view "$TAG" --json url -q .url)
             npx tsx src/cli.ts set-release --id $ID --url "$URL"
           fi
       - name: Save episode status to the repo

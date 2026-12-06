@@ -28,7 +28,10 @@
           "^gemini-.*flash$",
           "^gemini-.*pro$"
         ],
-        "avoid": "lite|image|tts|embed|live|audio|thinking-exp"
+        "avoid": "lite|image|tts|embed|live|audio|thinking-exp",
+        "extraBody": {
+          "reasoning_effort": "low"
+        }
       },
       {
         "name": "groq",

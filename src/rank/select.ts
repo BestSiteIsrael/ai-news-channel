@@ -122,7 +122,8 @@ export async function selectStories(items: NewsItem[]): Promise<Cluster[]> {
           `You are the news editor of "${channel.name}", a daily AI news show for ${channel.audience}. ` +
           `Pick the ${n} most important, genuinely newsworthy AI stories from the candidate list. ` +
           `Prefer: major model/product launches, research breakthroughs, policy/regulation, big industry moves, developer tooling that changes how people build. ` +
-          `Avoid: listicles, opinion pieces, how-to tutorials, sponsored posts, minor updates, stories that are not about AI. ` +
+          `Every pick must be about AI itself: AI models and products, AI research, AI policy and safety, AI infrastructure (chips, data centers) or how AI is used. ` +
+          `Avoid: listicles, opinion pieces, how-to tutorials, sponsored posts, minor updates, general corporate finance, and personal scandals or gossip — unless AI is the core of the story. ` +
           `Different outlets reporting the same event are ONE story: list the duplicates in sameStoryAs. ` +
           `Order picks by importance. Respond with JSON: {"picks":[{"index":number,"sameStoryAs":number[],"reason":string}]}`,
       },

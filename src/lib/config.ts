@@ -43,6 +43,8 @@ export type LlmProvider = {
   /** Regexes used to pick a model from the provider's /models list when the configured ids are gone. */
   prefer?: string[];
   avoid?: string;
+  /** Extra request fields, e.g. { reasoning_effort: 'low' } (dropped automatically if rejected). */
+  extraBody?: Record<string, unknown>;
   /** Set false for endpoints that reject response_format. */
   jsonMode?: boolean;
 };

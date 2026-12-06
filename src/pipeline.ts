@@ -84,13 +84,16 @@ export async function approvedEpisodes(forceId?: string): Promise<Episode[]> {
 }
 
 /** Stage 2: narrate, render, publish. */
-export async function produce(ep: Episode, opts: { upload: boolean }) {
+export async function produce(ep: Episode, opts: { upload: boolean; preview?: boolean }) {
   const ch = loadChannel();
   const workDir = path.join(paths.work, ep.id);
   const outDir = path.join(paths.out, ep.id);
-  ep.status = 'rendering';
-  localStore.save(ep);
-  await mirrorToWix(ep);
+  const statusBefore = ep.status;
+  if (!opts.preview) {
+    ep.status = 'rendering';
+    localStore.save(ep);
+    await mirrorToWix(ep);
+  }
 
   try {
     const s = ep.script;
@@ -117,7 +120,7 @@ export async function produce(ep: Episode, opts: { upload: boolean }) {
       ].join('\n\n-----\n\n'),
     );
 
-    const canUpload = opts.upload && ch.youtube.autoUpload && youtubeEnabled();
+    const canUpload = !opts.preview && opts.upload && ch.youtube.autoUpload && youtubeEnabled();
     if (canUpload && !ch.youtube.apiProjectAudited) {
       warn('YouTube upload skipped: the API project is not audited yet, so YouTube would lock the videos as private. Upload the files manually, or set YOUTUBE_API_AUDITED=true after the audit.');
     } else if (canUpload) {
@@ -142,16 +145,18 @@ export async function produce(ep: Episode, opts: { upload: boolean }) {
     } else {
       log('YouTube upload not configured — videos are ready in the output folder / GitHub release.');
     }
-    ep.status = 'published';
+    // A preview renders the videos for review and leaves the approval state untouched.
+    ep.status = opts.preview ? statusBefore : 'published';
     ep.error = undefined;
   } catch (e) {
-    ep.status = 'failed';
+    ep.status = opts.preview ? statusBefore : 'failed';
     ep.error = String((e as Error).stack ?? e).slice(0, 2000);
     throw e;
   } finally {
     localStore.save(ep);
     await mirrorToWix(ep);
     setActionOutput('produced_id', ep.id);
+    setActionOutput('preview', opts.preview ? 'true' : 'false');
     setActionOutput('out_dir', outDir);
   }
   return ep;

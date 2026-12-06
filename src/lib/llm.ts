@@ -55,8 +55,8 @@ async function discoverModels(p: LlmProvider, key: string): Promise<string[]> {
   return ids;
 }
 
-async function chatOnce(t: Target, messages: ChatMessage[], json: boolean, maxTokens: number): Promise<string> {
-  const body: Record<string, unknown> = { model: t.model, messages, temperature: 0.4, max_tokens: maxTokens };
+async function chatOnce(t: Target, messages: ChatMessage[], json: boolean, maxTokens: number, extra: boolean): Promise<string> {
+  const body: Record<string, unknown> = { model: t.model, messages, temperature: 0.4, max_tokens: maxTokens, ...(extra ? t.provider.extraBody : {}) };
   if (json && t.provider.jsonMode !== false) body.response_format = { type: 'json_object' };
   const res = await fetch(`${t.provider.baseUrl.replace(/\/$/, '')}/chat/completions`, {
     method: 'POST',
@@ -99,9 +99,10 @@ export async function chat(messages: ChatMessage[], opts: { json?: boolean; maxT
     if (tried.has(id)) continue;
     tried.add(id);
     let json = opts.json ?? false;
+    let extra = Boolean(t.provider.extraBody);
     for (let attempt = 0; attempt < 3; attempt++) {
       try {
-        const out = await chatOnce(t, messages, json, opts.maxTokens ?? 8000);
+        const out = await chatOnce(t, messages, json, opts.maxTokens ?? 8000, extra);
         if (preferred?.model !== t.model || preferred?.provider.name !== t.provider.name) log(`LLM using ${id}`);
         preferred = t;
         return out;
@@ -110,6 +111,10 @@ export async function chat(messages: ChatMessage[], opts: { json?: boolean; maxT
         const status = (e as LlmError).status ?? 0;
         const msg = String((e as Error).message);
         warn(msg.slice(0, 240));
+        if (status === 400 && extra && /reasoning|unknown|unrecognized|invalid/i.test(msg)) {
+          extra = false;
+          continue;
+        }
         // Some endpoints reject response_format: retry once without it (the prompt still asks for JSON).
         if (status === 400 && json && /response_format|json/i.test(msg)) {
           json = false;

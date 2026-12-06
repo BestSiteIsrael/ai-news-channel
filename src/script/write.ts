@@ -54,12 +54,13 @@ HARD RULES
 - Use ONLY facts found in the provided source text. Never invent numbers, quotes, dates, benchmarks, prices or availability.
 - Attribute claims ("OpenAI says…", "according to The Verge…"). If something is a company claim, say it is a claim.
 - If a detail is unclear in the source, leave it out.
+- Stay on the AI and technology angle. Do not dwell on people's private lives; mention an unproven allegation only if essential, briefly, and attributed ("according to the filing…").
 - No hype words ("game-changer", "revolutionary", "mind-blowing"). Clear, confident, slightly witty, conversational spoken English.
 - Write for the ear: short sentences, no URLs, no markdown, no emojis, spell out symbols ("percent").
 - Each segment ends with why it matters for builders or everyday users (your own analysis, clearly framed as such).
 
 FORMAT
-- intro: 35-55 words. Greet, say it's ${prettyDate}, tease the top stories in one breath.
+- intro: 35-55 words. Open with a short natural greeting (not "Hello world"), say it's ${prettyDate}, tease the top stories in one breath.
 - segments: one per story, in the given order. narration 110-160 words. heading: max 6 words. keyPoints: 3 items, max 8 words each, written as on-screen bullets. whyItMatters: one sentence.
 - outro: 25-40 words. Thank viewers, invite them to subscribe for tomorrow's briefing, mention sources are in the description.
 - shorts: exactly ${ch.shortsPerEpisode} vertical-video scripts about the most share-worthy stories. hook: max 9 words, a punchy first line. narration: 90-120 words, starts with the hook, self-contained, ends with "Follow for daily AI news." title: under 70 characters. keyPoints: 2-3 items, max 6 words each.
