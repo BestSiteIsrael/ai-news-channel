@@ -47,13 +47,38 @@ const MIN_WORDS = 600;
 
 const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 
+/**
+ * Finds the focus phrase on the page: exact, or the closest run of words when the model paraphrased
+ * slightly. Returns the page's own words (normalised) so the screenshot step can locate them.
+ */
+export function matchOnPage(focus: string, pageText: string): string | undefined {
+  const f = norm(focus);
+  if (f.length < 8) return undefined;
+  const text = norm(pageText);
+  if (text.includes(f)) return focus;
+  const ft = f.split(' ');
+  const pt = text.split(' ');
+  const n = ft.length;
+  if (n < 3 || pt.length < n) return undefined;
+  const want = new Set(ft);
+  let best = { score: 0, i: -1 };
+  for (let i = 0; i + n <= pt.length; i++) {
+    let hit = 0;
+    for (let k = 0; k < n; k++) if (want.has(pt[i + k])) hit++;
+    const score = hit / n;
+    if (score > best.score) best = { score, i };
+  }
+  return best.score >= 0.75 ? pt.slice(best.i, best.i + n).join(' ') : undefined;
+}
+
 /** Keep a focus phrase only if it really appears on that page; otherwise the scene scrolls the page instead. */
 export function validateVisual(v: Visual, pages: SourcePage[]): Visual {
   if (v.kind !== 'page') return v;
   const page = pages.find((p) => p.id === v.pageId) ?? pages[0];
   if (!page) return { kind: 'card', text: '' };
   const out: Visual = { kind: 'page', pageId: page.id };
-  if (v.focus && norm(v.focus).length >= 8 && norm(page.text).includes(norm(v.focus))) out.focus = v.focus;
+  const found = v.focus ? matchOnPage(v.focus, page.text) : undefined;
+  if (found) out.focus = found;
   return out;
 }
 

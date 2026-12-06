@@ -13,6 +13,20 @@ const SKIP_HOSTS = /(twitter|x\.com|facebook|linkedin|instagram|tiktok|reddit|yo
 
 type Fetched = { url: string; html: string; text: string; title: string };
 
+/** A repo or model page is the project's own documentation; news sites are articles. */
+export function kindOf(url: string, official: boolean): SourcePage['kind'] {
+  const host = domainOf(url);
+  if (/^(github\.com|gitlab\.com|huggingface\.co|pypi\.org|npmjs\.com)$/.test(host)) return 'repo';
+  return official ? 'official' : 'article';
+}
+
+/** Enough first-hand material to teach from: two pages, or one rich README / official page. */
+export function researchedEnough(s: Story | undefined): boolean {
+  const pages = s?.pages ?? [];
+  if (pages.length >= 2 && pages.some((p) => p.kind !== 'article')) return true;
+  return pages.some((p) => p.kind !== 'article' && p.text.length >= 2500);
+}
+
 async function fetchPage(url: string): Promise<Fetched | undefined> {
   try {
     const html = await fetchText(url, 20000);
@@ -103,9 +117,9 @@ export async function researchTopic(c: Cluster): Promise<Story | undefined> {
   const pages: SourcePage[] = [];
   const add = (f: Fetched, kind: SourcePage['kind']) => {
     if (pages.some((p) => p.url === f.url) || f.text.length < 200) return;
-    pages.push({ id: `P${pages.length + 1}`, url: f.url, title: f.title, text: f.text.slice(0, PAGE_CHARS), kind });
+    pages.push({ id: `P${pages.length + 1}`, url: f.url, title: f.title, text: f.text.slice(0, kind === 'repo' ? 7000 : PAGE_CHARS), kind });
   };
-  add(articles[0], leadIsOfficial ? 'official' : 'article');
+  add(articles[0], kindOf(articles[0].url, leadIsOfficial));
   for (const p of picked) {
     const f = await fetchPage(p.url);
     if (f) add(f, p.kind);

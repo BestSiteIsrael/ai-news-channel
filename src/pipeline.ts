@@ -1,6 +1,6 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { researchTopic } from './content/research.ts';
+import { researchedEnough, researchTopic } from './content/research.ts';
 import { ingest } from './ingest/index.ts';
 import { loadChannel, paths } from './lib/config.ts';
 import { log, setActionOutput, todayIn, warn } from './lib/util.ts';
@@ -27,10 +27,11 @@ export async function runDaily(): Promise<Episode | undefined> {
   let story: Story | undefined;
   for (const c of candidates) {
     const s = await researchTopic(c);
-    if (s && (s.pages?.length ?? 0) >= 2) {
+    if (researchedEnough(s)) {
       story = s;
       break;
     }
+    log(`research: not enough first-hand material for "${c.lead.title.slice(0, 60)}", trying the next topic`);
     story ??= s;
   }
   if (!story) {

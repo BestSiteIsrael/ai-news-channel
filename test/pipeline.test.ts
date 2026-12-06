@@ -4,7 +4,8 @@ import { parseFeed } from '../src/ingest/feeds.ts';
 import { isAiRelated } from '../src/ingest/index.ts';
 import { cluster, sameStory } from '../src/rank/select.ts';
 import { chapterList, resolveVisual } from '../src/render/index.ts';
-import { validateVisual } from '../src/script/write.ts';
+import { matchOnPage, validateVisual } from '../src/script/write.ts';
+import { kindOf } from '../src/content/research.ts';
 import { outboundLinks } from '../src/content/research.ts';
 import { captionChunks } from '../remotion/components.tsx';
 import { canonicalUrl } from '../src/lib/util.ts';
@@ -104,4 +105,17 @@ test('outbound links skip social and self links', () => {
   const html = '<a href="https://example.com/docs">Docs</a><a href="https://twitter.com/x">t</a><a href="/blog/post">self</a><a href="https://github.com/org/repo">Repo</a>';
   const links = outboundLinks(html, 'https://news.site/blog/post').map((l) => l.url);
   assert.deepEqual(links, ['https://example.com/docs', 'https://github.com/org/repo']);
+});
+
+test('focus matching tolerates small paraphrases', () => {
+  const page = 'To get started, open Settings and click Create a new API key for your project.';
+  assert.equal(matchOnPage('open Settings and click Create a new API key', page), 'open Settings and click Create a new API key');
+  assert.equal(matchOnPage('open the Settings and click Create new API key', page), 'open settings and click create a new api key');
+  assert.equal(matchOnPage('Delete your whole account right now please', page), undefined);
+});
+
+test('repo pages count as first-hand sources', () => {
+  assert.equal(kindOf('https://github.com/openai/mcpfs', false), 'repo');
+  assert.equal(kindOf('https://techcrunch.com/x', false), 'article');
+  assert.equal(kindOf('https://openai.com/x', true), 'official');
 });
