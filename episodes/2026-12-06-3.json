@@ -1,0 +1,266 @@
+{
+  "id": "2026-12-06-3",
+  "date": "2026-12-06",
+  "status": "pending_approval",
+  "createdAt": "2026-12-06T11:43:30.737Z",
+  "updatedAt": "2026-12-06T11:43:30.738Z",
+  "stories": [
+    {
+      "id": "25ccf90f4c6e",
+      "title": "The bitter lesson for agent memory",
+      "url": "https://hatchery.build/blog/the-bitter-lesson-for-agent-memory",
+      "source": "Hacker News",
+      "publishedAt": "2026-12-06T00:06:28.000Z",
+      "relatedUrls": [],
+      "sourceText": "Time is a river which sweeps me along, but I am the river.Jorge Luis Borges, A New Refutation of Time In Christopher Nolan's Memento, Leonard Shelby is set upon a seemingly impossible task. To find the man who killed his wife, despite the anterograde amnesia caused by a blow to his head. To maintain context with a memory that resets every so often, he uses polaroids, notes and tattoos. This reminds me of how we do agent memory. Models have anterograde amnesia. They can't form long term memories, and their state of the world is frozen to a training cutoff. To maintain context across sessions, we engineer memory systems that encode and retrieve information from the past. But how much engineering does a memory system need? Richard Sutton famously stated in The Bitter Lesson that general methods such as search and learning outperform systems built with human domain knowledge. We found this to be the case with agent memory. Allowing an agent to run SQL queries and search over its own event log beats or matches specialised memory systems in all major memory benchmarks and scales with model intelligence. We argue that memory systems lose valuable task-relevant information during compression. In contrast, agentic search over an event log defers compression until query time. We propose a design for memory systems that aims to maximise the epistemic value of searching past events, using a hierarchy of derived views over an immutable event log. A survey of memory systems Anthropic recently described memory as knowledge an agent gains from experience and retains between sessions. Information theory offers us a sharper lens: memory is information from the past that reduces uncertainty in the future. A memory system is what encodes, consolidates, and retrieves that information. pastnowfutureground truthwithout memoryhigh uncertaintywith memorylow uncertaintyWith memory, plausible futures narrow around ground truth; without it, they spread into a wide cone. Decades of research from cognitive neuroscience give us a systematic framework to understand memory systems: encoding, consolidating, and retrieving experience. agent actsEncodingexperience → storeConsolidationstore → better storeRetrievalstore → contextMemory systems encode, consolidate, and retrieve experience in a continuous cycle. Within each process, we can further classify systems in terms of whether it's done in an open-loop or closed-loop. In control theory, closed-loop systems act, measure their outputs and adjust their inputs to reduce errors. Open-loop systems are more rigid: they act on commands and models without adjusting to feedback. open-loopgoalresultactionControllerharness · agentProcessmemory systemclosed-loopgoalresulterroractionmeasurefeedbackΣ+−Controllerharness · agentProcessmemory systemOpen-loop systems act without observing outputs; closed-loop systems feed error back to adjust. Encoding experience The goal of encoding is to extract information from experience into a representation that reduces uncertainty during an unknown future task. The following diagram shows this in the context of a typical agent loop. recent turnsappends turnextractwrite toolHistorysql · jsonContextmodel windowAgentanswers turnUser messageturn inputMemoryfacts · graph · notesEncoding writes experience to memory via background extraction or an in-loop write tool. The major forms of memory stores are vector embeddings, graphs and ontologies, or summaries and notes. Open-loop systems use conditions and handcrafted domain models to decide when to write to the memory store. Mem0, Supermemory, and Mastra are examples. Supermemory batches multiple turns asynchronously by default, allowing for an optional per turn extraction. Extracted facts are encoded into temporal graphs. In Mem0, the harness sends\n\nHatcheryWe build RL environments for work that's hard to verify.We're a small team that has built environments with frontier labs. We work inside your domain with your experts, and turn their work into tasks your models can train and be measured on.Tell us what you want to measureUse the platformHatchery gives your team a shared workspace to build environments, collaborate, and improve them.instruction.mdthree attempts call fn three times when every call failsSam Ortizr2Can the tests count calls when the first one succeeds?Ada Parkr3Added it to the done list.Review tasks as a teamComment on any line of a task, assign it to a teammate, and track fixes across revisions.customers.csv123dana.whitfield@gmail.com45+1 415 555 01326no-private-dataFailinstruction-completePassoracle-passesPassRun automated checksDefine dataset checks once and run them on every change. Findings point to the exact line to fix.JOB-42 · nightlyRunning38/50 trialsmean reward 0.72fix-retry-bound · claude-codeRead instruction.mdRan tests · 1 failingEdited src/retry.tsRan tests · all passingReward 1.00Run and score any agentStart a job from the CLI. Each trial runs in its own container and records rewards for the whole team./p/clavia/finance-benchAnyone with the linkFinance benchmark1agent-v30.722agent-v20.643baseline0.514no-op0.08mean reward · 50 tasksPublish a benchmarkTurn jobs into a live benchmark page with a leaderboard and task samples. Keep it private, share by link, or publish.WritingThe bitter lesson for agent memoryLetting an agent query its own event logs achieves SOTA in all major memory benchmarks and scales with intelligence.Scaling experts to build hundreds of knowledge work environmentsHow practicing lawyers and a research pipeline turned case stories into hundreds of legal tasks for training and evaluating agents.Detecting private data using extraction + decision modelsCombining general purpose extraction and decision models beats a specialized model at detecting private data.Calibrating a judge for legal workHow we built a legal evaluation environment and calibrated its LLM judge against lawyer preferences.PeopleHenry Maox.com/calclaviaArjun Kumarx.com/arjunkmrm\n\nIntroduction",
+      "lowConfidence": false,
+      "reason": "Provides a practical technical exploration of agent memory architectures, highly relevant to developers building AI agents right now.",
+      "pages": [
+        {
+          "id": "P1",
+          "url": "https://hatchery.build/blog/the-bitter-lesson-for-agent-memory",
+          "title": "The bitter lesson for agent memory - Hatchery",
+          "text": "Time is a river which sweeps me along, but I am the river.Jorge Luis Borges, A New Refutation of Time In Christopher Nolan's Memento, Leonard Shelby is set upon a seemingly impossible task. To find the man who killed his wife, despite the anterograde amnesia caused by a blow to his head. To maintain context with a memory that resets every so often, he uses polaroids, notes and tattoos. This reminds me of how we do agent memory. Models have anterograde amnesia. They can't form long term memories, and their state of the world is frozen to a training cutoff. To maintain context across sessions, we engineer memory systems that encode and retrieve information from the past. But how much engineering does a memory system need? Richard Sutton famously stated in The Bitter Lesson that general methods such as search and learning outperform systems built with human domain knowledge. We found this to be the case with agent memory. Allowing an agent to run SQL queries and search over its own event log beats or matches specialised memory systems in all major memory benchmarks and scales with model intelligence. We argue that memory systems lose valuable task-relevant information during compression. In contrast, agentic search over an event log defers compression until query time. We propose a design for memory systems that aims to maximise the epistemic value of searching past events, using a hierarchy of derived views over an immutable event log. A survey of memory systems Anthropic recently described memory as knowledge an agent gains from experience and retains between sessions. Information theory offers us a sharper lens: memory is information from the past that reduces uncertainty in the future. A memory system is what encodes, consolidates, and retrieves that information. pastnowfutureground truthwithout memoryhigh uncertaintywith memorylow uncertaintyWith memory, plausible futures narrow around ground truth; without it, they spread into a wide cone. Decades of research from cognitive neuroscience give us a systematic framework to understand memory systems: encoding, consolidating, and retrieving experience. agent actsEncodingexperience → storeConsolidationstore → better storeRetrievalstore → contextMemory systems encode, consolidate, and retrieve experience in a continuous cycle. Within each process, we can further classify systems in terms of whether it's done in an open-loop or closed-loop. In control theory, closed-loop systems act, measure their outputs and adjust their inputs to reduce errors. Open-loop systems are more rigid: they act on commands and models without adjusting to feedback. open-loopgoalresultactionControllerharness · agentProcessmemory systemclosed-loopgoalresulterroractionmeasurefeedbackΣ+−Controllerharness · agentProcessmemory systemOpen-loop systems act without observing outputs; closed-loop systems feed error back to adjust. Encoding experience The goal of encoding is to extract information from experience into a representation that reduces uncertainty during an unknown future task. The following diagram shows this in the context of a typical agent loop. recent turnsappends turnextractwrite toolHistorysql · jsonContextmodel windowAgentanswers turnUser messageturn inputMemoryfacts · graph · notesEncoding writes experience to memory via background extraction or an in-loop write tool. The major forms of memory stores are vector embeddings, graphs and ontologies, or summaries and notes. Open-loop systems use conditions and handcrafted domain models to decide when to write to the memory store. Mem0, Supermemory, and Mastra are examples. Supermemory batches multiple turns asynchronously by default, allowing for an optional per turn extraction. Extracted facts are encoded into temporal graphs. In Mem0, the harness sends",
+          "kind": "article"
+        },
+        {
+          "id": "P2",
+          "url": "https://hatchery.build",
+          "title": "Hatchery",
+          "text": "HatcheryWe build RL environments for work that's hard to verify.We're a small team that has built environments with frontier labs. We work inside your domain with your experts, and turn their work into tasks your models can train and be measured on.Tell us what you want to measureUse the platformHatchery gives your team a shared workspace to build environments, collaborate, and improve them.instruction.mdthree attempts call fn three times when every call failsSam Ortizr2Can the tests count calls when the first one succeeds?Ada Parkr3Added it to the done list.Review tasks as a teamComment on any line of a task, assign it to a teammate, and track fixes across revisions.customers.csv123dana.whitfield@gmail.com45+1 415 555 01326no-private-dataFailinstruction-completePassoracle-passesPassRun automated checksDefine dataset checks once and run them on every change. Findings point to the exact line to fix.JOB-42 · nightlyRunning38/50 trialsmean reward 0.72fix-retry-bound · claude-codeRead instruction.mdRan tests · 1 failingEdited src/retry.tsRan tests · all passingReward 1.00Run and score any agentStart a job from the CLI. Each trial runs in its own container and records rewards for the whole team./p/clavia/finance-benchAnyone with the linkFinance benchmark1agent-v30.722agent-v20.643baseline0.514no-op0.08mean reward · 50 tasksPublish a benchmarkTurn jobs into a live benchmark page with a leaderboard and task samples. Keep it private, share by link, or publish.WritingThe bitter lesson for agent memoryLetting an agent query its own event logs achieves SOTA in all major memory benchmarks and scales with intelligence.Scaling experts to build hundreds of knowledge work environmentsHow practicing lawyers and a research pipeline turned case stories into hundreds of legal tasks for training and evaluating agents.Detecting private data using extraction + decision modelsCombining general purpose extraction and decision models beats a specialized model at detecting private data.Calibrating a judge for legal workHow we built a legal evaluation environment and calibrated its LLM judge against lawyer preferences.PeopleHenry Maox.com/calclaviaArjun Kumarx.com/arjunkmrm",
+          "kind": "official"
+        },
+        {
+          "id": "P3",
+          "url": "https://hatchery.build/docs",
+          "title": "Developer docs - Hatchery",
+          "text": "IntroductionRun, inspect, and showcase RL environments with your team. New to evals and RL environments? Read What is an eval? after this page. Hatchery is your shared workspace for running, inspecting, and showcasing RL environments. You upload a task, run agents against it, and retain its rollouts for analysis. Hatchery hosts the tasks and containers so your team can run and inspect evaluations in one place. Hatchery is fully compatible with Harbor. Task A task is a scenario an agent runs through and receives a reward on. Tasks typically contain instructions and a verifier. For example, consider a hello task. Its instruction says: write hello to /workspace/answer.txt. The verifier is a simple check that rewards 1 when the answer is hello and 0 otherwise. Environment The environment is the container where the work happens. It supplies the files and tools the agent can reach. For the hello task, it starts with an empty workspace and expects the answer at /workspace/answer.txt. The environment belongs to the task. This keeps the evaluation conditions with the assignment instead of relying on a developer's laptop. Agent The agent is the system being evaluated. A job selects the agent separately from the task, so the same task can evaluate different agents without changing its files. The small robot in the examples represents this agent under test. The team still chooses where the agent runs. AgentEnvironmentOutcomes The agent reads the instruction and works inside the environment. Its outcome can be a file it writes, a change to the environment, or recorded actions and behavior. Trial A trial is one agent attempt at one task. Each trial records the attempt and its outcome. It may also include a trace when the agent supplies one. Verifier and reward The verifier grades the agent's performance. It judges the outcome, such as a file, a change in environment state, or recorded behavior. It writes a reward, the score for that trial. For the hello task, the contents of /workspace/answer.txt are the outcome. The verifier assigns reward 1 when the answer is hello and reward 0 for another answer. ExampleClick the answer to change it.Expectedanswer.txthelloVerifierReward 1MatchThe verifier compares the submitted answer with the expected answer and returns a reward.The answers match. Reward 1. Job A job schedules multiple trials. It selects the task revisions, agents, and number of attempts to run. JobTrialsOutcomes The hello quickstart uses one task, one agent, and one trial. A larger job can repeat a task or run a dataset, which is a saved set of exact task revisions. Project A project is a hosted workspace for tasks and evaluation outcomes. Think of this as Git repository for your tasks. You can clone a project's tasks: mkdir my-benchmark cd my-benchmark hatchery pull --project your-project-id A project containing the task clavia/hello produces this local layout: my-benchmark/ ├── hatchery.json └── clavia/ └── hello/ ├── task.toml ├── instruction.md ├── environment/ │ └── Dockerfile ├── solution/ │ └── solve.sh └── tests/ └── test.sh The root hatchery.json selects the remote project, so commands inside clavia/hello can find it. Pull downloads task sources. It does not download jobs, trial results, secrets, or dataset definitions. A project can receive tasks from many working directories. project configuredEdit local taskPushStored revisionHosted jobPull to another computerLocal runLocal resultsProject job and trials push stores the selected task files as an immutable snapshot. pull downloads a stored revision into a new directory. It refuses an existing task destination instead of merging or overwriting files. hatchery init hello starts a new local task and also creates job.json and hatchery.json inside hello; those local control files are ",
+          "kind": "docs"
+        },
+        {
+          "id": "P4",
+          "url": "https://hatchery.build/docs/evals",
+          "title": "What is an eval? - Hatchery",
+          "text": "Before you can improve how an AI model performs, you have to measure what it can do today. An eval is a test for a model: you give it a task, check its work, and record a score. Scores turn vague impressions into concrete comparisons. Run the same eval on 2 models and you see which model handles the job better. Run it again when a new release lands next month and you see whether performance actually moved. A benchmark is a shared set of evals that people agree to compare on, and a leaderboard is simply those scores sorted. Below, 3 models are graded on the same 8 questions. Example3 models answer the same 8 questions.Model A0/8Model B0/8Model C0/8Same questions, same grading, so the scores can be compared. Model C does this job best. From prompts to simulations In 2023, when teams first started building products on large language models, an eval usually meant a list of prompts paired with expected answers. A script compared each reply against the answer key. That setup made sense while models only answered standalone questions. Models have since become agents. An agent works across many steps: it reads files, searches records, runs code, talks to people, and changes shared state. A single reply tells you very little about whether an agent can handle that kind of work, so the test has to give the agent a workspace to operate in. Evals have moved from prompt tests toward full simulations as a result. The shape of the test stays the same: a task goes in and a grade comes out. A simulation puts more of the real job inside the test and grades more of what the agent did. ExampleBoth are the same kind of test: a task goes in and a grade comes out.2023Prompt testPromptReplyExpected answer1 step. The grader compares the reply with an expected answer.NowSimulationInboxClientRecordsWebCalendarReportHundreds of steps. The grader checks what the agent left in the world: the messages it sent, the meeting it booked, and the report it wrote.The simulation puts more of the real job inside the test, so its grade says more about the real job. The direction is toward high-fidelity tests that faithfully reproduce the real working environment. The closer the test sits to the real job, the more its score predicts performance on that job. A simulation exam for agents An RL environment is a simulation exam for agents. You drop an agent into a simulated scenario, let it work through the problem, and grade how it performed. Aviation uses the same idea for a pilot's simulator check. An examiner sets up a scenario, such as an engine failure on takeoff, watches how the pilot handles it, and scores both the outcome and the procedure. Every pilot faces the exact same scenario, and no aircraft is put at risk. For a software developer, an RL environment is the modern form of an end-to-end test, where the system under test is the agent. The harness builds a realistic world, lets the agent run a full session, and inspects the state the session leaves behind. Take a biology example where an agent investigates a cell culture that stopped growing. Play the run below to watch it work through the lab records, then watch the grader score its report 4 of 5 for a reward of 0.8. ExampleThe agent works first, then the grader checks its report.TaskBatch 12 stopped growing on day 4. Find the likely cause and propose a fix.Growth curveGlucose logProtocolLab notesReportGraderRead the growth curveChecked the glucose logCompared feeds with the protocolNamed the missed feed as the causeProposed a test to confirm the causeReward?Agent is workingThe grader scores the finished report against 5 criteria a scientist wrote. Meeting 4 of 5 earns a reward of 0.8. The agent found the root cause and missed 1 follow-up step, earning partial credit. A single run of an agent through a scenario i",
+          "kind": "docs"
+        },
+        {
+          "id": "P5",
+          "url": "https://hatchery.build/docs/quickstart",
+          "title": "Quickstart - Hatchery",
+          "text": "Run your first task and read its reward. Follow the Introduction for definitions of tasks, agents, trials, and jobs. The example runs a task locally, saves an immutable revision in Hatchery, and runs that revision in a hosted job. It needs no model key. Before you begin Install Bun 1.4 or later and Git. Then install the CLI from npm: npm install -g htchry The package installs hatchery and the shorter htchry alias. The commands in this guide use hatchery. Local run, check, and regrade commands also require Docker and a compatible Python environment containing the Hatchery Python bridge supplied by the Hatchery team. To run only on Hatchery, skip the local run below; you need neither Python nor Docker on your computer. Confirm that the CLI is available: hatchery --help Connect the CLI Open Hatchery and sign in. Your default project holds your team's tasks, jobs, and results. You can rename it in Studio. The CLI login must select the WorkOS organization that owns the project. Ask your organization owner for its org_... id, then run: hatchery login --organization org_... hatchery projects list The second command lists the projects in that account. Copy the default project id for the next command. The task template saves it locally, so commands inside the task directory select the same project. Make your first task Create the example and select the project listed above: hatchery init hello --project your-project-id cd hello The hello directory contains the complete task: instruction.md tells an agent to write hello to /workspace/answer.txt. task.toml describes the container environments used for the work and the score. solution/solve.sh is the reference solution. The oracle agent runs it. tests/test.sh is the verifier. It examines the agent's output and assigns a reward of 1 for the expected answer or 0 otherwise. The generated hatchery.json contains only the selected project: { \"project\": \"your-project-id\" } Project commands use --project, then HATCHERY_PROJECT, then the nearest hatchery.json in the current directory or an ancestor. Commands inside hello select its project automatically. Initialization without --project writes {}; set its project or pass an override before using a project command. Run locally Start Docker and run the task with the oracle agent, which executes the reference solution: hatchery run --path . --agent oracle \\ --python /path/to/compatible/python --output ../results The runtime creates the environment, runs the reference solution, and asks the verifier to score the outcome. A successful command creates a result under ../results with reward 1. This complete run is a job. The example job contains one trial, meaning one agent attempt at the task. The reward is the verifier's score for that trial. Run on Hatchery Add --remote to run the same task on Hatchery: hatchery run --path . --remote --agent oracle The command pushes the task as an immutable revision, submits it to the native Harbor driver on Daytona, and waits for the job to finish. The hosted job continues if your computer disconnects. Use the printed job id to inspect the job and its trial: hatchery jobs printed-job-id hatchery trials printed-job-id hatchery open printed-job-id --kind jobs The final command prints a Studio link. The verifier assigns a reward to each measured outcome. Coverage is the share of planned trials that produced valid measurements. A job can have a high average reward and low coverage when some trials are missing or invalid. Continue Tasks and datasets explains package layout, stable names, revisions, and benchmark datasets. Jobs covers other agents, repeated trials, local and hosted runs, secrets, and evidence. Checks adds dataset-wide lint, rubric, and custom checks. Pages publishes selected benchmark results and task samples.",
+          "kind": "docs"
+        }
+      ]
+    }
+  ],
+  "script": {
+    "topic": "The bitter lesson for agent memory",
+    "episodeTitle": "Why Agentic Search Over Event Logs Beats Complex Memory Systems",
+    "description": "Learn why letting an AI agent run SQL queries over an immutable event log beats specialized memory architectures like temporal graphs. We also walk through setting up Hatchery CLI to run and score agent evaluations.",
+    "tags": [
+      "ai agents",
+      "agent memory",
+      "llm evals",
+      "hatchery",
+      "richard sutton",
+      "machine learning",
+      "python",
+      "software engineering",
+      "ai benchmark"
+    ],
+    "thumbnailText": "Agent Memory Architecture",
+    "scenes": [
+      {
+        "id": "s1",
+        "role": "hook",
+        "title": "Rethinking AI Memory Systems",
+        "label": "Hook",
+        "narration": "By the end of this video, you will understand why letting an AI agent query its own immutable event log with SQL matches or beats specialized memory architectures on major benchmarks, and how to set up Hatchery CLI to evaluate your agents.",
+        "visual": {
+          "kind": "page",
+          "pageId": "P1",
+          "focus": "Allowing an agent to run SQL queries and search over its own event log"
+        },
+        "bullets": []
+      },
+      {
+        "id": "s2",
+        "role": "what",
+        "title": "What Is Agentic Log Search",
+        "label": "What it is",
+        "narration": "This insight comes from Hatchery and is designed for developers building multi-turn AI agents. Models suffer from anterograde amnesia across sessions because their context resets and training state remains frozen. Standard memory architectures use open-loop or closed-loop tools to compress experience into vector embeddings, temporal graphs, or written notes. Frameworks like Mem0, Supermemory, and Mastra extract facts into specialized stores. But pre-compressing information discards valuable task-relevant details before you know what future task the agent will face. Allowing an agent to run SQL queries and search over its raw, immutable event log defers compression until query time. This simple general method matches or beats complex memory systems on major benchmarks and scales as models get smarter.",
+        "visual": {
+          "kind": "page",
+          "pageId": "P1",
+          "focus": "agentic search over an event log defers compression until query time."
+        },
+        "bullets": []
+      },
+      {
+        "id": "s3",
+        "role": "step",
+        "title": "Install the Hatchery CLI",
+        "label": "Step 1",
+        "narration": "Step 1: Install the command line tool to manage your agent evaluation tasks. Make sure your local system has Bun version 1.4 or later and Git installed. In your terminal, run npm install -g htchry to install the global package. This installs both the full hatchery command and the shorter htchry alias. Once installed, confirm the command is ready by typing hatchery --help in your terminal, which prints out available subcommands. If you plan to run local container checks later, ensure Docker is running.",
+        "visual": {
+          "kind": "code",
+          "language": "bash",
+          "code": "npm install -g htchry\nhatchery --help",
+          "title": "Install CLI"
+        },
+        "bullets": []
+      },
+      {
+        "id": "s4",
+        "role": "step",
+        "title": "Authenticate Your CLI Workspace",
+        "label": "Step 2",
+        "narration": "Step 2: Connect your command line tool to your team account. Open Hatchery in your browser, sign in, and ask your organization owner for your WorkOS organization ID, which starts with org_.... In your terminal, run hatchery login --organization followed by your org ID. Next, run hatchery projects list to view all available workspaces in your account and copy your default project ID for setup.",
+        "visual": {
+          "kind": "code",
+          "language": "bash",
+          "code": "hatchery login --organization org_...\nhatchery projects list",
+          "title": "Authenticate CLI"
+        },
+        "bullets": []
+      },
+      {
+        "id": "s5",
+        "role": "step",
+        "title": "Initialize a Test Task",
+        "label": "Step 3",
+        "narration": "Step 3: Create a local task workspace for your agent eval. Run hatchery init hello --project your-project-id, then change into the new hello directory. This generates an instruction file telling the agent to write hello to /workspace/answer.txt, a task configuration file describing container environments, a reference solution in solution/solve.sh, a test verifier script in tests/test.sh, and a hatchery.json file storing your project ID.",
+        "visual": {
+          "kind": "code",
+          "language": "bash",
+          "code": "hatchery init hello --project your-project-id\ncd hello",
+          "title": "Initialize Task Workspace"
+        },
+        "bullets": []
+      },
+      {
+        "id": "s6",
+        "role": "step",
+        "title": "Run a Local Job and Verify",
+        "label": "Step 4",
+        "narration": "Step 4: Execute the evaluation locally using Docker and the oracle agent. Run hatchery run with the path flag set to current directory, agent set to oracle, python set to your compatible python environment, and output directed to a results directory. The runtime spins up Docker, executes the reference solution, and calls tests/test.sh to score the trial, returning a reward of 1 when the submitted answer matches expected files.",
+        "visual": {
+          "kind": "code",
+          "language": "bash",
+          "code": "hatchery run --path . --agent oracle \\\n  --python /path/to/compatible/python \\\n  --output ../results",
+          "title": "Run Local Evaluation"
+        },
+        "bullets": []
+      },
+      {
+        "id": "s7",
+        "role": "step",
+        "title": "Execute Remote Hosted Evals",
+        "label": "Step 5",
+        "narration": "Step 5: Push your task to Hatchery for hosted container execution. Run hatchery run --path . --remote --agent oracle. This uploads an immutable revision snapshot, executes it via native Harbor drivers on Daytona, and outputs a job ID. Inspect progress anytime using hatchery jobs with your job ID, or view trial rewards using hatchery trials. You can also run hatchery open with your job ID and kind set to jobs to launch the Studio web interface.",
+        "visual": {
+          "kind": "code",
+          "language": "bash",
+          "code": "hatchery run --path . --remote --agent oracle\nhatchery jobs printed-job-id\nhatchery open printed-job-id --kind jobs",
+          "title": "Run Hosted Job"
+        },
+        "bullets": []
+      },
+      {
+        "id": "s8",
+        "role": "usecase",
+        "title": "Practical Memory Applications",
+        "label": "Use cases",
+        "narration": "You can apply these memory insights and eval tools directly to your AI architecture. Instead of building extraction pipelines that force facts into temporal graphs, store raw user interactions in an immutable event log and grant your agent SQL tools to query past turns directly during execution. Then, write task instruction files and verifier scripts in Hatchery to test whether log search handles complex workflows better than prompt-level memory extraction.",
+        "visual": {
+          "kind": "card",
+          "text": "Practical Agent Workflows"
+        },
+        "bullets": [
+          "Store event logs without pre-compression",
+          "Give agents direct SQL search tools",
+          "Build simulated RL environments for evals"
+        ]
+      },
+      {
+        "id": "s9",
+        "role": "limits",
+        "title": "Honest Catches and Trade-offs",
+        "label": "Limitations",
+        "narration": "Here are a few important catches to keep in mind. Deferring compression means querying raw event logs consumes larger context windows and more tokens at query time. For local execution, Hatchery requires Docker and a compatible Python bridge provided by the team. Also, coverage can vary if trials fail, so a high average reward job could still have missing trials.",
+        "visual": {
+          "kind": "card",
+          "text": "System Trade-offs and Prerequisites"
+        },
+        "bullets": [
+          "Raw logs increase query-time token usage",
+          "Local runs require Docker and Python bridge",
+          "CLI requires Bun 1.4 or later"
+        ]
+      },
+      {
+        "id": "s10",
+        "role": "verdict",
+        "title": "Who Should Build This",
+        "label": "Verdict",
+        "narration": "If you are building long-running AI agents or custom evaluation benchmarks, test agentic log search before adding complex domain extraction tools. General search over raw event logs scales directly with model intelligence and simplifies your storage architecture.",
+        "visual": {
+          "kind": "card",
+          "text": "Architectural Recommendation"
+        },
+        "bullets": [
+          "Developers building multi-session AI agents",
+          "Teams needing reproducible RL evals"
+        ]
+      },
+      {
+        "id": "s11",
+        "role": "outro",
+        "title": "Subscribe For Daily AI Tutorials",
+        "label": "Outro",
+        "narration": "Subscribe to The AI Signal for a practical AI tutorial every single day. See you tomorrow!",
+        "visual": {
+          "kind": "card",
+          "text": "Subscribe to The AI Signal"
+        },
+        "bullets": []
+      }
+    ],
+    "shorts": [
+      {
+        "id": "t1",
+        "title": "The Bitter Lesson for Agent Memory",
+        "hook": "Stop over-engineering your AI agent's long term memory.",
+        "narration": "Stop over-engineering your AI agent's long term memory. Traditional memory tools extract facts into vector stores, temporal graphs, or summaries. But pre-compressing information discards critical details before you even know what task your agent will face next. Research from Hatchery shows that letting an agent run SQL queries over its raw, immutable event log defers compression until query time. This general method matches or beats specialized memory architectures across major benchmarks, and performance automatically improves as models become more intelligent. Follow for a new AI tool every day.",
+        "visual": {
+          "kind": "page",
+          "pageId": "P1",
+          "focus": "Allowing an agent to run SQL queries and search over its own event log"
+        },
+        "tips": [
+          "Store experience in immutable event logs",
+          "Defer memory compression to query time",
+          "Grant agents SQL tools for search"
+        ]
+      },
+      {
+        "id": "t2",
+        "title": "Run Agent Evals with Hatchery CLI",
+        "hook": "Here is how to test your AI agents fast.",
+        "narration": "Here is how to test your AI agents fast. Install the Hatchery CLI tool using npm install -g htchry in your terminal. Log into your team account with hatchery login using your WorkOS organization ID. Initialize a test workspace using hatchery init hello with your project ID. This generates instruction files, container configs, and verifier scripts. Finally, run hatchery run with the remote flag to execute hosted evaluations, score trial outcomes, and view results directly in Hatchery Studio. Follow for a new AI tool every day.",
+        "visual": {
+          "kind": "page",
+          "pageId": "P5",
+          "focus": "npm install -g htchry"
+        },
+        "tips": [
+          "Install htchry CLI via npm",
+          "Init task templates with project IDs",
+          "Run remote trials for score rewards"
+        ]
+      }
+    ]
+  },
+  "factCheck": []
+}

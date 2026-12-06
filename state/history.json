@@ -54,6 +54,11 @@
       "url": "https://simonwillison.net/2026/Dec/5/datasette-llm",
       "title": "Datasette Agent - an AI assistant for analyzing data in SQLite (Datasette Advent Day 4)",
       "date": "2026-12-06"
+    },
+    {
+      "url": "https://hatchery.build/blog/the-bitter-lesson-for-agent-memory",
+      "title": "The bitter lesson for agent memory",
+      "date": "2026-12-06"
     }
   ]
 }
