@@ -1,0 +1,49 @@
+{
+  "covered": [
+    {
+      "url": "https://openai.com/index/joint-statement-recent-advances-cryptography",
+      "title": "Joint statement from OpenAI and Anthropic on recent advances in cryptography",
+      "date": "2026-12-06"
+    },
+    {
+      "url": "https://simonwillison.net/2026/Dec/5/joint-statement-from-openai-and-anthropic",
+      "title": "Joint statement from OpenAI and Anthropic on recent advances in cryptography",
+      "date": "2026-12-06"
+    },
+    {
+      "url": "https://anthropic.com/news/joint-statement-cryptography",
+      "title": "Joint statement from OpenAI and Anthropic on recent advances in cryptography",
+      "date": "2026-12-06"
+    },
+    {
+      "url": "https://techcrunch.com/2026/12/05/openai-and-anthropic-say-newfound-cryptography-vulnerabilities-arent-an-immediate-threat",
+      "title": "Joint statement from OpenAI and Anthropic on recent advances in cryptography",
+      "date": "2026-12-06"
+    },
+    {
+      "url": "https://theverge.com/ai-artificial-intelligence/1050928/openai-anthropic-weaknesses-internet-cryptography",
+      "title": "Joint statement from OpenAI and Anthropic on recent advances in cryptography",
+      "date": "2026-12-06"
+    },
+    {
+      "url": "https://wsj.com/finance/regulation/nvidia-delays-quarterly-report-due-to-material-weaknesses-in-internal-controls-4543b645",
+      "title": "Nvidia Delays Quarterly Report Due to Material Weaknesses in Internal Controls",
+      "date": "2026-12-06"
+    },
+    {
+      "url": "https://techcrunch.com/2026/12/04/in-new-sec-filing-nvidia-faults-its-own-bosses-as-huang-probe-continues",
+      "title": "Nvidia Delays Quarterly Report Due to Material Weaknesses in Internal Controls",
+      "date": "2026-12-06"
+    },
+    {
+      "url": "https://techcrunch.com/2026/12/04/tsmc-adds-100b-to-arizona-factory-because-everyone-is-thirsty-for-chips",
+      "title": "TSMC adds $100B to Arizona factory because everyone is thirsty for chips",
+      "date": "2026-12-06"
+    },
+    {
+      "url": "https://mistral.ai/products/vibe",
+      "title": "Mistral Vibe: The coding agent for chonky codebases",
+      "date": "2026-12-06"
+    }
+  ]
+}

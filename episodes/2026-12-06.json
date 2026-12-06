@@ -1,0 +1,183 @@
+{
+  "id": "2026-12-06",
+  "date": "2026-12-06",
+  "status": "pending_approval",
+  "createdAt": "2026-12-06T09:42:51.329Z",
+  "updatedAt": "2026-12-06T09:42:51.329Z",
+  "stories": [
+    {
+      "id": "819f28e69b8a",
+      "title": "Joint statement from OpenAI and Anthropic on recent advances in cryptography",
+      "url": "https://openai.com/index/joint-statement-recent-advances-cryptography",
+      "source": "OpenAI",
+      "publishedAt": "2026-12-05T09:00:00.000Z",
+      "relatedUrls": [
+        "https://simonwillison.net/2026/Dec/5/joint-statement-from-openai-and-anthropic",
+        "https://anthropic.com/news/joint-statement-cryptography",
+        "https://techcrunch.com/2026/12/05/openai-and-anthropic-say-newfound-cryptography-vulnerabilities-arent-an-immediate-threat",
+        "https://theverge.com/ai-artificial-intelligence/1050928/openai-anthropic-weaknesses-internet-cryptography"
+      ],
+      "sourceText": "In recent months, while testing unreleased models, researchers at OpenAI and Anthropic separately found weaknesses in some of the cryptography that protects the internet. The weaknesses are in the underlying mathematics and have always existed. These findings do not affect NIST’s post-quantum standards and they aren’t an immediate threat to the public.We promptly reported these weaknesses to the US government and have been working closely with them since then, including close consultation on what to disclose and when, while emphasizing the need to move responsibly and quickly. The government referred to these discoveries in its December 2 announcement⁠(opens in a new window).We strongly support the government’s call⁠(opens in a new window) to speed up the move to post-quantum cryptography—the new standards rely on different math principles that do not share the same weaknesses. These weaknesses are also unrelated to Anthropic’s recent papers on lattice cryptography⁠(opens in a new window).AI is advancing quickly, and American labs are not the only research labs. We and everyone else can address these challenges by taking the steps the NSA has laid out. OpenAI and Anthropic are aggressively bringing forward the migration of our own systems from several years out to the first half of 2027 with critical systems finishing migration earlier.We test our models’ cryptographic capabilities to learn what they can do before we release them, and because finding weaknesses early gives defenders time to act. This is best practice in cryptography: systems earn trust by surviving repeated attempts to break them. As the Turing Award-winning cryptographer Shafi Goldwasser wrote this week⁠(opens in a new window), slowing legitimate research will not prevent adversaries from making similar discoveries. We have restricted access to these findings, tightened security around our most capable models, and are not publishing our methods or exact discovery timelines. Both companies are also increasing safeguards around our commercial and internal models to prevent them from helping to develop new attacks on widely used cryptography.",
+      "lowConfidence": false,
+      "reason": "In a rare joint statement, OpenAI and Anthropic disclosed newfound cryptographic weaknesses uncovered by their models, urging accelerated adoption of post-quantum standards."
+    },
+    {
+      "id": "0b74c056464b",
+      "title": "Nvidia Delays Quarterly Report Due to Material Weaknesses in Internal Controls",
+      "url": "https://wsj.com/finance/regulation/nvidia-delays-quarterly-report-due-to-material-weaknesses-in-internal-controls-4543b645",
+      "source": "Hacker News",
+      "publishedAt": "2026-12-04T22:12:40.000Z",
+      "relatedUrls": [
+        "https://techcrunch.com/2026/12/04/in-new-sec-filing-nvidia-faults-its-own-bosses-as-huang-probe-continues"
+      ],
+      "sourceText": "On Friday, Nvidia officially missed the routine deadline to file its 10-Q, the quarterly financial report that public companies submit to the SEC. Unlike an annual report, a 10-Q isn’t audited. Instead, Nvidia CFO Colette Kress filed a “notification of late filing” requesting more time. The delay should shock no one in the financial community, but what the notice said might. It pulled no punches and didn’t settle for a vague corporate reference to the company’s scandals. Rather, it said Nvidia’s board is still investigating CEO Jensen Huang’s affair with a former executive at Megaspeed, a Singapore-based Nvidia customer suspected of smuggling the company’s chips to China. Huang has acknowledged the affair and resigned in November, but was later reinstated and testified before Congress on Thursday. Nvidia also said it’s investigating “whether such relationship resulted in any violation of U.S. law or its policies.” Then it said it’s also looking Nvidia’s former head of sales, Ajay Puri, over his “relationship with a former sales leader at Super Micro Computer, Inc.” One of Super Micro’s co-founders, along with others associated with that company, have also earlier this year been accused of smuggling chips to China. Puri dated a Super Micro executive for several years and married her earlier this year, the Wall Street Journal reported. He resigned in July, Nvidia said. But wait! There’s more. Nvidia said the investigation is also looking into possible “violations of export control rules,” the laws limiting which technology can be sent to countries such as China. It also disclosed “material weaknesses” in its internal control over financial reporting, meaning flaws in its safeguards serious enough that a major accounting error might not be caught in time. One reason, it said was that “NVIDIA did not design and maintain an effective control environment as senior management failed to set an appropriate tone at the top.” According to the notice, senior management didn’t report relationships as company policies require. Those policies call for disclosing relationships that could “give rise to the appearance of, or an actual, conflict of interest.” The notice also says reports to the company’s internal “Speak Up Hotline” involving “the former executive” were not “escalated to the appropriate personnel.” On top of all that, Nvidia says it is now “re-evaluating certain shipments of controlled products in Taiwan for compliance with U.S. rules and regulations.” It is “also re-evaluating and reviewing its disclosures following recent hearings before U.S. Congressional committees.” Nvidia said the weaknesses haven’t caused errors in previously published financial statements, but investors shouldn’t rely any longer on its earlier conclusion that its financial repor",
+      "lowConfidence": false,
+      "reason": "AI chip titan Nvidia delayed its quarterly financial report citing material weaknesses in internal controls and governance, a major industry shock."
+    },
+    {
+      "id": "552772799c13",
+      "title": "TSMC adds $100B to Arizona factory because everyone is thirsty for chips",
+      "url": "https://techcrunch.com/2026/12/04/tsmc-adds-100b-to-arizona-factory-because-everyone-is-thirsty-for-chips",
+      "source": "TechCrunch",
+      "publishedAt": "2026-12-04T22:07:35.000Z",
+      "relatedUrls": [],
+      "sourceText": "In Brief Posted: 2:07 PM PST · December 4, 2026 Image Credits:Alex Wong / Getty Images Taiwan Semiconductor Manufacturing Company (TSMC) CEO C.C. Wei knows everyone wants — desires, covets, wishes for — more chips. The Taiwanese chip giant, the world’s leading maker of advanced chips, is here to provide. The company said Friday it will invest another $100 billion into its massive chip-making campus in Arizona, which is already home to five factories. The announcement was made Friday during a groundbreaking ceremony for the fifth wafer factory. “Well, thank you for…the signal to me,” Wei said during a livestream, in response to cheers at the groundbreaking ceremony following his announcement. “I mean that every time if you meet with supporters, you need to add $100 billion. That’s quite a deal. Anyway, I’m committed to build a most advanced ecosystem in the U.S.” The buyers of those chips were also on stage, although as CNBC noted in its report, Nvidia CEO Jensen Huang was notably absent. Apple’s Tim Cook, AMD CEO Lisa Su, Broadcom CEO Hock Tan, and Qualcomm CEO Cristiano Amon were all in attendance and made remarks. In 2020, TSMC selected Phoenix for its first advanced U.S. chip manufacturing site, a decision that began with a $12 billion investment and has since grown to $265 billion, according to the company. Topics Subscribe for the industry’s biggest tech news Latest in Hardware",
+      "lowConfidence": false,
+      "reason": "TSMC committed an additional $100 billion to its Arizona chipmaking facilities to address soaring global demand for AI compute hardware."
+    },
+    {
+      "id": "5e0b8e738453",
+      "title": "Mistral Vibe: The coding agent for chonky codebases",
+      "url": "https://mistral.ai/products/vibe",
+      "source": "Hacker News",
+      "publishedAt": "2026-12-05T15:38:36.000Z",
+      "relatedUrls": [],
+      "sourceText": "Available onPut frontier AI to work.Brief Vibe and move on.Ship code before the standup.Automate what repeats.Intelligence you own, not rent.Get started with Vibe.Start free. Scale from personal projects to enterprise-grade deployments with full data residency.Your personal AI agent for everyday tasks.PopularFull access to Vibe for all-day coding and long-running tasks.$14.99/moExcluding taxesIncluding taxesSecure, collaborative workspace for teams building with AI.$24.99/user/moExcluding taxesIncluding taxesPrivate deployments powered by custom models, UI, and tools.UnderstandCreateExecuteGo deep on any topic.Catch up across sources.Get briefed on what you missed across email, chat, calendar, and internal knowledge in a single run.Break down your data.Upload spreadsheets or connect databases to spot patterns, flag anomalies, and extract the signals you need.Run deep research.Search across the web, internal docs, and connected tools to compile sourced analysis on focused topics.Create today’s deliverables.Create and edit documents.Generate PDFs, board decks, strategic briefs, RFP responses, PRDs, reports, and more from your research and data.Prepare for meetings.Build one-page briefs with attendee context, recent news, and talking points pulled from your knowledge sources.Draft and send.Draft emails, updates, and announcements from internal context.Automate what runs your business.Move work between systems.Route data across tools, trigger actions, and complete multi-step processes.Process and approve in bulk.Handle document processing, contract reviews, candidate screening, and more, with human checkpoints where needed.Schedule recurring workflows and tasks.Package workflows into reusable agents, or set tasks to run on a trigger.How teams use Vibe for code.ShipMapModernizeWrite, test, and deploy code.Build features end-to-end.Scaffold multi-file features with tests, types, and documentation from single prompts.Generate and run tests.Produce unit and integration tests matched to your existing patterns and frameworks.Delegate the overnight coding.Async agents write, test, and open PRs while your team is offline.Full context before every change.Trace your architecture.Reason across services, APIs, and modules so every change is fully informed.Learn your conventions.Write code that matches your team's patterns, libraries, and standards from day one.Connect to your stack.Use context from GitHub, GitLab, Jira, project boards, and your business context to inform every coding decision.Translate, refactor, and migrate.Translate to modern frameworks.Move legacy codebases to new languages and architectures while preserving functionality and domain knowledge.Migrate safely at scale.Execute codebase upgrades, monolith-to-services shifts, and database migrations w",
+      "lowConfidence": false,
+      "reason": "Mistral introduced Vibe, a specialized coding agent designed to navigate and refactor massive codebases."
+    }
+  ],
+  "script": {
+    "episodeTitle": "OpenAI & Anthropic Find Crypto Flaws, Nvidia Delays SEC Filing",
+    "description": "OpenAI and Anthropic issue a joint warning on internet encryption weaknesses discovered by unreleased models. Meanwhile, Nvidia delays its SEC filing amid executive investigations, TSMC adds one hundred billion dollars to Arizona, and Mistral launches Vibe.",
+    "tags": [
+      "ai news",
+      "openai",
+      "anthropic",
+      "cryptography",
+      "nvidia",
+      "tsmc",
+      "mistral",
+      "mistral vibe",
+      "jensen huang",
+      "semiconductors"
+    ],
+    "thumbnailText": "AI BREAKS ENCRYPTION",
+    "intro": "Hello world, I am Signal. It is Sunday, December 6, and here is the AI news that matters. Today: OpenAI and Anthropic discover vulnerabilities in internet cryptography, Nvidia delays its quarterly filing amid internal investigations, TSMC adds one hundred billion dollars to Arizona, and Mistral launches its Vibe coding agent.",
+    "segments": [
+      {
+        "storyId": "819f28e69b8a",
+        "heading": "AI Labs Uncover Encryption Flaws",
+        "narration": "OpenAI and Anthropic have issued a statement detailing security findings from unreleased models. Researchers at both labs independently discovered weaknesses in the underlying mathematics of encryption protecting the internet. The labs emphasize that these mathematical flaws have always existed and do not pose an immediate public threat. NIST post-quantum standards are unaffected, and the findings are unrelated to Anthropic's recent lattice cryptography papers. Both companies reported their findings to the United States government, which cited the discoveries in a December 2 announcement. In response, OpenAI and Anthropic are accelerating their own migration to post-quantum standards from several years away to the first half of 2027, with critical systems moving earlier. The companies are not publishing their discovery timelines or methods, while adding safeguards to ensure their models cannot assist in attacks.",
+        "keyPoints": [
+          "Unreleased models found flaws in internet cryptography",
+          "Findings do not affect NIST post-quantum standards",
+          "Both labs accelerating post-quantum migration to 2027"
+        ],
+        "whyItMatters": "For developers and infrastructure teams, this signals that migrating systems to post-quantum cryptographic standards is shifting from a distant roadmap item into an urgent priority."
+      },
+      {
+        "storyId": "0b74c056464b",
+        "heading": "Nvidia Delays Quarterly SEC Filing",
+        "narration": "Nvidia has officially missed its deadline to file its quarterly 10-Q report with the SEC, according to a filing disclosed on Hacker News. Chief Financial Officer Colette Kress submitted a notification of late filing citing material weaknesses in internal controls over financial reporting. Nvidia disclosed that its board is investigating Chief Executive Officer Jensen Huang's affair with a former executive at Megaspeed, a Singapore customer suspected of smuggling chips to China. Huang resigned in November, was reinstated, and testified before Congress on Thursday. The company is also investigating former sales head Ajay Puri regarding his relationship with a former sales leader at Super Micro Computer, along with potential export control violations. Nvidia stated that senior management failed to set an appropriate tone at the top, leaving internal conflict-of-interest disclosures and whistleblower complaints unescalated.",
+        "keyPoints": [
+          "Nvidia misses routine SEC quarterly filing deadline",
+          "Board investigates executive relationships and export compliance",
+          "Company cites material weaknesses in internal controls"
+        ],
+        "whyItMatters": "For hardware buyers and enterprise partners, deepening governance turmoil at the dominant AI chip supplier could trigger regulatory scrutiny and complicate future hardware procurement."
+      },
+      {
+        "storyId": "552772799c13",
+        "heading": "TSMC Pledges Another Hundred Billion",
+        "narration": "According to TechCrunch, Taiwan Semiconductor Manufacturing Company has pledged an additional one hundred billion dollars to expand its manufacturing site in Arizona. TSMC Chief Executive Officer C.C. Wei announced the commitment during a groundbreaking ceremony for the site's fifth wafer factory, stating he is committed to building an advanced semiconductor ecosystem in the United States. TSMC originally selected Phoenix for advanced manufacturing in 2020 with a twelve billion dollar plan, which has now ballooned into two hundred sixty-five billion dollars. Key customers attended the ceremony, including Apple Chief Executive Officer Tim Cook, AMD head Lisa Su, Broadcom leader Hock Tan, and Qualcomm chief Cristiano Amon. Notably, CNBC pointed out that Nvidia Chief Executive Officer Jensen Huang was absent from the stage.",
+        "keyPoints": [
+          "TSMC adds one hundred billion dollars in Arizona",
+          "Total planned investment in Phoenix hits 265 billion",
+          "Tech chiefs attend while Jensen Huang sits out"
+        ],
+        "whyItMatters": "For chip designers and hardware engineers, aggressive domestic foundry expansion provides a long-term buffer against potential supply chain disruptions across the Pacific."
+      },
+      {
+        "storyId": "5e0b8e738453",
+        "heading": "Mistral Launches Vibe Coding Agent",
+        "narration": "Vibe has been introduced as an AI agent designed for everyday workflows and coding tasks. According to product details, the tool is built to handle end-to-end feature scaffolding, multi-file code generation, automated unit tests, and overnight asynchronous pull requests. Vibe also handles codebase modernization, such as refactoring legacy architectures and managing database migrations. Beyond pure programming, Vibe is pitched for document generation, multi-source research across internal communications, and workflow automation. It offers a free tier, alongside paid plans starting at fourteen dollars and ninety-nine cents per month for individuals and twenty-four dollars and ninety-nine cents per user per month for collaborative team workspaces, with custom private deployments available for enterprises.",
+        "keyPoints": [
+          "Vibe launches as an AI agent for everyday workflows and coding tasks",
+          "Supports overnight asynchronous pull requests and refactoring",
+          "Pricing starts at roughly fifteen dollars monthly"
+        ],
+        "whyItMatters": "For software engineers, Vibe adds another capable option to the agentic coding toolkit, focusing specifically on tracing large architectures and automating complex refactors."
+      }
+    ],
+    "outro": "That is the signal for Sunday, December 6. Check the description below for links to every source covered today. Do not forget to hit subscribe, and I will see you right back here tomorrow.",
+    "shorts": [
+      {
+        "storyId": "819f28e69b8a",
+        "title": "AI Labs Find Internet Encryption Flaws",
+        "hook": "Unreleased AI models just found internet encryption flaws.",
+        "narration": "Unreleased AI models just found internet encryption flaws. In a joint statement, OpenAI and Anthropic revealed that their upcoming models independently uncovered weaknesses in the math protecting the internet. The labs say these flaws have always existed and do not pose an immediate public threat. NIST post-quantum standards are safe, and the discovery is unrelated to Anthropic's lattice cryptography research. Both companies reported their findings to the United States government and are moving up their own internal migration to post-quantum standards to early 2027. The companies are not publishing their methods for security reasons. Follow for daily AI news.",
+        "keyPoints": [
+          "OpenAI and Anthropic issue joint warning",
+          "Math flaws found in current encryption",
+          "Both labs moving to post-quantum standards"
+        ]
+      },
+      {
+        "storyId": "0b74c056464b",
+        "title": "Nvidia Delays SEC Filing Amid Investigation",
+        "hook": "Nvidia officially missed its quarterly SEC filing deadline.",
+        "narration": "Nvidia officially missed its quarterly SEC filing deadline. Chief Financial Officer Colette Kress filed for an extension, citing material weaknesses in financial controls. The company revealed its board is investigating Chief Executive Officer Jensen Huang's affair with a former executive at Megaspeed, a customer suspected of smuggling chips to China. Huang resigned in November and was later reinstated. The board is also probing former sales executive Ajay Puri over his relationship with a former sales leader at Super Micro, alongside potential export control violations. Internal whistleblower complaints were reportedly never escalated properly. Follow for daily AI news.",
+        "keyPoints": [
+          "Nvidia delays quarterly 10-Q filing",
+          "CEO and former sales head investigated",
+          "Internal controls declared materially weak"
+        ]
+      }
+    ]
+  },
+  "factCheck": [
+    {
+      "segmentIndex": 0,
+      "removedClaims": [
+        "The claim that the companies withheld their methods and discovery timelines 'citing national security' is not stated in the source text."
+      ]
+    },
+    {
+      "segmentIndex": 1,
+      "removedClaims": [
+        "Attribution stating that the story on Hacker News is a Wall Street Journal report (the source only cites The Wall Street Journal regarding Ajay Puri's relationship and marriage)."
+      ]
+    },
+    {
+      "segmentIndex": 2,
+      "removedClaims": []
+    },
+    {
+      "segmentIndex": 3,
+      "removedClaims": [
+        "Mistral announced or developed Vibe (the company name Mistral does not appear anywhere in the source text)."
+      ]
+    },
+    {
+      "segmentIndex": 100,
+      "removedClaims": [
+        "Methods remain classified for security reasons (the source states the companies restricted access and are not publishing their methods, not that they are government-classified)."
+      ]
+    },
+    {
+      "segmentIndex": 101,
+      "removedClaims": []
+    }
+  ]
+}
