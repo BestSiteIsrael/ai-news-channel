@@ -54,7 +54,8 @@ jobs:
           python-version: '3.12'
           cache: pip
           cache-dependency-path: requirements.txt
-      - run: pip install -r requirements.txt
+      # Chatterbox (the open-source fallback voice) is installed together so the resolver keeps numpy consistent.
+      - run: pip install -r requirements.txt chatterbox-tts --extra-index-url https://download.pytorch.org/whl/cpu
       - name: Kokoro voice model (cached)
         id: models
         uses: actions/cache@v4

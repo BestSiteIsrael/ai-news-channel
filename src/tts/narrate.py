@@ -324,23 +324,36 @@ def main():
             loaded[name] = ENGINES[name](cfg)
         return loaded[name]
 
-    results = []
-    for item in job["items"]:
-        wav, used = None, None
-        for name in order:
+    def synth_with(item, names):
+        for name in names:
             if name in failed:
                 continue
             try:
                 t = time.time()
                 wav = engine(name).synth(item["text"])
-                used = name
                 log(f"tts {item['id']}: {name} {len(wav) / SR:.1f}s audio in {time.time() - t:.0f}s")
-                break
+                return wav, name
             except Exception as e:
                 log(f"tts {item['id']}: {name} failed: {e}")
-                failed.add(name)  # don't retry a broken engine for every item
-        if wav is None:
-            raise SystemExit(f"all TTS engines failed for {item['id']}")
+                failed.add(name)  # don't retry a broken engine (e.g. quota gone) for every item
+        raise SystemExit(f"all TTS engines failed for {item['id']}")
+
+    raw = {}
+    for item in job["items"]:
+        raw[item["id"]] = synth_with(item, order)
+
+    # One voice per video: if an engine dropped out midway, re-voice the earlier items with the fallback.
+    used = {name for _, name in raw.values()}
+    if len(used) > 1:
+        final = max(used, key=lambda n: order.index(n))
+        log(f"mixed voices ({', '.join(sorted(used))}) — re-voicing everything with {final}")
+        for item in job["items"]:
+            if raw[item["id"]][1] != final:
+                raw[item["id"]] = synth_with(item, [final])
+
+    results = []
+    for item in job["items"]:
+        wav, used_name = raw[item["id"]]
         wav, _ = strip_unscripted(trim_silence(wav), item["text"].split())
         wav = trim_silence(wav)
         peak = float(np.max(np.abs(wav))) or 1.0
@@ -351,7 +364,7 @@ def main():
         words = item["text"].split()
         times = align(words, whisper_words(wav), duration)
         results.append({
-            "id": item["id"], "out": item["out"], "duration": round(duration, 3), "engine": used,
+            "id": item["id"], "out": item["out"], "duration": round(duration, 3), "engine": used_name,
             "words": [{"w": w, "start": round(s, 3), "end": round(e, 3)} for w, (s, e) in zip(words, times)],
             "levels": envelope(wav),
         })

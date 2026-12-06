@@ -34,3 +34,29 @@ def run(script, heard_text):
 assert run("Stop over-engineering your agent memory today.", "Stop over -engineering your agent memory today.") == 0
 assert run("Here is how you set up the tool in two minutes", "Say in a warm friendly energetic voice like a tech YouTuber Here is how you set up the tool in two minutes") == 11
 print("narrate ok")
+
+# one voice per video: an engine that dies midway triggers re-voicing with the fallback
+import json, tempfile
+calls = []
+class Good:
+    def __init__(self, cfg): pass
+    def synth(self, text):
+        calls.append(("good", text)); return np.ones(SR, dtype=np.float32) * 0.5
+class Flaky:
+    n = 0
+    def __init__(self, cfg): pass
+    def synth(self, text):
+        Flaky.n += 1
+        if Flaky.n > 1: raise RuntimeError("quota")
+        calls.append(("flaky", text)); return np.ones(SR, dtype=np.float32) * 0.5
+n.ENGINES = {"flaky": Flaky, "good": Good}
+n.whisper_words = lambda wav: None
+tmp = tempfile.mkdtemp()
+job = {"engines": ["flaky", "good"], "items": [{"id": f"s{i}", "text": f"Line number {i} here.", "out": f"{tmp}/s{i}.wav"} for i in range(3)]}
+open(f"{tmp}/job.json", "w").write(json.dumps(job))
+sys.argv = ["narrate", f"{tmp}/job.json"]
+out = io.StringIO(); old = sys.stdout; sys.stdout = out
+n.main(); sys.stdout = old
+engines = [i["engine"] for i in json.loads(out.getvalue())["items"]]
+assert engines == ["good", "good", "good"], engines
+print("voice consistency ok")
