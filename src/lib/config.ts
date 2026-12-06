@@ -30,6 +30,7 @@ export type ChannelConfig = {
     defaultLanguage: string;
     uploadShorts: boolean;
   };
+  wix?: { siteId?: string };
   brand: Record<'background' | 'surface' | 'primary' | 'accent' | 'text' | 'muted', string>;
 };
 
@@ -55,6 +56,7 @@ export function loadChannel(): ChannelConfig {
   if (audited !== undefined) c.youtube.apiProjectAudited = audited;
   if (process.env.VOICE_ID) c.voice.id = process.env.VOICE_ID;
   if (process.env.STORIES_PER_EPISODE) c.storiesPerEpisode = Number(process.env.STORIES_PER_EPISODE);
+  if (!process.env.WIX_SITE_ID && c.wix?.siteId) process.env.WIX_SITE_ID = c.wix.siteId;
   return c;
 }
 

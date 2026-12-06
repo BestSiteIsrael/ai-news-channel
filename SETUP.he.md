@@ -11,7 +11,7 @@
 4. בריפו ב-GitHub: **Settings → Secrets and variables → Actions → New repository secret**
    - שם: `WIX_API_KEY`, ערך: המפתח.
 
-המשתנה `WIX_SITE_ID` כבר מוגדר.
+מזהה האתר כבר מוגדר ב-`config/channel.json`.
 
 **איך מאשרים פרק:** דשבורד Wix ← CMS ← **Episodes (control panel)** ← מסמנים ✔ ב-**Approved**.
 (עובד גם מאפליקציית Wix בטלפון.) תוך שעתיים לכל היותר הפרק מרונדר ומתפרסם.

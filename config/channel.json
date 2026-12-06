@@ -39,5 +39,8 @@
     "accent": "#22D3EE",
     "text": "#F4F6FB",
     "muted": "#8A93A8"
+  },
+  "wix": {
+    "siteId": "9fe68f3a-fe84-415d-9efc-f15d9bc4c587"
   }
 }

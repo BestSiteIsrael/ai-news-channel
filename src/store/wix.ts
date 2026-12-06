@@ -1,3 +1,4 @@
+import { loadChannel } from '../lib/config.ts';
 import { log, warn } from '../lib/util.ts';
 import type { Episode } from '../types.ts';
 
@@ -11,7 +12,10 @@ export const COLLECTION_ID = 'Episodes';
 const API = 'https://www.wixapis.com/data/v2';
 export const PUBLIC_COLLECTION_ID = 'PublicEpisodes';
 
-export const wixEnabled = () => Boolean(process.env.WIX_API_KEY && process.env.WIX_SITE_ID);
+export const wixEnabled = () => {
+  loadChannel(); // fills WIX_SITE_ID from config/channel.json when the variable is not set
+  return Boolean(process.env.WIX_API_KEY && process.env.WIX_SITE_ID);
+};
 
 async function call<T>(pathName: string, body: unknown, method = 'POST'): Promise<T> {
   const res = await fetch(`${API}${pathName}`, {
