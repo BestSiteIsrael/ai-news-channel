@@ -1,0 +1,299 @@
+{
+  "id": "2026-12-06-4",
+  "date": "2026-12-06",
+  "status": "pending_approval",
+  "createdAt": "2026-12-06T12:18:59.742Z",
+  "updatedAt": "2026-12-06T12:18:59.742Z",
+  "stories": [
+    {
+      "id": "fde640dfb22c",
+      "title": "OpenAI mcpfs: MCP Filesystem Tools",
+      "url": "https://github.com/openai/mcpfs",
+      "source": "Hacker News",
+      "publishedAt": "2026-12-05T13:06:08.000Z",
+      "relatedUrls": [],
+      "sourceText": "Expose one or more MCP servers as a read-only filesystem. Mount it locally with Linux FUSE or serve it to a Linux guest over vhost-user virtio-fs. Open resource and skill files with normal Unix tools. Run each mounted tool as a shell command with named options or JSON input. mcpfs is a developer demo and is not production ready. Only use it with MCP servers you trust. Mounting a server processes its catalog immediately, before you open a file or run a tool. A slow or faulty server can delay startup for every server on the same mount. Build From the repository root on Linux, build all three binaries with Rust and Cargo. The TLS backend needs a C compiler, pkg-config, and OpenSSL development headers. cargo build --workspace --locked --release The binaries are target/release/mcpfs-fusefs (local mounts), target/release/mcpfs-virtiofs (VM backend), and target/release/mcpfs (guest helper). Examples To try mcpfs on a FUSE-capable host, run the single-server demo. It mounts the bundled Python fixture, reads a resource and a skill, invokes a tool, and unmounts on exit. ./examples/fuse-single/run.sh Adapter One MCP server Multiple MCP servers FUSE fuse-single fuse-multi QEMU virtio-fs qemu-single qemu-multi Mount with FUSE Run these commands from the repository root on Linux. For an unprivileged mount, the user needs access to /dev/fuse and the FUSE 3 fusermount3 helper. The mounted tool scripts use Bash. mkdir -p /tmp/openai-docs target/release/mcpfs-fusefs mount https://developers.openai.com/mcp /tmp/openai-docs The mount runs in the foreground. In another terminal, read the tool's manual, run a search, and unmount it. ls /tmp/openai-docs/tools /tmp/openai-docs/tools/list_api_endpoints --help /tmp/openai-docs/tools/list_api_endpoints /tmp/openai-docs/tools/search_openai_docs --pretty --query 'Responses API streaming' --limit=1 fusermount3 -u -- /tmp/openai-docs This example uses the public documentation server. OpenAI Docs MCP Server Arguments after mount Streamable HTTP, including request-scoped SSE https://host.example/mcp /tmp/mcp Local stdio, including authenticated bridges stdio:// /tmp/mcp -- program arg1 arg2 Concrete resource from a template or an unlisted URI https://host.example/mcp /tmp/mcp --resource 'records://team/42' For the single-server syntax above, set MCPFS_BEARER_TOKEN in the mounting process's environment for an HTTP bearer token. Have the server's auth client acquire or refresh the token and remount after replacing it. Stdio launches the supplied argv directly. Recommendation Use an https:// endpoint whenever you supply a bearer token, whether through MCPFS_BEARER_TOKEN or a named server's --bearer-token-env option. With http://, mcpfs sends the token in the clear. Mount multiple servers mkdir -p /tmp/mcp target/release/mcpfs-fusefs mount /tmp/mcp \\ --server docs https://developers.openai.com/mcp \\ --server local stdio:// --command /path/to/mcp-server Repeat --server NAME URI to add a server. Put its --resource URI and --bearer-token-env VAR options before --command. For stdio, --command takes the program and its arguments up to the next --server. In a named mount, HTTP bearer tokens come from each server's explicit --bearer-token-env option. The example exposes docs/tools/ and the namespaces provided by local/. The mount also provides merged tools/, resources/, and skills/ directories wherever there are entries. Unique names keep their paths. If two servers both have a tool named search, the merged directory exposes tools/docs:search and tools/local:search. Resources collide at the same relative path. Skill directory collisions receive the prefix on the directory, so each skill keeps its own SKILL.md and supporting files. A server named search, tools, resources, or skills gets a ~server- prefix on its top-level directory. Serve a virtio-fs share Install the mcpfs binary and Bash inside the Linux guest for executable tool and search scripts. On the host, run the virtio-fs backend with that guest binary's path and a socket in a private runtime directory. socket=\"$XDG_RUNTIME_DIR/mcpfs.sock\" target/release/mcpfs-virtiofs \\ --guest-helper /usr/local/bin/mcpfs --uid 1000 --gid 1000 \\ https://developers.openai.com/mcp \"$socket\" Pass the socket to a VMM's vhost-user virtio-fs device. For QEMU, these options add the device with the tag mcpfs to a VM configured with 2 GiB of RAM. Adjust the guest UID, GID, and memory size to fit your VM. -object memory-backend-memfd,id=mem,size=2G,share=on -machine memory-backend=mem -chardev socket,id=mcpfs,path=/path/to/mcpfs.sock -device vhost-user-fs-pci,chardev=mcpfs,tag=mcpfs Inside the guest, run mount -t virtiofs -o ro mcpfs /mnt/mcp. The backend uses the same single-server and named-server arguments as the FUSE CLI, with a socket path in place of the mountpoint. The guest UID and GID default to the daemon's effective IDs. A process that can execute the mounted tools can act with the backend's MCP credentials. QEMU vhost-user backends Each daemon serves one VMM connection with a high-priority queue and a single request queue. Start a new daemon for a new connection. The guest validation used QEMU with shared memory and an externally managed socket. For a resource whose size is learned on open, guest programs that use sendfile can see the initial zero size until the kernel refreshes its attributes. A direct read, such as dd if=/mnt/mcp/resources/example, fetches the bytes immediately. Crates mcpfs provides the common tool and search commands and the helper binary for guests. mcpfs-fusefs adapts the VFS to a local Linux FUSE mount. mcpfs-virtiofs adapts the VFS to guest filesystem requests on vhost-user queues. mcpfs-vfs owns MCP sessions, the namespace, resource and skill caches, open file handles, and tool result selection. mcpfs-ioctl maps the VFS to the Linux tool invocation ABI used by both adapters. Files and names For a server advertising foo://a/b/c, a demo skill, and a do_stuff tool: search resources/foo/a/b/c resources/skill/demo/S",
+      "lowConfidence": false,
+      "reason": "OpenAI's mcpfs (MCP Filesystem Tools) is a practical open-source developer tool released recently that allows developers to integrate Model Context Protocol (MCP) filesystem tools directly into their workflows, making it ideal for a step-by-step tutorial.",
+      "pages": [
+        {
+          "id": "P1",
+          "url": "https://github.com/openai/mcpfs",
+          "title": "GitHub - openai/mcpfs: MCP Filesystem Tools · GitHub",
+          "text": "Expose one or more MCP servers as a read-only filesystem. Mount it locally with Linux FUSE or serve it to a Linux guest over vhost-user virtio-fs. Open resource and skill files with normal Unix tools. Run each mounted tool as a shell command with named options or JSON input. mcpfs is a developer demo and is not production ready. Only use it with MCP servers you trust. Mounting a server processes its catalog immediately, before you open a file or run a tool. A slow or faulty server can delay startup for every server on the same mount. Build From the repository root on Linux, build all three binaries with Rust and Cargo. The TLS backend needs a C compiler, pkg-config, and OpenSSL development headers. cargo build --workspace --locked --release The binaries are target/release/mcpfs-fusefs (local mounts), target/release/mcpfs-virtiofs (VM backend), and target/release/mcpfs (guest helper). Examples To try mcpfs on a FUSE-capable host, run the single-server demo. It mounts the bundled Python fixture, reads a resource and a skill, invokes a tool, and unmounts on exit. ./examples/fuse-single/run.sh Adapter One MCP server Multiple MCP servers FUSE fuse-single fuse-multi QEMU virtio-fs qemu-single qemu-multi Mount with FUSE Run these commands from the repository root on Linux. For an unprivileged mount, the user needs access to /dev/fuse and the FUSE 3 fusermount3 helper. The mounted tool scripts use Bash. mkdir -p /tmp/openai-docs target/release/mcpfs-fusefs mount https://developers.openai.com/mcp /tmp/openai-docs The mount runs in the foreground. In another terminal, read the tool's manual, run a search, and unmount it. ls /tmp/openai-docs/tools /tmp/openai-docs/tools/list_api_endpoints --help /tmp/openai-docs/tools/list_api_endpoints /tmp/openai-docs/tools/search_openai_docs --pretty --query 'Responses API streaming' --limit=1 fusermount3 -u -- /tmp/openai-docs This example uses the public documentation server. OpenAI Docs MCP Server Arguments after mount Streamable HTTP, including request-scoped SSE https://host.example/mcp /tmp/mcp Local stdio, including authenticated bridges stdio:// /tmp/mcp -- program arg1 arg2 Concrete resource from a template or an unlisted URI https://host.example/mcp /tmp/mcp --resource 'records://team/42' For the single-server syntax above, set MCPFS_BEARER_TOKEN in the mounting process's environment for an HTTP bearer token. Have the server's auth client acquire or refresh the token and remount after replacing it. Stdio launches the supplied argv directly. Recommendation Use an https:// endpoint whenever you supply a bearer token, whether through MCPFS_BEARER_TOKEN or a named server's --bearer-token-env option. With http://, mcpfs sends the token in the clear. Mount multiple servers mkdir -p /tmp/mcp target/release/mcpfs-fusefs mount /tmp/mcp \\ --server docs https://developers.openai.com/mcp \\ --server local stdio:// --command /path/to/mcp-server Repeat --server NAME URI to add a server. Put its --resource URI and --bearer-token-env VAR options before --command. For stdio, --command takes the program and its arguments up to the next --server. In a named mount, HTTP bearer tokens come from each server's explicit --bearer-token-env option. The example exposes docs/tools/ and the namespaces provided by local/. The mount also provides merged tools/, resources/, and skills/ directories wherever there are entries. Unique names keep their paths. If two servers both have a tool named search, the merged directory exposes tools/docs:search and tools/local:search. Resources collide at the same relative path. Skill directory collisions receive the prefix on the directory, so each skill keeps its own SKILL.md and supporting files. A server named search, tools, resources, or skills gets a ~server- prefix on its top-level directory. Serve a virtio-fs share Install the mcpfs binary and Bash inside the Linux guest for executable tool and search scripts. On the host, run the virtio-fs backend with that guest binary's path and a socket in a private runtime directory. socket=\"$XDG_RUNTIME_DIR/mcpfs.sock\" target/release/mcpfs-virtiofs \\ --guest-helper /usr/local/bin/mcpfs --uid 1000 --gid 1000 \\ https://developers.openai.com/mcp \"$socket\" Pass the socket to a VMM's vhost-user virtio-fs device. For QEMU, these options add the device with the tag mcpfs to a VM configured with 2 GiB of RAM. Adjust the guest UID, GID, and memory size to fit your VM. -object memory-backend-memfd,id=mem,size=2G,share=on -machine memory-backend=mem -chardev socket,id=mcpfs,path=/path/to/mcpfs.sock -device vhost-user-fs-pci,chardev=mcpfs,tag=mcpfs Inside the guest, run mount -t virtiofs -o ro mcpfs /mnt/mcp. The backend uses the same single-server and named-server arguments as the FUSE CLI, with a socket path in place of the mountpoint. The guest UID and GID default to the daemon's effective IDs. A process that can execute the mounted tools can act with the backend's MCP credentials. QEMU vhost-user backends Each daemon serves one VMM connection with a high-priority queue and a single request queue. Start a new daemon for a new connection. The guest validation used QEMU with shared memory and an externally managed socket. For a resource whose size is learned on open, guest programs that use sendfile can see the initial zero size until the kernel refreshes its attributes. A direct read, such as dd if=/mnt/mcp/resources/example, fetches the bytes immediately. Crates mcpfs provides the common tool and search commands and the helper binary for guests. mcpfs-fusefs adapts the VFS to a local Linux FUSE mount. mcpfs-virtiofs adapts the VFS to guest filesystem requests on vhost-user queues. mcpfs-vfs owns MCP sessions, the namespace, resource and skill caches, open file handles, and tool result selection. mcpfs-ioctl maps the VFS to the Linux tool invocation ABI used by both adapters. Files and names For a server advertising foo://a/b/c, a demo skill, and a do_stuff tool: search resources/foo/a/b/c resources/skill/demo/SKILL.md skills/demo/SKILL.md skills/demo/references/guide.txt tools/do_stuff Resources use cached bytes on open when available. A text response becomes UTF-8, a blob becomes its decoded bytes, and a multipart reply becomes a JSON array preserving the individual content blocks. An open fd keeps a consistent copy across seeks and partial reads. Until a file is opened, its size comes from the listing, or is zero if the server supplied none. Skills use the MCP Skills extension. The driver follows paginated manifests, verifies advertised SHA-256 digests and sizes on open, and enumerates dynamic skills through resources/directory/read where available. Listed skill:// resources are also visible under skills/. An extension-declared skill with another URI scheme lives at skills/~scheme/<scheme>/…. All skill files are ordinary, non-executable data. Tools are executable Bash scripts. Open one as text to read its name, description, and schemas in comments above the executable logic. Pass --help to",
+          "kind": "repo"
+        },
+        {
+          "id": "P2",
+          "url": "https://github.com/openai/mcpfs/tree/main/examples",
+          "title": "mcpfs/examples at main · openai/mcpfs · GitHub",
+          "text": "Skip to content PlatformGitHubRepository hosting, code review, and collaborationCopilotAI coding agent for tasks, projects, and automated workBuild & ShipActionsCI/CD and automationCode QualityQuality analysis, fixes, and enforcementCodespacesCloud development environmentsSecureCode SecurityVulnerability detection and remediationSecret ProtectionSecret scanning and leak preventionBuildBuild with CopilotCustomize CopilotIntegrationsChangelogChangelogYour source for the latest features, improvements, and fixes across GitHub products, all in one place.Add-onsGitHub Advanced SecurityEnterprise-grade code securityCopilot for businessEnterprise-grade AI featuresPremium SupportEnterprise-grade 24/7 supportPricing openaimcpfsCodeIssues (6)Pull requests (26)ActionsSecurity and qualityInsights Folders and filesNameNameLast commit messageLast commit dateparent directory..fuse-multifuse-multifuse-singlefuse-singleqemu-multiqemu-multiqemu-singleqemu-singlebuild.shbuild.shfuse.shfuse.shqemu-init.shqemu-init.shqemu.shqemu.sh",
+          "kind": "docs"
+        },
+        {
+          "id": "P3",
+          "url": "https://github.com/openai/mcpfs/blob/main/README.md",
+          "title": "mcpfs/README.md at main · openai/mcpfs · GitHub",
+          "text": "Expose one or more MCP servers as a read-only filesystem. Mount it locally with Linux FUSE or serve it to a Linux guest over vhost-user virtio-fs. Open resource and skill files with normal Unix tools. Run each mounted tool as a shell command with named options or JSON input. mcpfs is a developer demo and is not production ready. Only use it with MCP servers you trust. Mounting a server processes its catalog immediately, before you open a file or run a tool. A slow or faulty server can delay startup for every server on the same mount. Build From the repository root on Linux, build all three binaries with Rust and Cargo. The TLS backend needs a C compiler, pkg-config, and OpenSSL development headers. cargo build --workspace --locked --release The binaries are target/release/mcpfs-fusefs (local mounts), target/release/mcpfs-virtiofs (VM backend), and target/release/mcpfs (guest helper). Examples To try mcpfs on a FUSE-capable host, run the single-server demo. It mounts the bundled Python fixture, reads a resource and a skill, invokes a tool, and unmounts on exit. ./examples/fuse-single/run.sh Adapter One MCP server Multiple MCP servers FUSE fuse-single fuse-multi QEMU virtio-fs qemu-single qemu-multi Mount with FUSE Run these commands from the repository root on Linux. For an unprivileged mount, the user needs access to /dev/fuse and the FUSE 3 fusermount3 helper. The mounted tool scripts use Bash. mkdir -p /tmp/openai-docs target/release/mcpfs-fusefs mount https://developers.openai.com/mcp /tmp/openai-docs The mount runs in the foreground. In another terminal, read the tool's manual, run a search, and unmount it. ls /tmp/openai-docs/tools /tmp/openai-docs/tools/list_api_endpoints --help /tmp/openai-docs/tools/list_api_endpoints /tmp/openai-docs/tools/search_openai_docs --pretty --query 'Responses API streaming' --limit=1 fusermount3 -u -- /tmp/openai-docs This example uses the public documentation server. OpenAI Docs MCP Server Arguments after mount Streamable HTTP, including request-scoped SSE https://host.example/mcp /tmp/mcp Local stdio, including authenticated bridges stdio:// /tmp/mcp -- program arg1 arg2 Concrete resource from a template or an unlisted URI https://host.example/mcp /tmp/mcp --resource 'records://team/42' For the single-server syntax above, set MCPFS_BEARER_TOKEN in the mounting process's environment for an HTTP bearer token. Have the server's auth client acquire or refresh the token and remount after replacing it. Stdio launches the supplied argv directly. Recommendation Use an https:// endpoint whenever you supply a bearer token, whether through MCPFS_BEARER_TOKEN or a named server's --bearer-token-env option. With http://, mcpfs sends the token in the clear. Mount multiple servers mkdir -p /tmp/mcp target/release/mcpfs-fusefs mount /tmp/mcp \\ --server docs https://developers.openai.com/mcp \\ --server local stdio:// --command /path/to/mcp-server Repeat --server NAME URI to add a server. Put its --resource URI and --bearer-token-env VAR options before --command. For stdio, --command takes the program and its arguments up to the next --server. In a named mount, HTTP bearer tokens come from each server's explicit --bearer-token-env option. The example exposes docs/tools/ and the namespaces provided by local/. The mount also provides merged tools/, resources/, and skills/ directories wherever there are entries. Unique names keep their paths. If two servers both have a tool named search, the merged directory exposes tools/docs:search and tools/local:search. Resources collide at the same relative path. Skill directory collisions receive the prefix on the directory, so each skill keeps its own SKILL.md and supporting files. A server named search, tools, resources, or skills gets a ~server- prefix on its top-level dir",
+          "kind": "docs"
+        },
+        {
+          "id": "P4",
+          "url": "https://github.com/openai/mcpfs/blob/main/examples/qemu-single/README.md",
+          "title": "mcpfs/examples/qemu-single/README.md at main · openai/mcpfs · GitHub",
+          "text": "One MCP server in a QEMU guest Run from the repository root on x86-64 Linux. The host needs Cargo, Python 3, QEMU with vhost-user-fs-pci, BusyBox, Bash, cpio, gzip, ldd, timeout, and modprobe. Use a readable Linux kernel image with virtio-fs support and matching modules in /lib/modules. Compressed modules need the corresponding host decompressor. ./examples/qemu-single/run.sh The demo uses /boot/vmlinuz-$(uname -r) by default. To boot a different installed kernel, set MCPFS_DEMO_KERNEL_RELEASE to its module release and MCPFS_DEMO_KERNEL to its image path. Set MCPFS_DEMO_QEMU to override the qemu-system-x86_64 executable. The launcher starts a bundled stdio MCP server and builds a temporary initramfs containing the guest helper. QEMU runs with software emulation and no guest network. The guest mounts virtio-fs, searches for tools, reads a resource and skill, runs do_stuff --foo 7, then unmounts and powers off. MCPFS_DEMO_PASSED confirms the guest completed the demo.",
+          "kind": "docs"
+        }
+      ]
+    }
+  ],
+  "script": {
+    "topic": "OpenAI mcpfs: MCP Filesystem Tools",
+    "episodeTitle": "How to Mount MCP Servers as a Linux Filesystem With OpenAI mcpfs",
+    "description": "Learn how to build and run OpenAI's mcpfs to mount Model Context Protocol servers directly into your Linux filesystem using FUSE or virtio-fs. Discover how to inspect resources, execute tools as Bash scripts, and combine multiple servers into one directory.",
+    "tags": [
+      "openai",
+      "mcpfs",
+      "model context protocol",
+      "mcp",
+      "linux",
+      "fuse",
+      "virtio-fs",
+      "rust",
+      "bash",
+      "developer tools"
+    ],
+    "thumbnailText": "Mount MCP Filesystem",
+    "scenes": [
+      {
+        "id": "s1",
+        "role": "hook",
+        "title": "Mount MCP as a Filesystem",
+        "label": "",
+        "narration": "In this video, you will learn how to turn any Model Context Protocol server into a read-only Linux filesystem using OpenAI's mcpfs. You will be able to browse MCP resources and skills like normal Unix files, and run remote server tools directly from your shell as executable Bash scripts.",
+        "visual": {
+          "kind": "page",
+          "pageId": "P1",
+          "focus": "Expose one or more MCP servers as a read-only filesystem."
+        },
+        "bullets": []
+      },
+      {
+        "id": "s2",
+        "role": "what",
+        "title": "What is OpenAI mcpfs?",
+        "label": "",
+        "narration": "OpenAI mcpfs is an open-source Rust project that exposes MCP servers as local directories using Linux FUSE or shares them into virtual machines using vhost-user virtio-fs. It is designed for developers, systems engineers, and makers who want to interact with MCP tools and data using everyday Unix utilities like ls, cat, and grep, rather than writing custom client code for every interaction. It maps resources to cached files and turns tools into runnable scripts with command-line flags.",
+        "visual": {
+          "kind": "page",
+          "pageId": "P1",
+          "focus": "Open resource and skill files with normal Unix tools. Run each mounted tool as a shell command with named options or JSON input."
+        },
+        "bullets": []
+      },
+      {
+        "id": "s3",
+        "role": "step",
+        "title": "Build the Binaries",
+        "label": "Step 1",
+        "narration": "Start on an x86-64 Linux system. Make sure you have Rust, Cargo, a C compiler, pkg-config, and OpenSSL development headers installed. Clone the repository and run cargo build with the workspace, locked, and release flags from the root directory. This produces three output binaries inside target/release: mcpfs-fusefs for local FUSE mounts, mcpfs-virtiofs for VM backends, and mcpfs, which serves as the guest helper binary.",
+        "visual": {
+          "kind": "code",
+          "language": "bash",
+          "code": "cargo build --workspace --locked --release",
+          "title": "Build mcpfs Workspace"
+        },
+        "bullets": []
+      },
+      {
+        "id": "s4",
+        "role": "step",
+        "title": "Mount an MCP Endpoint",
+        "label": "Step 2",
+        "narration": "To mount a server locally without root privileges, make sure your user account has access to /dev/fuse and the FUSE 3 helper fusermount3. Create a local mount directory such as /tmp/openai-docs. Then launch target/release/mcpfs-fusefs mount, passing the URL of the MCP server followed by your mount directory. In this example, we connect to the public OpenAI documentation MCP server at developers.openai.com/mcp. Keep this command running in the foreground.",
+        "visual": {
+          "kind": "code",
+          "language": "bash",
+          "code": "mkdir -p /tmp/openai-docs\ntarget/release/mcpfs-fusefs mount https://developers.openai.com/mcp /tmp/openai-docs",
+          "title": "Mount with FUSE"
+        },
+        "bullets": []
+      },
+      {
+        "id": "s5",
+        "role": "step",
+        "title": "Explore Tools and Resources",
+        "label": "Step 3",
+        "narration": "Open a second terminal window to inspect the mounted directory. If you run ls on /tmp/openai-docs/tools, you will see the tools exposed by the server. Tools are rendered as executable Bash scripts. You can inspect a tool's parameters and description by opening it in a text viewer or by running it with the --help flag, which reads the schema directly from the comments embedded at the top of the file.",
+        "visual": {
+          "kind": "code",
+          "language": "bash",
+          "code": "ls /tmp/openai-docs/tools\n/tmp/openai-docs/tools/list_api_endpoints --help",
+          "title": "Inspect Mounted Tools"
+        },
+        "bullets": []
+      },
+      {
+        "id": "s6",
+        "role": "step",
+        "title": "Execute Tools from Bash",
+        "label": "Step 4",
+        "narration": "You do not need an AI agent to invoke the tools. Run them directly in your shell just like standard CLI commands. You can supply arguments as named flags or pipe in raw JSON. For instance, run /tmp/openai-docs/tools/search_openai_docs with --pretty, --query set to 'Responses API streaming', and --limit=1. The tool talks back to the MCP server and prints the structured response straight to standard output.",
+        "visual": {
+          "kind": "code",
+          "language": "bash",
+          "code": "/tmp/openai-docs/tools/list_api_endpoints\n/tmp/openai-docs/tools/search_openai_docs --pretty --query 'Responses API streaming' --limit=1",
+          "title": "Execute Search Tool"
+        },
+        "bullets": []
+      },
+      {
+        "id": "s7",
+        "role": "step",
+        "title": "Mount Multiple Servers",
+        "label": "Step 5",
+        "narration": "You can merge several MCP servers into one unified mountpoint. Pass the mount path first, followed by repeated --server arguments. You can mix remote HTTP endpoints and local stdio processes launched via stdio://. The mount automatically creates merged tools, resources, and skills directories. If two servers have tools with the same name, mcpfs prefixes them with the server name, like tools/docs:search and tools/local:search, to prevent collisions.",
+        "visual": {
+          "kind": "code",
+          "language": "bash",
+          "code": "mkdir -p /tmp/mcp\ntarget/release/mcpfs-fusefs mount /tmp/mcp \\\n  --server docs https://developers.openai.com/mcp \\\n  --server local stdio:// --command /path/to/mcp-server",
+          "title": "Mount Multiple Servers"
+        },
+        "bullets": []
+      },
+      {
+        "id": "s8",
+        "role": "step",
+        "title": "Serve to a QEMU Guest",
+        "label": "Step 6",
+        "narration": "If you are isolating tools inside a virtual machine, mcpfs-virtiofs acts as a vhost-user backend. Specify a socket path and the guest helper path. In your QEMU command line, add a vhost-user-fs-pci device using that socket with the tag mcpfs and shared memory. Inside your Linux guest, mount it with mount -t virtiofs -o ro mcpfs /mnt/mcp. This lets your isolated guest process MCP resources and tools safely.",
+        "visual": {
+          "kind": "code",
+          "language": "bash",
+          "code": "socket=\"$XDG_RUNTIME_DIR/mcpfs.sock\"\ntarget/release/mcpfs-virtiofs \\\n  --guest-helper /usr/local/bin/mcpfs --uid 1000 --gid 1000 \\\n  https://developers.openai.com/mcp \"$socket\"",
+          "title": "Start virtio-fs Daemon"
+        },
+        "bullets": []
+      },
+      {
+        "id": "s9",
+        "role": "step",
+        "title": "Unmount with fusermount3",
+        "label": "Step 7",
+        "narration": "When you are done testing or querying your MCP server, cleanly release the mount. Run fusermount3 -u -- followed by the path of your mount folder. This detaches the FUSE filesystem and terminates the foreground mcpfs-fusefs process cleanly without leaving stale mount states on your machine.",
+        "visual": {
+          "kind": "code",
+          "language": "bash",
+          "code": "fusermount3 -u -- /tmp/openai-docs",
+          "title": "Unmount FUSE Mount"
+        },
+        "bullets": []
+      },
+      {
+        "id": "s10",
+        "role": "usecase",
+        "title": "Realistic Use Cases",
+        "label": "",
+        "narration": "mcpfs gives you simple ways to bridge AI infrastructure with classical Unix scripting. First, you can pipe tool outputs directly into utilities like jq, grep, and awk to build automated shell pipelines. Second, you can serve tools to virtual machines over virtio-fs, allowing a guest without network access to run mounted MCP tools.",
+        "visual": {
+          "kind": "page",
+          "pageId": "P1",
+          "focus": "A direct read, such as dd if=/mnt/mcp/resources/example, fetches the bytes immediately."
+        },
+        "bullets": [
+          "Pipe tool output to Unix pipelines",
+          "Sandbox VM tool calls over virtio-fs"
+        ]
+      },
+      {
+        "id": "s11",
+        "role": "limits",
+        "title": "Important Limitations",
+        "label": "",
+        "narration": "Before adopting mcpfs, keep the project's explicit constraints in mind. OpenAI clearly states that mcpfs is an experimental developer demo, not production-ready software. You should only mount MCP servers that you trust completely. Mounting a server processes its entire catalog immediately before opening any file, so a slow or broken server will stall startup for all servers on that mount. Finally, remember to use HTTPS endpoints for bearer tokens so they are never sent unencrypted.",
+        "visual": {
+          "kind": "page",
+          "pageId": "P1",
+          "focus": "mcpfs is a developer demo and is not production ready. Only use it with MCP servers you trust."
+        },
+        "bullets": [
+          "Developer demo, not production ready",
+          "Mount only trusted MCP servers",
+          "Catalog sync blocks startup on slow servers",
+          "Avoid unencrypted HTTP with bearer tokens"
+        ]
+      },
+      {
+        "id": "s12",
+        "role": "verdict",
+        "title": "The Verdict",
+        "label": "",
+        "narration": "If you are developing Model Context Protocol servers or building sandboxed agent environments on Linux, mcpfs is an invaluable inspection and integration tool. It eliminates the need for heavyweight SDK harnesses when testing tools and skills manually. Start with the single-server FUSE example, inspect the generated scripts, and explore how filesystem abstractions can simplify your MCP workflows.",
+        "visual": {
+          "kind": "page",
+          "pageId": "P1",
+          "focus": "To try mcpfs on a FUSE-capable host, run the single-server demo."
+        },
+        "bullets": [
+          "Ideal for testing MCP server tools",
+          "Great for Linux sandboxes and VMs",
+          "Simple Unix alternative to custom clients"
+        ]
+      },
+      {
+        "id": "s13",
+        "role": "outro",
+        "title": "Subscribe to The AI Signal",
+        "label": "",
+        "narration": "Thanks for watching! Make sure to subscribe to The AI Signal for a new practical AI tutorial every single day.",
+        "visual": {
+          "kind": "card",
+          "text": "Subscribe to The AI Signal"
+        },
+        "bullets": []
+      }
+    ],
+    "shorts": [
+      {
+        "id": "t1",
+        "title": "Mount MCP Servers as Files",
+        "hook": "Mount any MCP server as a Linux filesystem.",
+        "narration": "Mount any MCP server as a Linux filesystem. With OpenAI's mcpfs tool, you can connect to Model Context Protocol endpoints using Linux FUSE. Build the binaries using Cargo, then run mcpfs-fusefs mount pointing to an endpoint like developers.openai.com/mcp. Once mounted, all MCP resources and skills appear as regular files, while remote tools turn into executable Bash scripts that accept CLI flags or JSON. When done, just unmount with fusermount3. Follow for a new AI tool every day.",
+        "visual": {
+          "kind": "page",
+          "pageId": "P3",
+          "focus": "Expose one or more MCP servers as a read-only filesystem."
+        },
+        "tips": [
+          "Build using Cargo and Rust",
+          "Run tools like normal Bash scripts",
+          "Unmount cleanly with fusermount3"
+        ]
+      },
+      {
+        "id": "t2",
+        "title": "Merge Multiple MCP Servers",
+        "hook": "Merge multiple MCP servers into one folder.",
+        "narration": "Merge multiple MCP servers into one folder. OpenAI's mcpfs lets you aggregate several MCP servers simultaneously under a single mountpoint. Using the server flag, you can mix remote HTTPS documentation servers with local stdio servers running on your machine. mcpfs automatically creates unified directories for tools, resources, and skills. If two servers have tools with identical names, it prefixes them with each server's name to prevent collisions. Follow for a new AI tool every day.",
+        "visual": {
+          "kind": "page",
+          "pageId": "P3",
+          "focus": "The mount also provides merged tools/, resources/, and skills/ directories wherever there are entries."
+        },
+        "tips": [
+          "Combine HTTP and stdio servers",
+          "Automatic collision prefixing",
+          "Browse unified skills and resources"
+        ]
+      }
+    ]
+  },
+  "factCheck": [
+    {
+      "segmentIndex": 9,
+      "removedClaims": [
+        "without exposing host network credentials or private API keys directly inside the guest environment"
+      ]
+    }
+  ]
+}

@@ -59,6 +59,11 @@
       "url": "https://hatchery.build/blog/the-bitter-lesson-for-agent-memory",
       "title": "The bitter lesson for agent memory",
       "date": "2026-12-06"
+    },
+    {
+      "url": "https://github.com/openai/mcpfs",
+      "title": "OpenAI mcpfs: MCP Filesystem Tools",
+      "date": "2026-12-06"
     }
   ]
 }
