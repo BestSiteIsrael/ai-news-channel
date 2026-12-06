@@ -3,7 +3,7 @@
   "date": "2026-12-06",
   "status": "pending_approval",
   "createdAt": "2026-12-06T12:18:59.742Z",
-  "updatedAt": "2026-12-06T15:23:52.181Z",
+  "updatedAt": "2026-12-06T16:15:29.724Z",
   "stories": [
     {
       "id": "fde640dfb22c",
@@ -305,5 +305,5 @@
     "thumbnail": "/home/runner/work/ai-news-channel/ai-news-channel/out/2026-12-06-4/2026-12-06-4-thumbnail.jpg",
     "releaseUrl": "https://github.com/BestSiteIsrael/ai-news-channel/releases/tag/preview-2026-12-06-4"
   },
-  "error": "Error: TTS exited with 1\n    at ChildProcess.<anonymous> (/home/runner/work/ai-news-channel/ai-news-channel/src/tts/index.ts:40:65)\n    at ChildProcess.emit (node:events:519:28)\n    at maybeClose (node:internal/child_process:1101:16)\n    at ChildProcess._handle.onexit (node:internal/child_process:304:5)\n    at Process.callbackTrampoline (node:internal/async_hooks:130:17)"
+  "error": "SyntaxError: Unexpected token 'l', \"loaded Per\"... is not valid JSON\n    at JSON.parse (<anonymous>)\n    at narrate (/home/runner/work/ai-news-channel/ai-news-channel/src/tts/index.ts:42:16)\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at async produce (/home/runner/work/ai-news-channel/ai-news-channel/src/pipeline.ts:138:24)\n    at async main (/home/runner/work/ai-news-channel/ai-news-channel/src/cli.ts:46:7)"
 }
