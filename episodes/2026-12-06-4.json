@@ -3,7 +3,7 @@
   "date": "2026-12-06",
   "status": "pending_approval",
   "createdAt": "2026-12-06T12:18:59.742Z",
-  "updatedAt": "2026-12-06T12:18:59.742Z",
+  "updatedAt": "2026-12-06T12:20:02.825Z",
   "stories": [
     {
       "id": "fde640dfb22c",
@@ -295,5 +295,6 @@
         "without exposing host network credentials or private API keys directly inside the guest environment"
       ]
     }
-  ]
+  ],
+  "error": "Error: TTS exited with 1\n    at ChildProcess.<anonymous> (/home/runner/work/ai-news-channel/ai-news-channel/src/tts/index.ts:40:65)\n    at ChildProcess.emit (node:events:519:28)\n    at maybeClose (node:internal/child_process:1101:16)\n    at ChildProcess._handle.onexit (node:internal/child_process:304:5)\n    at Process.callbackTrampoline (node:internal/async_hooks:130:17)"
 }
