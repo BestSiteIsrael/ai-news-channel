@@ -19,6 +19,10 @@ on:
         description: 'Preview only: render for review without approving or publishing'
         type: boolean
         default: false
+      voice_engines:
+        description: 'Override voice engines, comma separated (gemini,chatterbox,kokoro). Empty = config.'
+        required: false
+        default: ''
   workflow_call:
     inputs:
       episode_id:
@@ -94,6 +98,7 @@ jobs:
           YOUTUBE_API_AUDITED: ${{ vars.YOUTUBE_API_AUDITED }}
           YOUTUBE_PRIVACY: ${{ vars.YOUTUBE_PRIVACY }}
           VOICE_ID: ${{ vars.VOICE_ID }}
+          TTS_ENGINES: ${{ inputs.voice_engines }}
           WIX_API_KEY: ${{ secrets.WIX_API_KEY }}
           WIX_SITE_ID: ${{ vars.WIX_SITE_ID }}
       - name: Attach the videos to a GitHub release (for TikTok / Reels / manual upload)
