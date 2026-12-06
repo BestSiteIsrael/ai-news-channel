@@ -3,7 +3,7 @@ name: Produce — narrate, render & publish
 on:
   # Picks up episodes approved in the Wix dashboard.
   schedule:
-    - cron: '23 5-17/2 * * *'
+    - cron: '23 9-21/2 * * *'
   # Approve from GitHub (phone app works too): Actions → this workflow → Run workflow → episode id.
   workflow_dispatch:
     inputs:

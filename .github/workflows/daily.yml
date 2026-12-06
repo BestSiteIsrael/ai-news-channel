@@ -2,8 +2,8 @@ name: Daily briefing — find news & write script
 
 on:
   schedule:
-    # 04:07 UTC = 06:07 in Israel (winter). Change to taste.
-    - cron: '7 4 * * *'
+    # 08:37 UTC = 10:37 in Israel (winter), just after Gemini's free daily quota resets (midnight Pacific).
+    - cron: '37 8 * * *'
   workflow_dispatch:
     inputs:
       rewrite_episode:
