@@ -43,7 +43,7 @@ function pageBlock(p: SourcePage) {
   return `<page id="${p.id}" kind="${p.kind}" url="${p.url}">\nTitle: ${p.title}\n${p.text}\n</page>`;
 }
 
-const MIN_WORDS = 650;
+const MIN_WORDS = 600;
 
 const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 
@@ -105,8 +105,8 @@ Respond with JSON:
   // Models tend to write short; a tutorial needs room to actually teach. Ask for a fuller version once.
   const total = (x: z.infer<typeof ScriptSchema>) => wordCount(x.scenes.map((sc) => sc.narration).join(' '));
   const shortShorts = (x: z.infer<typeof ScriptSchema>) => x.shorts.some((sh) => wordCount(sh.narration) < 85);
-  if (total(script) < MIN_WORDS || shortShorts(script)) {
-    log(`script: ${total(script)} words, shorts ${script.shorts.map((sh) => wordCount(sh.narration)).join('/')} words — asking for a fuller version`);
+  for (let round = 0; round < 2 && (total(script) < MIN_WORDS || shortShorts(script)); round++) {
+    log(`script: ${total(script)} words, shorts ${script.shorts.map((sh) => wordCount(sh.narration)).join('/')} words — asking for a fuller version (round ${round + 1})`);
     try {
       const longer = await chatJson(
         [
@@ -126,8 +126,10 @@ Respond with JSON:
         14000,
       );
       if (total(longer) > total(script) || (!shortShorts(longer) && shortShorts(script))) script = longer;
+      else break;
     } catch (e) {
       log(`script: expansion failed (${(e as Error).message.slice(0, 120)}), keeping the shorter version`);
+      break;
     }
   }
 

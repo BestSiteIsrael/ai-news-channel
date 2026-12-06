@@ -6,7 +6,9 @@ import type { Cluster } from '../rank/select.ts';
 import type { SourcePage, Story } from '../types.ts';
 import { readableText } from './extract.ts';
 
-const PAGE_CHARS = 2600;
+const PAGE_CHARS = 3800;
+const MAX_PAGES = 7;
+const DOC_LINK = /(docs?|guide|getting-started|get-started|quickstart|quick-start|tutorial|usage|how-to|examples?|readme|setup|install|api-reference|cookbook|learn)/i;
 const SKIP_HOSTS = /(twitter|x\.com|facebook|linkedin|instagram|tiktok|reddit|youtube|youtu\.be|news\.ycombinator|t\.co|bit\.ly|mailto:|apple\.com\/app-store|play\.google)/i;
 
 type Fetched = { url: string; html: string; text: string; title: string };
@@ -108,7 +110,25 @@ export async function researchTopic(c: Cluster): Promise<Story | undefined> {
     const f = await fetchPage(p.url);
     if (f) add(f, p.kind);
   }
-  for (const a of articles.slice(1)) if (pages.length < 5) add(a, 'article');
+  // One level deeper: how-to pages linked from the official pages on the same site.
+  const official = pages.filter((p) => p.kind !== 'article');
+  for (const p of official) {
+    if (pages.length >= MAX_PAGES) break;
+    const f = await fetchPage(p.url);
+    if (!f) continue;
+    const host = domainOf(p.url);
+    const deeper = outboundLinks(f.html, p.url)
+      .filter((l) => domainOf(l.url) === host || (host === 'github.com' && l.url.startsWith(p.url)))
+      .filter((l) => DOC_LINK.test(l.url) || DOC_LINK.test(l.text))
+      .slice(0, 6);
+    for (const l of deeper) {
+      if (pages.length >= MAX_PAGES || pages.some((x) => x.url === l.url)) continue;
+      const d = await fetchPage(l.url);
+      if (d && d.text.length > 600) add(d, 'docs');
+      if (pages.filter((x) => x.kind === 'docs').length >= 3) break;
+    }
+  }
+  for (const a of articles.slice(1)) if (pages.length < MAX_PAGES) add(a, 'article');
 
   log(`research: "${c.lead.title.slice(0, 60)}" -> ${pages.map((p) => `${p.id} ${p.kind} ${domainOf(p.url)}`).join(', ')}`);
   return {

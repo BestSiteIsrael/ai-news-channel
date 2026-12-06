@@ -20,7 +20,7 @@
       "gemini-3.1-flash-tts-preview",
       "gemini-2.5-flash-preview-tts"
     ],
-    "geminiStyle": "Read this like a friendly, energetic tech YouTuber explaining something useful to a friend: natural pace, warm, clearly interested but not over the top. Read only the text below.",
+    "geminiStyle": "Say in a warm, friendly, energetic voice, like a tech YouTuber showing a friend something useful",
     "chatterboxExaggeration": 0.6,
     "kokoroVoice": "am_michael"
   },

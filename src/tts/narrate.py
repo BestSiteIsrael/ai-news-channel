@@ -92,7 +92,7 @@ class Gemini:
 
     def synth(self, text):
         body = {
-            "contents": [{"parts": [{"text": f"{self.style}\n\n{text}" if self.style else text}]}],
+            "contents": [{"parts": [{"text": f"{self.style}: {text}" if self.style else text}]}],
             "generationConfig": {
                 "responseModalities": ["AUDIO"],
                 "speechConfig": {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": self.voice}}},
@@ -208,6 +208,32 @@ def norm(w):
     return re.sub(r"[^a-z0-9]", "", w.lower())
 
 
+def strip_unscripted(wav, script_words):
+    """Cut speech before the first and after the last scripted word (e.g. a style instruction read aloud)."""
+    heard = whisper_words(wav)
+    if not heard:
+        return wav, 0
+    from difflib import SequenceMatcher
+    a = [norm(w) for w in script_words]
+    b = [norm(w) for w, _, _ in heard]
+    blocks = [m for m in SequenceMatcher(None, a, b, autojunk=False).get_matching_blocks() if m.size >= 2]
+    if not blocks:
+        return wav, 0
+    first, last = blocks[0], blocks[-1]
+    start_idx = first.b - min(first.a, first.b)  # allow for script words whisper merged or missed at the start
+    end_idx = last.b + last.size - 1
+    cut_start = heard[first.b][1] - 0.12 if first.b >= 3 and first.a <= 2 else 0.0
+    trailing = len(heard) - 1 - end_idx
+    cut_end = heard[end_idx][2] + 0.25 if trailing >= 3 and last.a + last.size >= len(a) - 2 else None
+    removed = first.b + max(0, trailing)
+    if cut_start <= 0 and cut_end is None:
+        return wav, 0
+    s = int(max(0.0, cut_start) * SR)
+    e = int(cut_end * SR) if cut_end else len(wav)
+    log(f"   removed {removed} unscripted word(s): '{' '.join(w for w, _, _ in heard[:first.b])[:80]}'")
+    return wav[s:e], removed
+
+
 def align(script_words, heard, duration):
     """Map each script word to a time span using whisper's words; interpolate the gaps."""
     n = len(script_words)
@@ -302,6 +328,7 @@ def main():
                 failed.add(name)  # don't retry a broken engine for every item
         if wav is None:
             raise SystemExit(f"all TTS engines failed for {item['id']}")
+        wav, _ = strip_unscripted(trim_silence(wav), item["text"].split())
         wav = trim_silence(wav)
         peak = float(np.max(np.abs(wav))) or 1.0
         wav = np.concatenate([np.zeros(int(SR * LEAD_IN), np.float32), wav * (0.89 / peak), np.zeros(int(SR * TAIL), np.float32)])
