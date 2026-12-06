@@ -39,5 +39,8 @@ export async function narrate(items: { id: string; text: string }[], workDir: st
     p.on('error', reject);
     p.on('close', (code) => (code === 0 ? resolve(out) : reject(new Error(`TTS exited with ${code}`))));
   });
-  return (JSON.parse(stdout) as { items: Narration[] }).items;
+  // The result is the last JSON line; anything a TTS library printed before it is ignored.
+  const line = stdout.trim().split('\n').reverse().find((l) => l.startsWith('{"items"'));
+  if (!line) throw new Error(`TTS returned no result: ${stdout.slice(-300)}`);
+  return (JSON.parse(line) as { items: Narration[] }).items;
 }

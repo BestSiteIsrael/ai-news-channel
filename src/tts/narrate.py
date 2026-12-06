@@ -313,6 +313,8 @@ def trim_silence(wav, thresh=0.01):
 
 
 def main():
+    # Libraries (e.g. resemble-perth) print to stdout; keep stdout clean for the JSON result.
+    result_out, sys.stdout = sys.stdout, sys.stderr
     job = json.load(open(sys.argv[1]))
     cfg = job.get("voice", {})
     order = job.get("engines", ["gemini", "chatterbox", "kokoro"])
@@ -367,7 +369,8 @@ def main():
             "words": [{"w": w, "start": round(s, 3), "end": round(e, 3)} for w, (s, e) in zip(words, times)],
             "levels": envelope(wav),
         })
-    json.dump({"items": results}, sys.stdout)
+    result_out.write("\n" + json.dumps({"items": results}) + "\n")
+    result_out.flush()
 
 
 if __name__ == "__main__":
