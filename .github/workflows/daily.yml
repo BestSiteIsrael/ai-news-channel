@@ -5,6 +5,11 @@ on:
     # 04:07 UTC = 06:07 in Israel (winter). Change to taste.
     - cron: '7 4 * * *'
   workflow_dispatch:
+    inputs:
+      rewrite_episode:
+        description: 'Optional: rewrite the script of this existing episode (same topic) instead of picking a new one'
+        required: false
+        default: ''
 
 permissions:
   contents: write
@@ -29,7 +34,7 @@ jobs:
       - run: npm ci
       - name: Find the news, pick stories, write and fact-check the script
         id: daily
-        run: npx tsx src/cli.ts daily
+        run: npx tsx src/cli.ts daily ${{ inputs.rewrite_episode && format('--rewrite {0}', inputs.rewrite_episode) || '' }}
         env:
           # Free LLM providers — set at least one (GEMINI_API_KEY is the default).
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY || secrets.AINEWS }}

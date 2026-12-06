@@ -60,6 +60,23 @@ export async function runDaily(): Promise<Episode | undefined> {
   return ep;
 }
 
+/** Re-writes the script of an existing episode from its stored research (same topic, fresh script). */
+export async function rewriteEpisode(id: string): Promise<Episode> {
+  const ep = localStore.get(id);
+  if (!ep) throw new Error(`Episode ${id} not found`);
+  const story = ep.stories[0];
+  if (!story?.pages?.length) throw new Error(`Episode ${id} has no research pages to rewrite from`);
+  ep.script = await writeScript(story, ep.date);
+  ep.factCheck = await factCheck(ep.script, story);
+  if (ep.status === 'rejected' || ep.status === 'failed') ep.status = loadChannel().approval.required ? 'pending_approval' : 'approved';
+  localStore.save(ep);
+  await mirrorToWix(ep);
+  setActionOutput('episode_id', ep.id);
+  setActionOutput('status', ep.status);
+  log(`rewrite: episode ${ep.id} "${ep.script.episodeTitle}"`);
+  return ep;
+}
+
 /** Which episodes are ready to be produced (approved in Wix, approved locally, or forced by id). */
 export async function approvedEpisodes(forceId?: string): Promise<Episode[]> {
   if (forceId) {

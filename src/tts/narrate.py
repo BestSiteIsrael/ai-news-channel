@@ -43,6 +43,24 @@ def resample(x, sr_from, sr_to=SR):
     return np.interp(np.linspace(0, len(x) - 1, n), np.arange(len(x)), x).astype(np.float32)
 
 
+def decode_audio(raw, mime):
+    """Gemini returns raw 16-bit PCM (audio/L16;rate=24000) or, on newer models, a container format."""
+    if raw[:4] == b"RIFF" or raw[:4] == b"OggS" or raw[:4] == b"fLaC" or "wav" in mime or "ogg" in mime or "flac" in mime:
+        import io
+        data, sr = sf.read(io.BytesIO(raw), dtype="float32")
+        if data.ndim > 1:
+            data = data.mean(axis=1)
+        return resample(data, sr)
+    if raw[:3] == b"ID3" or "mpeg" in mime or "mp3" in mime:
+        import subprocess
+        pcm = subprocess.run(["ffmpeg", "-v", "error", "-i", "pipe:0", "-f", "s16le", "-ac", "1", "-ar", str(SR), "pipe:1"],
+                             input=raw, capture_output=True, check=True).stdout
+        return np.frombuffer(pcm, dtype="<i2").astype(np.float32) / 32768.0
+    m = re.search(r"rate=(\d+)", mime)
+    pcm = np.frombuffer(raw[: len(raw) // 2 * 2], dtype="<i2").astype(np.float32) / 32768.0
+    return resample(pcm, int(m.group(1)) if m else 24000)
+
+
 # ---------------------------------------------------------------- Gemini TTS
 class Gemini:
     name = "gemini"
@@ -88,9 +106,7 @@ class Gemini:
                                                  data=json.dumps(body).encode(), headers={"content-type": "application/json"})
                     res = json.load(urllib.request.urlopen(req, timeout=300))
                     part = next(p for p in res["candidates"][0]["content"]["parts"] if "inlineData" in p)["inlineData"]
-                    rate = int(re.search(r"rate=(\d+)", part.get("mimeType", "rate=24000")).group(1))
-                    pcm = np.frombuffer(base64.b64decode(part["data"]), dtype="<i2").astype(np.float32) / 32768.0
-                    return resample(pcm, rate)
+                    return decode_audio(base64.b64decode(part["data"]), part.get("mimeType", ""))
                 except urllib.error.HTTPError as e:
                     msg = e.read().decode()[:300]
                     last = f"{model} HTTP {e.code}: {msg}"

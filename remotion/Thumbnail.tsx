@@ -30,8 +30,10 @@ export const Thumbnail: React.FC<ThumbnailProps> = (p) => {
         {words.join(' ')}{' '}
         <span style={{ color: p.brand.background, background: p.brand.accent, padding: '0 12px', borderRadius: 10, boxDecorationBreak: 'clone' }}>{last}</span>
       </div>
-      <div style={{ position: 'absolute', left: 62, bottom: 50, fontFamily: MONO, fontSize: 26, letterSpacing: 4, color: p.brand.muted, textTransform: 'uppercase' }}>
-        {p.topic.slice(0, 32)} · How to use it
+      <div style={{ position: 'absolute', left: 62, bottom: 46, width: p.shot ? 500 : 900, fontFamily: MONO, fontSize: 24, lineHeight: 1.35, letterSpacing: 3, color: p.brand.muted, textTransform: 'uppercase' }}>
+        {p.topic.slice(0, 40)}
+        <br />
+        <span style={{ color: p.brand.accent }}>How to use it</span>
       </div>
     </AbsoluteFill>
   );

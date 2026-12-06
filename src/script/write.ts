@@ -43,6 +43,8 @@ function pageBlock(p: SourcePage) {
   return `<page id="${p.id}" kind="${p.kind}" url="${p.url}">\nTitle: ${p.title}\n${p.text}\n</page>`;
 }
 
+const MIN_WORDS = 650;
+
 const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 
 /** Keep a focus phrase only if it really appears on that page; otherwise the scene scrolls the page instead. */
@@ -98,7 +100,36 @@ Respond with JSON:
 {"topic":"","episodeTitle":"","description":"","tags":[],"thumbnailText":"","scenes":[{"id":"s1","role":"hook","title":"","label":"","narration":"","visual":{},"bullets":[]}],"shorts":[{"id":"t1","title":"","hook":"","narration":"","visual":{},"tips":[]}]}`;
 
   const user = `Today's topic: ${story.title}\nWhy it was chosen: ${story.reason ?? ''}\n\nResearch pages:\n\n${pages.map(pageBlock).join('\n\n')}`;
-  const script = await chatJson([{ role: 'system', content: system }, { role: 'user', content: user }], ScriptSchema, 12000);
+  let script = await chatJson([{ role: 'system', content: system }, { role: 'user', content: user }], ScriptSchema, 12000);
+
+  // Models tend to write short; a tutorial needs room to actually teach. Ask for a fuller version once.
+  const total = (x: z.infer<typeof ScriptSchema>) => wordCount(x.scenes.map((sc) => sc.narration).join(' '));
+  const shortShorts = (x: z.infer<typeof ScriptSchema>) => x.shorts.some((sh) => wordCount(sh.narration) < 85);
+  if (total(script) < MIN_WORDS || shortShorts(script)) {
+    log(`script: ${total(script)} words, shorts ${script.shorts.map((sh) => wordCount(sh.narration)).join('/')} words — asking for a fuller version`);
+    try {
+      const longer = await chatJson(
+        [
+          { role: 'system', content: system },
+          { role: 'user', content: user },
+          { role: 'assistant', content: JSON.stringify(script) },
+          {
+            role: 'user',
+            content:
+              `This script has only ${total(script)} words of narration; it must have 750–1000 so the video really teaches. ` +
+              `Rewrite it in full with the same JSON shape: give each step the concrete details from the pages (what to click, type or install, what you get back, a tip), ` +
+              `make the "what" scene explain who it is for and why it matters, and give use cases and limits real substance. ` +
+              `Add steps if the pages support them. Each short needs 90–125 words (35–50 seconds). Never add facts that are not in the pages. Keep the visuals pointing at the exact text being discussed.`,
+          },
+        ],
+        ScriptSchema,
+        14000,
+      );
+      if (total(longer) > total(script) || (!shortShorts(longer) && shortShorts(script))) script = longer;
+    } catch (e) {
+      log(`script: expansion failed (${(e as Error).message.slice(0, 120)}), keeping the shorter version`);
+    }
+  }
 
   script.scenes = script.scenes.map((s, i) => ({ ...s, id: `s${i + 1}`, visual: validateVisual(s.visual as Visual, pages) }));
   script.shorts = script.shorts

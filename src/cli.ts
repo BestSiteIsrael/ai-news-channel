@@ -1,8 +1,8 @@
-import { readFileSync } from 'node:fs';
+import { readFileSync, rmSync } from 'node:fs';
 import path from 'node:path';
 import { ROOT } from './lib/config.ts';
 import { log } from './lib/util.ts';
-import { approvedEpisodes, produce, runDaily } from './pipeline.ts';
+import { approvedEpisodes, produce, rewriteEpisode, runDaily } from './pipeline.ts';
 import { localStore } from './store/local.ts';
 import { mirrorToWix } from './store/wix.ts';
 import type { Episode } from './types.ts';
@@ -22,7 +22,7 @@ const opt = (name: string) => {
 async function main() {
   switch (cmd) {
     case 'daily': {
-      const ep = await runDaily();
+      const ep = opt('rewrite') ? await rewriteEpisode(opt('rewrite')!) : await runDaily();
       if (ep && flag('produce') && ep.status === 'approved') await produce(ep, { upload: !flag('no-upload') });
       break;
     }
@@ -72,6 +72,7 @@ async function main() {
       ep.id = 'demo-local';
       localStore.save(ep);
       await produce(ep, { upload: false });
+      rmSync(localStore.file(ep.id), { force: true });
       break;
     }
     case 'status': {

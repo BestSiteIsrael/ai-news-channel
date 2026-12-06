@@ -241,7 +241,7 @@ export const BrowserShot: React.FC<{ shot: PageShot; brand: Brand; width: number
                 height: f.h * base + pad * 2,
                 borderRadius: 8,
                 border: `${3 / scale}px solid ${brand.accent}`,
-                boxShadow: `0 0 0 9999px rgba(6,9,18,${0.4 * spot}), 0 0 ${24 / scale}px ${brand.accent}`,
+                boxShadow: `0 0 0 9999px rgba(6,9,18,${0.32 * spot}), 0 0 ${24 / scale}px ${brand.accent}`,
                 opacity: spot,
               }}
             />

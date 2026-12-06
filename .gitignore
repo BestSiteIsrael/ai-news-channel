@@ -7,3 +7,4 @@ models/
 .env
 .env.*
 test/still-check.ts
+episodes/demo-local.json
