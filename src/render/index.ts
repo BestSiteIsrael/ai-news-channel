@@ -4,107 +4,98 @@ import { mkdirSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { loadChannel, ROOT } from '../lib/config.ts';
-import { domainOf, log } from '../lib/util.ts';
+import { log } from '../lib/util.ts';
 import type { Narration } from '../tts/index.ts';
-import type { Episode } from '../types.ts';
-import { FPS, type Caption, type EpisodeProps, type SceneData, type ShortProps, type ThumbnailProps } from '../../remotion/types.ts';
-
-/**
- * Sentence timings -> on-screen caption chunks. Long sentences are split into
- * shorter chunks (time shared by character count) so captions never overflow.
- */
-export function toCaptions(n: Narration, maxChars = 110): Caption[] {
-  const out: Caption[] = [];
-  for (const s of n.sentences) {
-    const words = s.text.split(' ');
-    const chunks: string[] = [];
-    let buf = '';
-    for (const w of words) {
-      if (buf && (buf + ' ' + w).length > maxChars) {
-        chunks.push(buf);
-        buf = w;
-      } else buf = buf ? `${buf} ${w}` : w;
-    }
-    if (buf) chunks.push(buf);
-    // Avoid a dangling one- or two-word last chunk.
-    if (chunks.length > 1 && chunks[chunks.length - 1].split(' ').length <= 2) {
-      const tail = chunks.pop()!;
-      chunks[chunks.length - 1] += ` ${tail}`;
-    }
-    const total = chunks.reduce((a, c) => a + c.length, 0);
-    let t = s.start;
-    for (const c of chunks) {
-      const d = ((s.end - s.start) * c.length) / total;
-      out.push({ text: c, startFrame: Math.round(t * FPS), endFrame: Math.round((t + d) * FPS) });
-      t += d;
-    }
-  }
-  return out;
-}
+import type { Episode, Visual } from '../types.ts';
+import type { Capture } from '../visuals/capture.ts';
+import { FPS, type SceneVisual, type ThumbnailProps, type TipShortProps, type TutorialProps, type TutorialScene, type WordT } from '../../remotion/types.ts';
 
 const frames = (n: Narration) => Math.ceil(n.duration * FPS);
+const toWords = (n: Narration): WordT[] => n.words.map((w) => ({ w: w.w, s: Math.round(w.start * FPS), e: Math.round(w.end * FPS) }));
 
-const shortDate = (iso: string) => new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
+/** Turns a script visual into what the template draws, using the captured screenshots. */
+export function resolveVisual(v: Visual, captures: Capture[], fallbackText: string): SceneVisual {
+  if (v.kind === 'code') return v;
+  if (v.kind === 'card') return { kind: 'card', text: v.text || fallbackText };
+  const cap = captures.find((c) => c.pageId === v.pageId && c.ok) ?? captures.find((c) => c.ok);
+  if (!cap) return { kind: 'card', text: fallbackText };
+  const focus = cap.pageId === v.pageId && v.focus ? cap.focus[v.focus] : undefined;
+  return { kind: 'page', shot: { file: cap.file, width: cap.width, height: cap.height, url: cap.url, focus } };
+}
 
-export function buildRenderProps(ep: Episode, narrations: Narration[]) {
+/** YouTube chapters: first at 0:00, each at least 10 seconds long (short scenes merge into the previous chapter). */
+export function chapterList(scenes: { title: string; label?: string; role: string; durationInFrames: number }[]): string[] {
+  const chapters: { start: number; dur: number; label: string }[] = [];
+  let t = 0;
+  for (const sc of scenes) {
+    const sec = t / FPS;
+    const dur = sc.durationInFrames / FPS;
+    const label = sc.role === 'hook' ? 'Intro' : sc.label ? `${sc.label}: ${sc.title}` : sc.title;
+    const prev = chapters[chapters.length - 1];
+    if (prev && (dur < 10 || prev.dur < 10)) prev.dur += dur;
+    else chapters.push({ start: sec, dur, label });
+    t += sc.durationInFrames;
+  }
+  const fmt = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+  return chapters.length >= 3 ? chapters.map((c) => `${fmt(c.start)} ${c.label}`) : [];
+}
+
+export function buildRenderProps(ep: Episode, narrations: Narration[], captures: Capture[]) {
   const ch = loadChannel();
-  const byId = new Map(narrations.map((n) => [n.id, n]));
   const get = (id: string) => {
-    const n = byId.get(id);
+    const n = narrations.find((x) => x.id === id);
     if (!n) throw new Error(`missing narration ${id}`);
     return n;
   };
-  const dateLabel = shortDate(`${ep.date}T12:00:00Z`);
-  const segs = ep.script.segments;
+  const s = ep.script;
+  const scenes: TutorialScene[] = s.scenes.map((sc) => {
+    const n = get(sc.id);
+    return {
+      role: sc.role,
+      title: sc.title,
+      label: sc.label || undefined,
+      bullets: sc.bullets,
+      audio: `${sc.id}.wav`,
+      durationInFrames: frames(n),
+      words: toWords(n),
+      levels: n.levels,
+      visual: resolveVisual(sc.visual, captures, sc.title),
+    };
+  });
+  const tutorial: TutorialProps = { channelName: ch.name, brand: ch.brand, topic: s.topic, scenes };
 
-  const scenes: SceneData[] = [
-    { kind: 'intro', audio: 'intro.wav', durationInFrames: frames(get('intro')), captions: toCaptions(get('intro')), levels: get('intro').levels, teasers: segs.map((s) => s.heading) },
-    ...segs.map((s, i): SceneData => {
-      const story = ep.stories.find((x) => x.id === s.storyId)!;
-      const n = get(`seg-${i}`);
-      return {
-        kind: 'story',
-        audio: `seg-${i}.wav`,
-        durationInFrames: frames(n),
-        captions: toCaptions(n),
-        levels: n.levels,
-        heading: s.heading,
-        keyPoints: s.keyPoints,
-        whyItMatters: s.whyItMatters,
-        sourceLabel: `${domainOf(story.url)} · ${shortDate(story.publishedAt)}`,
-        index: i + 1,
-        total: segs.length,
-      };
-    }),
-    { kind: 'outro', audio: 'outro.wav', durationInFrames: frames(get('outro')), captions: toCaptions(get('outro')), levels: get('outro').levels },
-  ];
-
-  const episode: EpisodeProps = { channelName: ch.name, hostName: ch.hostName, tagline: ch.tagline, dateLabel, brand: ch.brand, scenes };
-
-  const shorts: ShortProps[] = ep.script.shorts.map((sh, i) => {
-    const story = ep.stories.find((x) => x.id === sh.storyId)!;
-    const n = get(`short-${i}`);
+  const shorts: TipShortProps[] = s.shorts.map((sh) => {
+    const n = get(sh.id);
     return {
       channelName: ch.name,
-      hostName: ch.hostName,
       brand: ch.brand,
       hook: sh.hook,
-      keyPoints: sh.keyPoints,
-      sourceLabel: `Source: ${domainOf(story.url)}`,
-      audio: `short-${i}.wav`,
+      audio: `${sh.id}.wav`,
       durationInFrames: frames(n),
-      captions: toCaptions(n, 58),
+      words: toWords(n),
       levels: n.levels,
+      visual: resolveVisual(sh.visual, captures, sh.hook),
     };
   });
 
-  const thumbnail: ThumbnailProps = { channelName: ch.name, brand: ch.brand, text: ep.script.thumbnailText, dateLabel };
-  return { episode, shorts, thumbnail };
+  // Thumbnail: a focused screenshot from a step, else any page.
+  const best =
+    scenes.find((x) => x.visual.kind === 'page' && x.visual.shot.focus && x.role === 'step') ??
+    scenes.find((x) => x.visual.kind === 'page' && x.visual.shot.focus) ??
+    scenes.find((x) => x.visual.kind === 'page');
+  const thumbnail: ThumbnailProps = {
+    channelName: ch.name,
+    brand: ch.brand,
+    text: s.thumbnailText,
+    topic: s.topic,
+    shot: best?.visual.kind === 'page' ? best.visual.shot : undefined,
+  };
+  return { tutorial, shorts, thumbnail, chapters: chapterList(scenes) };
 }
 
-export async function renderEpisode(ep: Episode, narrations: Narration[], workDir: string, outDir: string) {
+export async function renderEpisode(ep: Episode, narrations: Narration[], captures: Capture[], workDir: string, outDir: string) {
   mkdirSync(outDir, { recursive: true });
-  const props = buildRenderProps(ep, narrations);
+  const props = buildRenderProps(ep, narrations, captures);
   const browserExecutable = process.env.REMOTION_BROWSER || null;
   if (!browserExecutable) await ensureBrowser();
 
@@ -113,7 +104,7 @@ export async function renderEpisode(ep: Episode, narrations: Narration[], workDi
   const concurrency = Math.max(1, Math.min(os.cpus().length, 8));
   const common = { serveUrl, browserExecutable, chromiumOptions: { gl: 'swangle' as const } };
 
-  const renderVideo = async (id: 'Episode' | 'Short', inputProps: Record<string, unknown>, outputLocation: string) => {
+  const renderVideo = async (id: 'Tutorial' | 'TipShort', inputProps: Record<string, unknown>, outputLocation: string) => {
     const composition = await selectComposition({ ...common, id, inputProps });
     const started = Date.now();
     let last = -1;
@@ -139,21 +130,18 @@ export async function renderEpisode(ep: Episode, narrations: Narration[], workDi
     log(`render ${path.basename(outputLocation)} done in ${Math.round((Date.now() - started) / 1000)}s (${(composition.durationInFrames / FPS).toFixed(1)}s video)`);
   };
 
-  const longVideo = path.join(outDir, `${ep.id}-episode.mp4`);
-  await renderVideo('Episode', props.episode as unknown as Record<string, unknown>, longVideo);
-
+  const longVideo = path.join(outDir, `${ep.id}-tutorial.mp4`);
+  await renderVideo('Tutorial', props.tutorial as unknown as Record<string, unknown>, longVideo);
   const shorts: string[] = [];
   for (let i = 0; i < props.shorts.length; i++) {
     const file = path.join(outDir, `${ep.id}-short-${i + 1}.mp4`);
-    await renderVideo('Short', props.shorts[i] as unknown as Record<string, unknown>, file);
+    await renderVideo('TipShort', props.shorts[i] as unknown as Record<string, unknown>, file);
     shorts.push(file);
   }
-
   const thumbnail = path.join(outDir, `${ep.id}-thumbnail.jpg`);
   const thumbProps = props.thumbnail as unknown as Record<string, unknown>;
   const thumbComp = await selectComposition({ ...common, id: 'Thumbnail', inputProps: thumbProps });
   await renderStill({ ...common, composition: thumbComp, inputProps: thumbProps, output: thumbnail, imageFormat: 'jpeg', jpegQuality: 90 });
   log(`render: thumbnail -> ${thumbnail}`);
-
-  return { longVideo, shorts, thumbnail };
+  return { longVideo, shorts, thumbnail, chapters: props.chapters };
 }

@@ -7,50 +7,54 @@ export type Brand = {
   muted: string;
 };
 
-export type Caption = { text: string; startFrame: number; endFrame: number };
+export type Box = { x: number; y: number; w: number; h: number };
 
-export type SceneData = {
-  kind: 'intro' | 'story' | 'outro';
-  audio: string; // file name inside the render's public dir
-  durationInFrames: number;
-  captions: Caption[];
-  levels: number[];
-  heading?: string;
-  keyPoints?: string[];
-  whyItMatters?: string;
-  sourceLabel?: string;
-  index?: number;
-  total?: number;
-  teasers?: string[];
-};
+/** One spoken word with its timing in frames (relative to its scene). */
+export type WordT = { w: string; s: number; e: number };
 
-export type EpisodeProps = {
-  channelName: string;
-  hostName: string;
-  tagline: string;
-  dateLabel: string;
-  brand: Brand;
-  scenes: SceneData[];
-};
+export type PageShot = { file: string; width: number; height: number; url: string; focus?: Box };
 
-export type ShortProps = {
-  channelName: string;
-  hostName: string;
-  brand: Brand;
-  hook: string;
-  keyPoints: string[];
-  sourceLabel: string;
+export type SceneVisual =
+  | { kind: 'page'; shot: PageShot }
+  | { kind: 'code'; language: string; code: string; title?: string }
+  | { kind: 'card'; text: string };
+
+export type TutorialScene = {
+  role: 'hook' | 'what' | 'step' | 'usecase' | 'limits' | 'verdict' | 'outro';
+  title: string;
+  label?: string;
+  bullets?: string[];
   audio: string;
   durationInFrames: number;
-  captions: Caption[];
+  words: WordT[];
   levels: number[];
+  visual: SceneVisual;
+};
+
+export type TutorialProps = {
+  channelName: string;
+  brand: Brand;
+  topic: string;
+  scenes: TutorialScene[];
+};
+
+export type TipShortProps = {
+  channelName: string;
+  brand: Brand;
+  hook: string;
+  audio: string;
+  durationInFrames: number;
+  words: WordT[];
+  levels: number[];
+  visual: SceneVisual;
 };
 
 export type ThumbnailProps = {
   channelName: string;
   brand: Brand;
   text: string;
-  dateLabel: string;
+  topic: string;
+  shot?: PageShot;
 };
 
 export const FPS = 30;

@@ -1,0 +1,306 @@
+"""Narrate script items and return word-level timings.
+
+Engines, tried in order (config/channel.json -> voice.engines):
+  gemini     Gemini TTS (natural, steerable by a style prompt; uses GEMINI_API_KEY)
+  chatterbox open source (MIT), expressive, CPU
+  kokoro     open source (Apache 2.0), fast, CPU
+
+Word timings come from faster-whisper alignment of the generated audio against the script,
+so captions follow the voice word by word whatever engine produced it.
+
+Input  (JSON file): {"engines": [...], "voice": {...}, "items": [{"id", "text", "out"}]}
+Output (stdout JSON): {"items": [{"id", "out", "duration", "engine", "words": [{"w","start","end"}], "levels": [...]}]}
+"""
+import base64
+import json
+import os
+import re
+import sys
+import time
+import urllib.error
+import urllib.request
+
+import numpy as np
+import soundfile as sf
+
+SR = 24000
+LEAD_IN, TAIL = 0.12, 0.45
+
+
+def log(*a):
+    print(*a, file=sys.stderr, flush=True)
+
+
+def sentences(text):
+    text = re.sub(r"\s+", " ", text).strip()
+    return [s.strip() for s in re.split(r"(?<=[.!?])\s+(?=[A-Z0-9\"'“])", text) if s.strip()]
+
+
+def resample(x, sr_from, sr_to=SR):
+    if sr_from == sr_to:
+        return x.astype(np.float32)
+    n = int(len(x) * sr_to / sr_from)
+    return np.interp(np.linspace(0, len(x) - 1, n), np.arange(len(x)), x).astype(np.float32)
+
+
+# ---------------------------------------------------------------- Gemini TTS
+class Gemini:
+    name = "gemini"
+    base = "https://generativelanguage.googleapis.com/v1beta"
+
+    def __init__(self, cfg):
+        self.key = os.environ.get("GEMINI_API_KEY", "")
+        if not self.key:
+            raise RuntimeError("GEMINI_API_KEY not set")
+        self.voice = cfg.get("geminiVoice", "Charon")
+        self.style = cfg.get("geminiStyle", "")
+        self.models = self._models(cfg.get("geminiModels", []))
+        if not self.models:
+            raise RuntimeError("no Gemini TTS model available")
+        log(f"gemini tts models: {self.models}")
+
+    def _models(self, preferred):
+        try:
+            data = json.load(urllib.request.urlopen(f"{self.base}/models?key={self.key}&pageSize=300", timeout=30))
+            avail = [m["name"].split("/")[-1] for m in data.get("models", []) if "tts" in m["name"]]
+        except Exception as e:
+            log(f"gemini list models failed: {e}")
+            avail = []
+        ordered = [m for m in preferred if m in avail]
+        # Newest flash TTS models first for anything not pinned in the config.
+        rest = sorted([m for m in avail if m not in ordered and "flash" in m],
+                      key=lambda n: ([-int(x) for x in re.findall(r"\d+", n)[:2]], "lite" in n, "preview" in n))
+        return ordered + rest
+
+    def synth(self, text):
+        body = {
+            "contents": [{"parts": [{"text": f"{self.style}\n\n{text}" if self.style else text}]}],
+            "generationConfig": {
+                "responseModalities": ["AUDIO"],
+                "speechConfig": {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": self.voice}}},
+            },
+        }
+        last = None
+        for model in list(self.models):
+            for attempt in range(3):
+                try:
+                    req = urllib.request.Request(f"{self.base}/models/{model}:generateContent?key={self.key}",
+                                                 data=json.dumps(body).encode(), headers={"content-type": "application/json"})
+                    res = json.load(urllib.request.urlopen(req, timeout=300))
+                    part = next(p for p in res["candidates"][0]["content"]["parts"] if "inlineData" in p)["inlineData"]
+                    rate = int(re.search(r"rate=(\d+)", part.get("mimeType", "rate=24000")).group(1))
+                    pcm = np.frombuffer(base64.b64decode(part["data"]), dtype="<i2").astype(np.float32) / 32768.0
+                    return resample(pcm, rate)
+                except urllib.error.HTTPError as e:
+                    msg = e.read().decode()[:300]
+                    last = f"{model} HTTP {e.code}: {msg}"
+                    log(f"gemini {last}")
+                    if e.code == 429 and "per day" not in msg.lower() and attempt < 2:
+                        time.sleep(35)
+                        continue
+                    if e.code in (429, 404, 400):
+                        if model in self.models and (e.code != 429 or "per day" in msg.lower() or attempt == 2):
+                            self.models.remove(model)  # quota gone or model unusable today
+                        break
+                    if e.code >= 500 and attempt < 2:
+                        time.sleep(10)
+                        continue
+                    break
+                except Exception as e:
+                    last = f"{model}: {e}"
+                    log(f"gemini {last}")
+                    if attempt < 2:
+                        time.sleep(5)
+                        continue
+                    break
+        raise RuntimeError(f"gemini tts failed: {last}")
+
+
+# ---------------------------------------------------------------- Chatterbox
+class Chatterbox:
+    name = "chatterbox"
+
+    def __init__(self, cfg):
+        try:
+            from chatterbox.tts import ChatterboxTTS
+        except ImportError:
+            # Only installed when needed (it pulls in PyTorch): Gemini covers normal days.
+            import subprocess
+            log("installing chatterbox-tts fallback…")
+            subprocess.check_call([sys.executable, "-m", "pip", "install", "-q", "chatterbox-tts",
+                                   "--extra-index-url", "https://download.pytorch.org/whl/cpu"])
+            from chatterbox.tts import ChatterboxTTS
+        self.m = ChatterboxTTS.from_pretrained(device="cpu")
+        self.exag = float(cfg.get("chatterboxExaggeration", 0.6))
+
+    def synth(self, text):
+        # Chatterbox truncates long inputs, so generate sentence by sentence.
+        parts = []
+        for s in sentences(text):
+            w = self.m.generate(s, exaggeration=self.exag, cfg_weight=0.5).squeeze().cpu().numpy()
+            parts += [resample(w, self.m.sr), np.zeros(int(SR * 0.18), dtype=np.float32)]
+        return np.concatenate(parts)
+
+
+# ---------------------------------------------------------------- Kokoro
+class Kokoro:
+    name = "kokoro"
+
+    def __init__(self, cfg):
+        from kokoro_onnx import Kokoro as K
+        d = os.environ.get("KOKORO_MODEL_DIR", "models")
+        self.k = K(os.path.join(d, "kokoro-v1.0.onnx"), os.path.join(d, "voices-v1.0.bin"))
+        self.voice = cfg.get("kokoroVoice", "am_michael")
+
+    @staticmethod
+    def speakable(s):
+        for a, b in [(r"\bGPT-(\d)", r"G P T \1"), (r"\bGPT\b", "G P T"), (r"\bLLMs\b", "L L Ms"), (r"\bLLM\b", "L L M"),
+                     (r"\bAPIs\b", "A P Is"), (r"\bAPI\b", "A P I"), (r"\bGPUs?\b", "G P U"), (r"\bAI\b", "A I"),
+                     (r"%", " percent"), (r"&", " and ")]:
+            s = re.sub(a, b, s)
+        return s
+
+    def synth(self, text):
+        parts = []
+        for s in sentences(text):
+            x, sr = self.k.create(self.speakable(s), voice=self.voice, speed=1.0, lang="en-us")
+            parts += [resample(x, sr), np.zeros(int(SR * 0.2), dtype=np.float32)]
+        return np.concatenate(parts)
+
+
+ENGINES = {"gemini": Gemini, "chatterbox": Chatterbox, "kokoro": Kokoro}
+
+
+# ---------------------------------------------------------------- timing
+_whisper = None
+
+
+def whisper_words(wav):
+    global _whisper
+    try:
+        if _whisper is None:
+            from faster_whisper import WhisperModel
+            _whisper = WhisperModel(os.environ.get("WHISPER_MODEL", "base.en"), device="cpu", compute_type="int8")
+        segs, _ = _whisper.transcribe(resample(wav, SR, 16000), language="en", word_timestamps=True, vad_filter=False)
+        return [(w.word.strip(), w.start, w.end) for s in segs for w in (s.words or [])]
+    except Exception as e:
+        log(f"whisper unavailable ({e}); using proportional timings")
+        return None
+
+
+def norm(w):
+    return re.sub(r"[^a-z0-9]", "", w.lower())
+
+
+def align(script_words, heard, duration):
+    """Map each script word to a time span using whisper's words; interpolate the gaps."""
+    n = len(script_words)
+    times = [None] * n
+    if heard:
+        from difflib import SequenceMatcher
+        a = [norm(w) for w in script_words]
+        b = [norm(w) for w, _, _ in heard]
+        for tag, i1, i2, j1, j2 in SequenceMatcher(None, a, b, autojunk=False).get_opcodes():
+            if tag == "equal":
+                for k in range(i2 - i1):
+                    times[i1 + k] = (heard[j1 + k][1], heard[j1 + k][2])
+            elif tag == "replace" and i2 - i1 > 0 and j2 - j1 > 0:
+                s, e = heard[j1][1], heard[j2 - 1][2]
+                for k in range(i2 - i1):
+                    times[i1 + k] = (s + (e - s) * k / (i2 - i1), s + (e - s) * (k + 1) / (i2 - i1))
+    # Fill unknown spans proportionally to word length between known neighbours.
+    known = [i for i, t in enumerate(times) if t]
+    if not known:
+        total = sum(len(w) + 1 for w in script_words)
+        t, out = LEAD_IN, []
+        span = max(0.1, duration - LEAD_IN - TAIL)
+        for w in script_words:
+            d = span * (len(w) + 1) / total
+            out.append((t, t + d))
+            t += d
+        return out
+    i = 0
+    while i < n:
+        if times[i]:
+            i += 1
+            continue
+        j = i
+        while j < n and not times[j]:
+            j += 1
+        start = times[i - 1][1] if i > 0 else LEAD_IN
+        end = times[j][0] if j < n else max(start + 0.3 * (j - i), duration - TAIL)
+        total = sum(len(script_words[k]) + 1 for k in range(i, j))
+        t = start
+        for k in range(i, j):
+            d = (end - start) * (len(script_words[k]) + 1) / total
+            times[k] = (t, t + d)
+            t += d
+        i = j
+    return times
+
+
+def envelope(wav, fps=30):
+    hop = SR // fps
+    n = len(wav) // hop + 1
+    rms = np.array([float(np.sqrt(np.mean(np.square(wav[i * hop:(i + 1) * hop])))) if i * hop < len(wav) else 0.0 for i in range(n)])
+    ref = float(np.percentile(rms[rms > 0.005], 95)) if np.any(rms > 0.005) else 1.0
+    out, prev = [], 0.0
+    for v in np.clip(rms / (ref or 1.0), 0, 1):
+        prev = v if v > prev else prev * 0.75 + v * 0.25
+        out.append(round(float(prev), 3))
+    return out
+
+
+def trim_silence(wav, thresh=0.01):
+    idx = np.where(np.abs(wav) > thresh)[0]
+    if len(idx) == 0:
+        return wav
+    return wav[max(0, idx[0] - int(0.05 * SR)): min(len(wav), idx[-1] + int(0.1 * SR))]
+
+
+def main():
+    job = json.load(open(sys.argv[1]))
+    cfg = job.get("voice", {})
+    order = job.get("engines", ["gemini", "chatterbox", "kokoro"])
+    loaded, failed = {}, set()
+
+    def engine(name):
+        if name not in loaded:
+            loaded[name] = ENGINES[name](cfg)
+        return loaded[name]
+
+    results = []
+    for item in job["items"]:
+        wav, used = None, None
+        for name in order:
+            if name in failed:
+                continue
+            try:
+                t = time.time()
+                wav = engine(name).synth(item["text"])
+                used = name
+                log(f"tts {item['id']}: {name} {len(wav) / SR:.1f}s audio in {time.time() - t:.0f}s")
+                break
+            except Exception as e:
+                log(f"tts {item['id']}: {name} failed: {e}")
+                failed.add(name)  # don't retry a broken engine for every item
+        if wav is None:
+            raise SystemExit(f"all TTS engines failed for {item['id']}")
+        wav = trim_silence(wav)
+        peak = float(np.max(np.abs(wav))) or 1.0
+        wav = np.concatenate([np.zeros(int(SR * LEAD_IN), np.float32), wav * (0.89 / peak), np.zeros(int(SR * TAIL), np.float32)])
+        os.makedirs(os.path.dirname(item["out"]), exist_ok=True)
+        sf.write(item["out"], wav, SR)
+        duration = len(wav) / SR
+        words = item["text"].split()
+        times = align(words, whisper_words(wav), duration)
+        results.append({
+            "id": item["id"], "out": item["out"], "duration": round(duration, 3), "engine": used,
+            "words": [{"w": w, "start": round(s, 3), "end": round(e, 3)} for w, (s, e) in zip(words, times)],
+            "levels": envelope(wav),
+        })
+    json.dump({"items": results}, sys.stdout)
+
+
+if __name__ == "__main__":
+    main()

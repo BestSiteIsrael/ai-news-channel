@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Example Notes AI — Docs</title>
+<style>
+body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;color:#1f2328;background:#fff}
+header{display:flex;align-items:center;gap:16px;padding:18px 48px;border-bottom:1px solid #e5e7eb}
+header b{font-size:20px} nav a{margin-right:18px;color:#57606a;text-decoration:none}
+main{max-width:980px;margin:0 auto;padding:40px 48px}
+h1{font-size:44px;margin:0 0 12px} h2{font-size:28px;margin:44px 0 10px} p,li{font-size:18px;line-height:1.65;color:#3d444d}
+pre{background:#0d1117;color:#e6edf3;padding:18px;border-radius:10px;font-size:16px}
+.btn{display:inline-block;background:#6d4aff;color:#fff;padding:12px 20px;border-radius:10px;font-weight:600}
+.note{background:#f6f8fa;border-left:4px solid #6d4aff;padding:14px 18px;border-radius:6px}
+</style></head>
+<body><header><b>Example Notes AI</b><nav><a>Docs</a><a>Pricing</a><a>Changelog</a></nav></header>
+<main>
+<h1>Getting started with Example Notes AI</h1>
+<p>This is a sample page used only to preview the video templates. Example Notes AI turns long documents into short action lists.</p>
+<p><span class="btn">Create a free account</span></p>
+<h2>1. Upload a document</h2>
+<p>Drag any PDF or text file into the upload area. Files up to 50 pages are supported on the free plan.</p>
+<h2>2. Ask for the decisions</h2>
+<p>Instead of asking for a summary, ask: list the three decisions I need to make from this document.</p>
+<h2>3. Use the API</h2>
+<p>Install the client library and send a document from your own code.</p>
+<pre>pip install example-notes
+example-notes summarize report.pdf --decisions 3</pre>
+<h2>Limits</h2>
+<p class="note">The free plan includes 20 documents per month. Paid plans start at 8 dollars per month.</p>
+<h2>Changelog</h2><p>Version 2 adds decision lists and a command line tool.</p>
+</main></body></html>

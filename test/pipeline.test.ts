@@ -3,10 +3,13 @@ import { test } from 'node:test';
 import { parseFeed } from '../src/ingest/feeds.ts';
 import { isAiRelated } from '../src/ingest/index.ts';
 import { cluster, sameStory } from '../src/rank/select.ts';
-import { toCaptions } from '../src/render/index.ts';
-import { speakable } from '../src/tts/index.ts';
+import { chapterList, resolveVisual } from '../src/render/index.ts';
+import { validateVisual } from '../src/script/write.ts';
+import { outboundLinks } from '../src/content/research.ts';
+import { captionChunks } from '../remotion/components.tsx';
 import { canonicalUrl } from '../src/lib/util.ts';
 import type { NewsItem } from '../src/types.ts';
+import type { Capture } from '../src/visuals/capture.ts';
 
 const feed = { name: 'Test', url: 'https://example.com/feed', weight: 2, official: true, aiOnly: true };
 
@@ -63,24 +66,42 @@ test('clusters the same URL and similar headlines', () => {
   assert.equal(c[1].lead.hnPoints, 400);
 });
 
-test('captions split long sentences and keep timing', () => {
-  const caps = toCaptions(
-    {
-      id: 'x',
-      out: '',
-      duration: 10,
-      levels: [],
-      sentences: [{ text: 'This is a fairly long sentence that should be split into a few caption chunks for small screens.', start: 0, end: 6 }],
-    },
-    40,
-  );
-  assert.ok(caps.length >= 2);
-  assert.equal(caps[0].startFrame, 0);
-  assert.equal(caps[caps.length - 1].endFrame, 180);
-  assert.ok(caps.every((c) => c.text.length <= 48));
+test('caption chunks break at sentence ends and length', () => {
+  const words = 'This is one. And this is a second sentence that is long'.split(' ').map((w, i) => ({ w, s: i * 10, e: i * 10 + 8 }));
+  const c = captionChunks(words, 20);
+  assert.equal(c[0].map((x) => x.w).join(' '), 'This is one.');
+  assert.ok(c.every((ch) => ch.map((x) => x.w).join(' ').length <= 24));
 });
 
-test('speakable spells out acronyms and money', () => {
-  assert.equal(speakable('GPT-5 costs $20 per month at 50%'), 'G P T 5 costs 20 dollars per month at 50 percent');
-  assert.equal(speakable('The AI API'), 'The A I A P I');
+test('focus phrases are kept only when they exist on the page', () => {
+  const pages = [{ id: 'P1', url: 'u', title: 't', kind: 'docs' as const, text: 'Click Create API key in the top right corner.' }];
+  assert.deepEqual(validateVisual({ kind: 'page', pageId: 'P1', focus: 'Create API key in the top' }, pages), { kind: 'page', pageId: 'P1', focus: 'Create API key in the top' });
+  assert.deepEqual(validateVisual({ kind: 'page', pageId: 'P1', focus: 'Delete your account forever' }, pages), { kind: 'page', pageId: 'P1' });
+  assert.deepEqual(validateVisual({ kind: 'page', pageId: 'P9', focus: 'x' }, pages), { kind: 'page', pageId: 'P1' });
+});
+
+test('visuals fall back to another screenshot or a card', () => {
+  const caps: Capture[] = [
+    { pageId: 'P1', url: 'a', file: 'p1.jpg', width: 1440, height: 3000, focus: { 'Step one here': { x: 1, y: 2, w: 3, h: 4 } }, ok: true },
+    { pageId: 'P2', url: 'b', file: 'p2.jpg', width: 1440, height: 0, focus: {}, ok: false },
+  ];
+  const v1 = resolveVisual({ kind: 'page', pageId: 'P1', focus: 'Step one here' }, caps, 'T');
+  assert.equal(v1.kind === 'page' && v1.shot.focus?.w, 3);
+  const v2 = resolveVisual({ kind: 'page', pageId: 'P2', focus: 'x' }, caps, 'T');
+  assert.equal(v2.kind === 'page' && v2.shot.file, 'p1.jpg');
+  assert.deepEqual(resolveVisual({ kind: 'page', pageId: 'P1' }, [], 'Title'), { kind: 'card', text: 'Title' });
+});
+
+test('chapters start at 0:00 and are at least 10 s apart', () => {
+  const sc = (role: string, title: string, sec: number) => ({ role, title, durationInFrames: sec * 30 });
+  const ch = chapterList([sc('hook', 'H', 12), sc('what', 'What it is', 5), sc('step', 'Upload', 30), sc('step', 'Ask', 40), sc('outro', 'Bye', 10)]);
+  assert.equal(ch[0], '0:00 Intro');
+  assert.ok(!ch.some((c) => c.includes('What it is')));
+  assert.ok(ch.includes('0:17 Upload'));
+});
+
+test('outbound links skip social and self links', () => {
+  const html = '<a href="https://example.com/docs">Docs</a><a href="https://twitter.com/x">t</a><a href="/blog/post">self</a><a href="https://github.com/org/repo">Repo</a>';
+  const links = outboundLinks(html, 'https://news.site/blog/post').map((l) => l.url);
+  assert.deepEqual(links, ['https://example.com/docs', 'https://github.com/org/repo']);
 });

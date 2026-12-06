@@ -1,16 +1,28 @@
 {
   "name": "The AI Signal",
   "hostName": "Signal",
-  "tagline": "The AI news that matters, in minutes.",
-  "audience": "developers, builders and tech-curious professionals",
+  "tagline": "A new AI tool every day — and exactly how to use it.",
+  "audience": "developers, makers and professionals who want to use the newest AI tools in their work",
   "timezone": "Asia/Jerusalem",
   "storiesPerEpisode": 4,
   "shortsPerEpisode": 2,
   "lookbackHours": 36,
   "maxCandidates": 60,
   "voice": {
-    "id": "af_heart",
-    "speed": 1.0
+    "engines": [
+      "gemini",
+      "chatterbox",
+      "kokoro"
+    ],
+    "geminiVoice": "Charon",
+    "geminiModels": [
+      "gemini-3.8-flash-tts",
+      "gemini-3.1-flash-tts-preview",
+      "gemini-2.5-flash-preview-tts"
+    ],
+    "geminiStyle": "Read this like a friendly, energetic tech YouTuber explaining something useful to a friend: natural pace, warm, clearly interested but not over the top. Read only the text below.",
+    "chatterboxExaggeration": 0.6,
+    "kokoroVoice": "am_michael"
   },
   "llm": {
     "_comment": "Free providers, tried in order. Each is used only if its key secret is set.",

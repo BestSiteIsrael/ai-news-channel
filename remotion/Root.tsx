@@ -1,9 +1,9 @@
 import React from 'react';
 import { Composition, Still } from 'remotion';
-import { Episode } from './Episode';
-import { Short } from './Short';
 import { Thumbnail } from './Thumbnail';
-import { FPS, type EpisodeProps, type ShortProps, type ThumbnailProps } from './types';
+import { TipShort } from './TipShort';
+import { Tutorial } from './Tutorial';
+import { FPS, type ThumbnailProps, type TipShortProps, type TutorialProps } from './types';
 
 const brand = {
   background: '#060912',
@@ -14,48 +14,35 @@ const brand = {
   muted: '#8A93A8',
 };
 
-// Default props only matter for Remotion Studio previews; real renders pass inputProps.
-const episodeDefaults: EpisodeProps = {
+// Defaults only matter for Remotion Studio; real renders pass inputProps.
+const tutorialDefaults: TutorialProps = { channelName: 'The AI Signal', brand, topic: 'Preview', scenes: [] };
+const shortDefaults: TipShortProps = {
   channelName: 'The AI Signal',
-  hostName: 'Signal',
-  tagline: 'The AI news that matters, in minutes.',
-  dateLabel: 'Dec 6',
-  brand,
-  scenes: [],
-};
-
-const shortDefaults: ShortProps = {
-  channelName: 'The AI Signal',
-  hostName: 'Signal',
   brand,
   hook: 'Preview',
-  keyPoints: [],
-  sourceLabel: '',
-  audio: 'short-0.wav',
+  audio: 't1.wav',
   durationInFrames: 300,
-  captions: [],
+  words: [],
   levels: [],
+  visual: { kind: 'card', text: 'Preview' },
 };
-
-const thumbDefaults: ThumbnailProps = { channelName: 'The AI Signal', brand, text: 'AI news today', dateLabel: 'Dec 6' };
+const thumbDefaults: ThumbnailProps = { channelName: 'The AI Signal', brand, text: 'New AI tool', topic: 'Preview' };
 
 export const Root: React.FC = () => (
   <>
     <Composition
-      id="Episode"
-      component={Episode}
+      id="Tutorial"
+      component={Tutorial}
       width={1920}
       height={1080}
       fps={FPS}
       durationInFrames={300}
-      defaultProps={episodeDefaults}
-      calculateMetadata={({ props }) => ({
-        durationInFrames: Math.max(30, props.scenes.reduce((a, s) => a + s.durationInFrames, 0)),
-      })}
+      defaultProps={tutorialDefaults}
+      calculateMetadata={({ props }) => ({ durationInFrames: Math.max(30, props.scenes.reduce((a, s) => a + s.durationInFrames, 0)) })}
     />
     <Composition
-      id="Short"
-      component={Short}
+      id="TipShort"
+      component={TipShort}
       width={1080}
       height={1920}
       fps={FPS}

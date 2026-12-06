@@ -2,99 +2,123 @@ import { z } from 'zod';
 import { loadChannel } from '../lib/config.ts';
 import { chatJson } from '../lib/llm.ts';
 import { domainOf, log, wordCount } from '../lib/util.ts';
-import type { Script, Segment, Story } from '../types.ts';
+import type { Script, SourcePage, Story, Visual } from '../types.ts';
 
-const SegmentSchema = z.object({
-  storyId: z.string(),
-  heading: z.string().max(80),
-  narration: z.string().min(80),
-  keyPoints: z.array(z.string()).min(2).max(4),
-  whyItMatters: z.string(),
+const VisualSchema = z.union([
+  z.object({ kind: z.literal('page'), pageId: z.string(), focus: z.string().optional() }),
+  z.object({ kind: z.literal('code'), language: z.string(), code: z.string(), title: z.string().optional() }),
+  z.object({ kind: z.literal('card'), text: z.string() }),
+]);
+
+const SceneSchema = z.object({
+  id: z.string(),
+  role: z.enum(['hook', 'what', 'step', 'usecase', 'limits', 'verdict', 'outro']),
+  title: z.string(),
+  label: z.string().optional(),
+  narration: z.string().min(20),
+  visual: VisualSchema,
+  bullets: z.array(z.string()).max(4).optional(),
 });
 
 const ShortSchema = z.object({
-  storyId: z.string(),
+  id: z.string(),
   title: z.string(),
   hook: z.string(),
   narration: z.string().min(60),
-  keyPoints: z.array(z.string()).min(2).max(3),
+  visual: VisualSchema,
+  tips: z.array(z.string()).max(3).default([]),
 });
 
 export const ScriptSchema = z.object({
+  topic: z.string(),
   episodeTitle: z.string().max(100),
   description: z.string(),
   tags: z.array(z.string()).max(15),
   thumbnailText: z.string().max(40),
-  intro: z.string(),
-  segments: z.array(SegmentSchema).min(1),
-  outro: z.string(),
+  scenes: z.array(SceneSchema).min(5),
   shorts: z.array(ShortSchema),
 });
 
-function storyBlock(s: Story) {
+function pageBlock(p: SourcePage) {
+  return `<page id="${p.id}" kind="${p.kind}" url="${p.url}">\nTitle: ${p.title}\n${p.text}\n</page>`;
+}
+
+const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+
+/** Keep a focus phrase only if it really appears on that page; otherwise the scene scrolls the page instead. */
+export function validateVisual(v: Visual, pages: SourcePage[]): Visual {
+  if (v.kind !== 'page') return v;
+  const page = pages.find((p) => p.id === v.pageId) ?? pages[0];
+  if (!page) return { kind: 'card', text: '' };
+  const out: Visual = { kind: 'page', pageId: page.id };
+  if (v.focus && norm(v.focus).length >= 8 && norm(page.text).includes(norm(v.focus))) out.focus = v.focus;
+  return out;
+}
+
+export async function writeScript(story: Story, date: string): Promise<Script> {
+  const ch = loadChannel();
+  const pages = story.pages ?? [];
+  const prettyDate = new Date(`${date}T12:00:00Z`).toLocaleDateString('en-US', { month: 'long', day: 'numeric' });
+  const system = `You write scripts for "${ch.name}", a YouTube channel of practical AI tutorials for ${ch.audience}.
+Every video takes ONE new AI tool or feature and shows viewers what they can do with it and exactly how. The viewer should finish the video able to use it.
+The narrator has a warm, energetic, friendly voice — like a knowledgeable friend showing you something cool. It's ${prettyDate}.
+
+TRUTH RULES
+- Use ONLY facts from the provided pages. Never invent features, steps, menu names, commands, prices, limits, benchmarks or availability.
+- How-to steps must come from the pages (docs, product page, README). If the pages don't say how to do something, don't make it up — say where to find it instead.
+- Company claims are claims: "Google says it's faster", not "it's faster".
+- Code and commands must be copied from the pages (you may shorten them). Never invent API names or flags.
+
+STYLE
+- Talk to the viewer: "you can…", "here's how…". Concrete outcomes, not hype. No "game-changer", "revolutionary", "in today's fast-paced world".
+- Spoken English, short sentences, no URLs read aloud, no markdown, no emojis.
+- The hook (first scene) says in 1–3 sentences what the viewer will be able to do by the end. No greeting before the hook.
+
+STRUCTURE (5–7 minutes, 750–1000 words of narration in total)
+- hook (25–45 words)
+- what: what it is and who it's for (60–90 words)
+- step × 3–6: the how-to, one concrete action each (50–110 words), label "Step 1", "Step 2"…
+- usecase × 1–2: realistic ways to use it, with 2–3 bullets (max 7 words each)
+- limits: honest catches — price, access, missing features (40–80 words, bullets)
+- verdict: who should try it and when (40–70 words, 2–3 bullets)
+- outro (20–35 words): invite to subscribe for a new practical AI tutorial every day.
+
+VISUALS — every scene needs one; it is what the viewer SEES, so it must show exactly what is being said:
+- {"kind":"page","pageId":"P2","focus":"..."} shows a real screenshot of that page and zooms to the focus text. focus MUST be copied word for word from that page's text (4–12 words): the exact sentence, heading, button or line the narration talks about. Prefer docs and official pages for steps.
+- {"kind":"code","language":"bash|python|javascript|json","code":"...","title":"..."} for commands or code copied from the pages (max 14 lines).
+- {"kind":"card","text":"..."} only when no page fits.
+- Use different focus points across scenes so the video keeps moving.
+- title: max 6 words, the on-screen heading.
+
+SHORTS: exactly ${ch.shortsPerEpisode} vertical videos (35–50 seconds, 90–125 words each), each one practical tip or the single most useful thing the tool does. hook: max 9 words, a punchy first line that is also the first sentence of the narration. End with "Follow for a new AI tool every day." Each short has a page visual with focus and 2–3 tips (max 6 words each).
+
+METADATA: episodeTitle — what the viewer will be able to do, specific, max 70 characters (e.g. "How to Turn Any PDF Into a Podcast With NotebookLM"). description — 2–3 sentences. tags — 8–12 lowercase. thumbnailText — 2–4 accurate words.
+
+Respond with JSON:
+{"topic":"","episodeTitle":"","description":"","tags":[],"thumbnailText":"","scenes":[{"id":"s1","role":"hook","title":"","label":"","narration":"","visual":{},"bullets":[]}],"shorts":[{"id":"t1","title":"","hook":"","narration":"","visual":{},"tips":[]}]}`;
+
+  const user = `Today's topic: ${story.title}\nWhy it was chosen: ${story.reason ?? ''}\n\nResearch pages:\n\n${pages.map(pageBlock).join('\n\n')}`;
+  const script = await chatJson([{ role: 'system', content: system }, { role: 'user', content: user }], ScriptSchema, 12000);
+
+  script.scenes = script.scenes.map((s, i) => ({ ...s, id: `s${i + 1}`, visual: validateVisual(s.visual as Visual, pages) }));
+  script.shorts = script.shorts
+    .slice(0, ch.shortsPerEpisode)
+    .map((s, i) => ({ ...s, id: `t${i + 1}`, visual: validateVisual(s.visual as Visual, pages) }));
+  const words = wordCount(script.scenes.map((s) => s.narration).join(' '));
+  const focused = script.scenes.filter((s) => s.visual.kind === 'page' && s.visual.focus).length;
+  log(`script: "${script.episodeTitle}" — ${script.scenes.length} scenes, ~${words} words (~${(words / 150).toFixed(1)} min), ${focused} focused screenshots`);
+  return script as Script;
+}
+
+export function youtubeDescription(script: Script, story: Story, channelName: string, chapters: string[] = []): string {
+  const pages = story.pages ?? [];
+  const links = (pages.length ? pages.map((p) => `• ${p.title || domainOf(p.url)}: ${p.url}`) : [`• ${story.url}`]).join('\n');
   return [
-    `<story id="${s.id}">`,
-    `Headline: ${s.title}`,
-    `Source: ${s.source} (${domainOf(s.url)}), published ${s.publishedAt.slice(0, 10)}`,
-    s.lowConfidence ? 'NOTE: only a short summary was available. Stay very close to it and say less rather than guess.' : '',
-    `Source text:\n${s.sourceText}`,
-    `</story>`,
+    script.description,
+    chapters.length ? `\nChapters:\n${chapters.join('\n')}` : '',
+    `\nLinks shown in this video:\n${links}`,
+    `\n${channelName} is produced with AI: topics are selected, written and narrated by an AI pipeline and checked against the official sources shown on screen.`,
   ]
     .filter(Boolean)
     .join('\n');
-}
-
-export async function writeScript(stories: Story[], date: string): Promise<Script> {
-  const ch = loadChannel();
-  const prettyDate = new Date(`${date}T12:00:00Z`).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
-  const system = `You write scripts for "${ch.name}" — "${ch.tagline}" — a daily AI news video for ${ch.audience}.
-The host is ${ch.hostName}, an AI news anchor. ${ch.hostName} is openly an AI and may say so naturally, but never pretends to be human or to have personal experiences.
-
-HARD RULES
-- Use ONLY facts found in the provided source text. Never invent numbers, quotes, dates, benchmarks, prices or availability.
-- Attribute claims ("OpenAI says…", "according to The Verge…"). If something is a company claim, say it is a claim.
-- If a detail is unclear in the source, leave it out.
-- Stay on the AI and technology angle. Do not dwell on people's private lives; mention an unproven allegation only if essential, briefly, and attributed ("according to the filing…").
-- No hype words ("game-changer", "revolutionary", "mind-blowing"). Clear, confident, slightly witty, conversational spoken English.
-- Write for the ear: short sentences, no URLs, no markdown, no emojis, spell out symbols ("percent").
-- Each segment ends with why it matters for builders or everyday users (your own analysis, clearly framed as such).
-
-FORMAT
-- intro: 35-55 words. Open with a short natural greeting (not "Hello world"), say it's ${prettyDate}, tease the top stories in one breath.
-- segments: one per story, in the given order. narration 110-160 words. heading: max 6 words. keyPoints: 3 items, max 8 words each, written as on-screen bullets. whyItMatters: one sentence.
-- outro: 25-40 words. Thank viewers, invite them to subscribe for tomorrow's briefing, mention sources are in the description.
-- shorts: exactly ${ch.shortsPerEpisode} vertical-video scripts about the most share-worthy stories. hook: max 9 words, a punchy first line. narration: 90-120 words, starts with the hook, self-contained, ends with "Follow for daily AI news." title: under 70 characters. keyPoints: 2-3 items, max 6 words each.
-- episodeTitle: specific and clickable, max 70 characters, no clickbait lies, no ALL CAPS.
-- description: 2-3 sentence summary for YouTube (sources are appended automatically).
-- tags: 8-12 lowercase tags.
-- thumbnailText: 2-4 punchy words that are strictly accurate (no exaggeration: "found flaws" is not "breaks").
-
-Respond with JSON exactly in this shape:
-{"episodeTitle":"","description":"","tags":[],"thumbnailText":"","intro":"","segments":[{"storyId":"","heading":"","narration":"","keyPoints":[],"whyItMatters":""}],"outro":"","shorts":[{"storyId":"","title":"","hook":"","narration":"","keyPoints":[]}]}`;
-
-  const user = `Today's stories, most important first:\n\n${stories.map(storyBlock).join('\n\n')}`;
-  const script = await chatJson([{ role: 'system', content: system }, { role: 'user', content: user }], ScriptSchema, 4000);
-
-  // Keep segments aligned with our stories even if the model shuffled or dropped ids.
-  const ids = new Set(stories.map((s) => s.id));
-  script.segments = script.segments.filter((s) => ids.has(s.storyId));
-  script.shorts = script.shorts.filter((s) => ids.has(s.storyId)).slice(0, ch.shortsPerEpisode);
-  const words = wordCount([script.intro, ...script.segments.map((s: Segment) => s.narration), script.outro].join(' '));
-  log(`script: "${script.episodeTitle}" — ${script.segments.length} segments, ~${words} words (~${Math.round(words / 155)} min)`);
-  return script;
-}
-
-export function youtubeDescription(script: Script, stories: Story[], channelName: string): string {
-  const sources = stories
-    .map((s) => {
-      const seg = script.segments.find((x) => x.storyId === s.id);
-      return `• ${seg?.heading ?? s.title}: ${s.url}`;
-    })
-    .join('\n');
-  return `${script.description}
-
-Sources:
-${sources}
-
-${channelName} is produced with AI: stories are selected, written and narrated by an AI pipeline and checked against the original sources.`;
 }

@@ -35,15 +35,14 @@ async function call<T>(pathName: string, body: unknown, method = 'POST'): Promis
 /** Human-readable script for reviewing on a phone. */
 export function reviewText(ep: Episode): string {
   const s = ep.script;
+  const story = ep.stories[0];
   const removed = ep.factCheck.filter((f) => f.removedClaims.length);
+  const visual = (v: Episode['script']['scenes'][number]['visual']) =>
+    v.kind === 'page' ? `[screen: page ${v.pageId}${v.focus ? ` → "${v.focus}"` : ''}]` : v.kind === 'code' ? `[screen: ${v.language} code]` : `[screen: card]`;
   return [
-    `INTRO\n${s.intro}`,
-    ...s.segments.map((seg, i) => {
-      const story = ep.stories.find((x) => x.id === seg.storyId);
-      return `STORY ${i + 1}: ${seg.heading}\nSource: ${story?.url ?? ''}${story?.lowConfidence ? '\n⚠ Only a summary of this article was available' : ''}\n${seg.narration}\n• ${seg.keyPoints.join('\n• ')}\nWhy it matters: ${seg.whyItMatters}`;
-    }),
-    `OUTRO\n${s.outro}`,
-    ...s.shorts.map((sh, i) => `SHORT ${i + 1}: ${sh.hook}\n${sh.narration}`),
+    `TOPIC: ${s.topic}\nSources: ${(story?.pages ?? []).map((p) => `${p.id} ${p.url}`).join(' | ')}`,
+    ...s.scenes.map((sc) => `${(sc.label || sc.role).toUpperCase()}: ${sc.title}\n${visual(sc.visual)}\n${sc.narration}${sc.bullets?.length ? `\n• ${sc.bullets.join('\n• ')}` : ''}`),
+    ...s.shorts.map((sh, i) => `SHORT ${i + 1}: ${sh.hook}\n${visual(sh.visual)}\n${sh.narration}`),
     removed.length
       ? `FACT-CHECK — claims removed before you saw this:\n${removed.map((r) => `- ${r.removedClaims.join('\n- ')}`).join('\n')}`
       : 'FACT-CHECK: no unsupported claims found.',
@@ -57,7 +56,7 @@ function toItem(ep: Episode) {
     episodeId: ep.id,
     date: ep.date,
     status: ep.status,
-    stories: ep.script.segments.map((s, i) => `${i + 1}. ${s.heading}`).join('\n'),
+    stories: ep.script.topic,
     script: reviewText(ep),
     youtubeUrl: yt,
     shortsUrls: (ep.youtube?.shortIds ?? []).map((id) => `https://youtube.com/shorts/${id}`).join('\n'),
@@ -126,10 +125,10 @@ async function publishToSite(ep: Episode) {
     title: ep.script.episodeTitle,
     slug: ep.id,
     summary: ep.script.description,
-    headlines: ep.script.segments.map((s) => s.heading),
+    headlines: ep.script.scenes.filter((s) => s.role === 'step').map((s) => s.title),
     publishDate: { $date: new Date(`${ep.date}T06:00:00Z`).toISOString() },
     youtubeUrl: `https://youtu.be/${ep.youtube!.longVideoId}`,
-    sources: ep.stories.map((s) => s.url),
+    sources: (ep.stories[0]?.pages ?? []).map((p) => p.url),
   };
   await call('/items/save', { dataCollectionId: PUBLIC_COLLECTION_ID, dataItem: { id: ep.id, data } });
   log(`wix: episode ${ep.id} listed on the channel website`);

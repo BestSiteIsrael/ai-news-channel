@@ -4,72 +4,60 @@ import { log, warn } from '../lib/util.ts';
 import type { Episode, Script, Story } from '../types.ts';
 
 const CheckSchema = z.object({
-  unsupportedClaims: z.array(z.string()),
-  revisedNarration: z.string(),
-  revisedKeyPoints: z.array(z.string()).optional(),
+  fixes: z.array(
+    z.object({
+      id: z.string(),
+      unsupportedClaims: z.array(z.string()),
+      revisedNarration: z.string(),
+      revisedCode: z.string().optional(),
+    }),
+  ),
 });
 
 /**
- * Second, independent pass: compare every narrated claim with the source text and
- * rewrite the narration without anything the source does not support.
+ * Independent second pass over the whole script: every claim, step, command and number
+ * is compared with the research pages; unsupported parts are rewritten out.
  */
-async function checkText(text: string, keyPoints: string[], story: Story) {
-  return chatJson(
-    [
-      {
-        role: 'system',
-        content: `You are a strict fact-checker for a news video. Compare the NARRATION and KEY POINTS with the SOURCE TEXT.
-List every factual claim (numbers, names, dates, capabilities, prices, availability, quotes) that the source does NOT clearly support.
-Analysis framed as opinion ("this could matter because…") is allowed. Attributed company claims are allowed if the source contains them.
-Then return the narration rewritten with unsupported claims removed or softened, keeping length, tone and flow. If everything is supported, return it unchanged.
-Respond with JSON: {"unsupportedClaims":[],"revisedNarration":"","revisedKeyPoints":[]}`,
-      },
-      {
-        role: 'user',
-        content: `SOURCE TEXT (${story.source}):\n${story.sourceText}\n\nNARRATION:\n${text}\n\nKEY POINTS:\n${keyPoints.map((k) => `- ${k}`).join('\n')}`,
-      },
-    ],
-    CheckSchema,
-    1800,
-  );
-}
-
-export async function factCheck(script: Script, stories: Story[]): Promise<Episode['factCheck']> {
-  const report: Episode['factCheck'] = [];
-  for (let i = 0; i < script.segments.length; i++) {
-    const seg = script.segments[i];
-    const story = stories.find((s) => s.id === seg.storyId);
-    if (!story) continue;
-    try {
-      const r = await checkText(seg.narration, seg.keyPoints, story);
-      if (r.unsupportedClaims.length) {
-        seg.narration = r.revisedNarration;
-        if (r.revisedKeyPoints?.length && r.revisedKeyPoints.length >= 2) seg.keyPoints = r.revisedKeyPoints.slice(0, 4);
+export async function factCheck(script: Script, story: Story): Promise<Episode['factCheck']> {
+  const pages = (story.pages ?? []).map((p) => `<page id="${p.id}" url="${p.url}">\n${p.text}\n</page>`).join('\n\n');
+  const items = [
+    ...script.scenes.map((s) => ({ id: s.id, narration: s.narration, code: s.visual.kind === 'code' ? s.visual.code : undefined, bullets: s.bullets })),
+    ...script.shorts.map((s) => ({ id: s.id, narration: s.narration, code: undefined, bullets: s.tips })),
+  ];
+  try {
+    const r = await chatJson(
+      [
+        {
+          role: 'system',
+          content: `You are a strict fact-checker for a tutorial video. Compare every item's narration, code and bullets with the SOURCE PAGES.
+Flag anything the pages do not clearly support: features, steps, menu or button names, commands, API names, prices, limits, availability, numbers, quotes.
+Opinions clearly framed as opinions ("this is handy if…") are fine. Attributed company claims are fine if the pages contain them.
+Return ONLY the items that need a fix, with the narration rewritten so unsupported parts are removed or softened (same length, tone and flow).
+If code contains anything not in the pages, return revisedCode copied from the pages, or an empty string to drop the code.
+Respond with JSON: {"fixes":[{"id":"s3","unsupportedClaims":[],"revisedNarration":"","revisedCode":""}]}`,
+        },
+        { role: 'user', content: `SOURCE PAGES:\n${pages}\n\nSCRIPT ITEMS:\n${JSON.stringify(items, null, 1)}` },
+      ],
+      CheckSchema,
+      10000,
+    );
+    const report: Episode['factCheck'] = [];
+    for (const f of r.fixes) {
+      if (!f.unsupportedClaims.length) continue;
+      const scene = script.scenes.find((s) => s.id === f.id);
+      const short = script.shorts.find((s) => s.id === f.id);
+      const target = scene ?? short;
+      if (!target) continue;
+      if (f.revisedNarration.trim().length > 20) target.narration = f.revisedNarration;
+      if (scene && scene.visual.kind === 'code' && f.revisedCode !== undefined) {
+        scene.visual = f.revisedCode.trim() ? { ...scene.visual, code: f.revisedCode } : { kind: 'card', text: scene.title };
       }
-      report.push({ segmentIndex: i, removedClaims: r.unsupportedClaims });
-      log(`fact-check segment ${i + 1}: ${r.unsupportedClaims.length} unsupported claim(s) removed`);
-    } catch (e) {
-      warn(`fact-check segment ${i + 1} failed: ${(e as Error).message}`);
-      report.push({ segmentIndex: i, removedClaims: ['FACT-CHECK FAILED — review manually'] });
+      report.push({ segmentIndex: scene ? script.scenes.indexOf(scene) : 100 + script.shorts.indexOf(short!), removedClaims: f.unsupportedClaims });
     }
+    log(`fact-check: ${report.reduce((a, x) => a + x.removedClaims.length, 0)} unsupported claim(s) removed in ${report.length} item(s)`);
+    return report;
+  } catch (e) {
+    warn(`fact-check failed: ${(e as Error).message}`);
+    return [{ segmentIndex: -1, removedClaims: ['FACT-CHECK FAILED — review manually'] }];
   }
-  // Shorts are published on their own, so they get their own check.
-  for (let j = 0; j < script.shorts.length; j++) {
-    const sh = script.shorts[j];
-    const story = stories.find((s) => s.id === sh.storyId);
-    if (!story) continue;
-    try {
-      const r = await checkText(sh.narration, sh.keyPoints, story);
-      if (r.unsupportedClaims.length) {
-        sh.narration = r.revisedNarration;
-        if (r.revisedKeyPoints?.length && r.revisedKeyPoints.length >= 2) sh.keyPoints = r.revisedKeyPoints.slice(0, 3);
-      }
-      report.push({ segmentIndex: 100 + j, removedClaims: r.unsupportedClaims });
-      log(`fact-check short ${j + 1}: ${r.unsupportedClaims.length} unsupported claim(s) removed`);
-    } catch (e) {
-      warn(`fact-check short ${j + 1} failed: ${(e as Error).message}`);
-      report.push({ segmentIndex: 100 + j, removedClaims: ['FACT-CHECK FAILED — review manually'] });
-    }
-  }
-  return report;
 }

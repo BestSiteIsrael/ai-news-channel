@@ -18,7 +18,14 @@ export type ChannelConfig = {
   shortsPerEpisode: number;
   lookbackHours: number;
   maxCandidates: number;
-  voice: { id: string; speed: number };
+  voice: {
+    engines: ('gemini' | 'chatterbox' | 'kokoro')[];
+    geminiVoice: string;
+    geminiModels: string[];
+    geminiStyle: string;
+    chatterboxExaggeration: number;
+    kokoroVoice: string;
+  };
   llm: { providers: LlmProvider[] };
   approval: { required: boolean };
   youtube: {
@@ -77,7 +84,7 @@ export function loadChannel(): ChannelConfig {
   if (process.env.YOUTUBE_PRIVACY) c.youtube.privacyStatus = process.env.YOUTUBE_PRIVACY as ChannelConfig['youtube']['privacyStatus'];
   const audited = envBool(process.env.YOUTUBE_API_AUDITED);
   if (audited !== undefined) c.youtube.apiProjectAudited = audited;
-  if (process.env.VOICE_ID) c.voice.id = process.env.VOICE_ID;
+  if (process.env.VOICE_ID) c.voice.geminiVoice = process.env.VOICE_ID;
   if (process.env.STORIES_PER_EPISODE) c.storiesPerEpisode = Number(process.env.STORIES_PER_EPISODE);
   if (!process.env.WIX_SITE_ID && c.wix?.siteId) process.env.WIX_SITE_ID = c.wix.siteId;
   return c;

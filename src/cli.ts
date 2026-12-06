@@ -8,6 +8,11 @@ import { mirrorToWix } from './store/wix.ts';
 import type { Episode } from './types.ts';
 
 const [cmd, ...args] = process.argv.slice(2);
+
+function loadDemo(): Episode {
+  const raw = readFileSync(path.join(ROOT, 'test/fixtures/demo-episode.json'), 'utf8').replaceAll('{{ROOT}}', ROOT);
+  return JSON.parse(raw) as Episode;
+}
 const flag = (name: string) => args.includes(`--${name}`);
 const opt = (name: string) => {
   const i = args.indexOf(`--${name}`);
@@ -23,8 +28,8 @@ async function main() {
     }
     case 'produce': {
       if (opt('id') === 'demo' && !localStore.get('demo')) {
-        // Pipeline smoke test with the sample episode (invented stories, never uploaded).
-        localStore.save(JSON.parse(readFileSync(path.join(ROOT, 'test/fixtures/demo-episode.json'), 'utf8')) as Episode);
+        // Pipeline smoke test with the sample episode (invented tool, never uploaded).
+        localStore.save(loadDemo());
         args.push('--no-upload');
       }
       const eps = await approvedEpisodes(opt('id'));
@@ -62,23 +67,11 @@ async function main() {
       break;
     }
     case 'demo': {
-      // Template preview with invented sample stories; needs no network or LLM.
-      const ep = JSON.parse(readFileSync(path.join(ROOT, 'test/fixtures/demo-episode.json'), 'utf8')) as Episode;
-      const { renderEpisode } = await import('./render/index.ts');
-      const { narrate } = await import('./tts/index.ts');
-      const s = ep.script;
-      const work = path.join(ROOT, 'work/demo');
-      const narrations = await narrate(
-        [
-          { id: 'intro', text: s.intro },
-          ...s.segments.map((seg, i) => ({ id: `seg-${i}`, text: seg.narration })),
-          { id: 'outro', text: s.outro },
-          ...s.shorts.map((sh, i) => ({ id: `short-${i}`, text: sh.narration })),
-        ],
-        work,
-      );
-      const files = await renderEpisode(ep, narrations, work, path.join(ROOT, 'out/demo'));
-      log('demo files:', files);
+      // Template preview with a sample tool and a local sample page; needs no LLM.
+      const ep = loadDemo();
+      ep.id = 'demo-local';
+      localStore.save(ep);
+      await produce(ep, { upload: false });
       break;
     }
     case 'status': {

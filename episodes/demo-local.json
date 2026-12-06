@@ -1,0 +1,137 @@
+{
+  "id": "demo-local",
+  "date": "2026-12-06",
+  "status": "published",
+  "createdAt": "2026-12-06T05:00:00.000Z",
+  "updatedAt": "2026-12-06T10:48:49.610Z",
+  "factCheck": [],
+  "stories": [
+    {
+      "id": "demo1",
+      "title": "Example Notes AI adds decision lists (sample)",
+      "url": "file:///home/claude/ai-news-channel/test/fixtures/demo-page.html",
+      "source": "Sample",
+      "publishedAt": "2026-12-05T16:00:00.000Z",
+      "relatedUrls": [],
+      "sourceText": "Sample story used only to preview the video templates.",
+      "lowConfidence": false,
+      "pages": [
+        {
+          "id": "P1",
+          "url": "file:///home/claude/ai-news-channel/test/fixtures/demo-page.html",
+          "title": "Example Notes AI — Docs",
+          "kind": "docs",
+          "text": "sample"
+        }
+      ]
+    }
+  ],
+  "script": {
+    "topic": "Example Notes AI (sample)",
+    "episodeTitle": "DEMO: How the tutorial template looks (sample tool)",
+    "description": "Template preview with an invented sample tool. Not a real product.",
+    "tags": [
+      "demo"
+    ],
+    "thumbnailText": "Template preview",
+    "scenes": [
+      {
+        "id": "s1",
+        "role": "hook",
+        "title": "Turn PDFs into decisions",
+        "narration": "In the next minute you'll see how this channel teaches a new AI tool: real pages on screen, zoomed right to the part we're talking about. This one is a made-up sample tool.",
+        "visual": {
+          "kind": "page",
+          "pageId": "P1",
+          "focus": "Getting started with Example Notes AI"
+        }
+      },
+      {
+        "id": "s2",
+        "role": "step",
+        "label": "Step 1",
+        "title": "Upload a document",
+        "narration": "First, drag a PDF or text file into the upload area. On the free plan, files up to fifty pages are supported.",
+        "visual": {
+          "kind": "page",
+          "pageId": "P1",
+          "focus": "Drag any PDF or text file into the upload area"
+        }
+      },
+      {
+        "id": "s3",
+        "role": "step",
+        "label": "Step 2",
+        "title": "Ask for the decisions",
+        "narration": "Then, instead of asking for a summary, ask it to list the three decisions you need to make from the document. That small change gives you something you can act on.",
+        "visual": {
+          "kind": "page",
+          "pageId": "P1",
+          "focus": "list the three decisions I need to make from this document"
+        }
+      },
+      {
+        "id": "s4",
+        "role": "step",
+        "label": "Step 3",
+        "title": "Use it from code",
+        "narration": "Developers can install the client library and run it from the terminal, like this.",
+        "visual": {
+          "kind": "code",
+          "language": "bash",
+          "code": "pip install example-notes\nexample-notes summarize report.pdf --decisions 3",
+          "title": "Terminal"
+        }
+      },
+      {
+        "id": "s5",
+        "role": "limits",
+        "title": "The catch",
+        "narration": "The catch: the free plan covers twenty documents a month, and paid plans start at eight dollars.",
+        "visual": {
+          "kind": "page",
+          "pageId": "P1",
+          "focus": "The free plan includes 20 documents per month"
+        },
+        "bullets": [
+          "20 documents a month free",
+          "Paid from $8 a month"
+        ]
+      },
+      {
+        "id": "s6",
+        "role": "outro",
+        "title": "See you tomorrow",
+        "narration": "That's the template. Subscribe for a new practical AI tool every day.",
+        "visual": {
+          "kind": "card",
+          "text": "See you tomorrow"
+        }
+      }
+    ],
+    "shorts": [
+      {
+        "id": "t1",
+        "title": "Ask for decisions, not summaries",
+        "hook": "Stop asking AI for summaries",
+        "narration": "Stop asking AI for summaries. Ask it for the three decisions you need to make instead. This sample page shows the idea: same document, but the answer is something you can act on today. Follow for a new AI tool every day.",
+        "visual": {
+          "kind": "page",
+          "pageId": "P1",
+          "focus": "list the three decisions I need to make from this document"
+        },
+        "tips": [
+          "Ask for decisions",
+          "Not summaries"
+        ]
+      }
+    ]
+  },
+  "outputs": {
+    "longVideo": "/home/claude/ai-news-channel/out/demo-local/demo-local-tutorial.mp4",
+    "shorts": [
+      "/home/claude/ai-news-channel/out/demo-local/demo-local-short-1.mp4"
+    ],
+    "thumbnail": "/home/claude/ai-news-channel/out/demo-local/demo-local-thumbnail.jpg"
+  }
+}

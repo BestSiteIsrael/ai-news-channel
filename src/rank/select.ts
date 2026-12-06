@@ -113,19 +113,19 @@ export async function selectStories(items: NewsItem[]): Promise<Cluster[]> {
     )
     .join('\n');
 
-  const n = channel.storiesPerEpisode;
+  const n = 3; // ranked candidates; the pipeline uses the first one that researches well
   const result = await chatJson(
     [
       {
         role: 'system',
         content:
-          `You are the news editor of "${channel.name}", a daily AI news show for ${channel.audience}. ` +
-          `Pick the ${n} most important, genuinely newsworthy AI stories from the candidate list. ` +
-          `Prefer: major model/product launches, research breakthroughs, policy/regulation, big industry moves, developer tooling that changes how people build. ` +
-          `Every pick must be about AI itself: AI models and products, AI research, AI policy and safety, AI infrastructure (chips, data centers) or how AI is used. ` +
-          `Avoid: listicles, opinion pieces, how-to tutorials, sponsored posts, minor updates, general corporate finance, and personal scandals or gossip — unless AI is the core of the story. ` +
-          `Different outlets reporting the same event are ONE story: list the duplicates in sameStoryAs. ` +
-          `Order picks by importance. Respond with JSON: {"picks":[{"index":number,"sameStoryAs":number[],"reason":string}]}`,
+          `You choose the topic of today's video for "${channel.name}", a channel of practical AI tutorials for ${channel.audience}. ` +
+          `Each video teaches ONE new AI tool, feature, model, API or open-source project that viewers can actually use today, and shows them how. ` +
+          `From the candidate list, pick the ${n} best topics, best first. Judge by: (1) can a normal viewer or developer try it today (released, not just announced), ` +
+          `(2) does it let them do something useful they could not easily do before, (3) is it new and people are talking about it, (4) can it be explained step by step from public pages. ` +
+          `Reject: business/finance news, funding, lawsuits, policy debates, personal stories, research papers without usable code, opinion pieces, listicles, minor updates. ` +
+          `Different outlets reporting the same launch are ONE topic: list them in sameStoryAs. ` +
+          `Respond with JSON: {"picks":[{"index":number,"sameStoryAs":number[],"reason":string}]}`,
       },
       { role: 'user', content: `Candidates:\n${list}` },
     ],
@@ -150,8 +150,6 @@ export async function selectStories(items: NewsItem[]): Promise<Cluster[]> {
     chosen.push(c);
     if (chosen.length >= n) break;
   }
-  // Top up deterministically if the model returned too few valid picks.
-  for (let i = 0; chosen.length < n && i < clusters.length; i++) if (!used.has(i)) chosen.push(clusters[i]);
   log(`rank: selected -> ${chosen.map((c) => c.lead.title).join(' | ')}`);
   return chosen;
 }

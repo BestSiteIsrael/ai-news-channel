@@ -8,56 +8,34 @@
   "stories": [
     {
       "id": "demo1",
-      "title": "Example Labs releases Atlas 2, an open-weight coding model",
-      "url": "https://example.com/blog/atlas-2",
-      "source": "Example Labs",
+      "title": "Example Notes AI adds decision lists (sample)",
+      "url": "file://{{ROOT}}/test/fixtures/demo-page.html",
+      "source": "Sample",
       "publishedAt": "2026-12-05T16:00:00.000Z",
       "relatedUrls": [],
-      "sourceText": "Sample story used only to preview the video template.",
-      "lowConfidence": false
-    },
-    {
-      "id": "demo2",
-      "title": "Sample City pilots AI assistants for permit applications",
-      "url": "https://example.org/news/permits",
-      "source": "Example News",
-      "publishedAt": "2026-12-05T09:30:00.000Z",
-      "relatedUrls": [],
-      "sourceText": "Sample story used only to preview the video template.",
-      "lowConfidence": false
+      "sourceText": "Sample story used only to preview the video templates.",
+      "lowConfidence": false,
+      "pages": [
+        { "id": "P1", "url": "file://{{ROOT}}/test/fixtures/demo-page.html", "title": "Example Notes AI — Docs", "kind": "docs", "text": "sample" }
+      ]
     }
   ],
   "script": {
-    "episodeTitle": "DEMO: Template preview — sample stories only",
-    "description": "This is a template preview with invented sample stories. It is not real news.",
+    "topic": "Example Notes AI (sample)",
+    "episodeTitle": "DEMO: How the tutorial template looks (sample tool)",
+    "description": "Template preview with an invented sample tool. Not a real product.",
     "tags": ["demo"],
     "thumbnailText": "Template preview",
-    "intro": "Hi, I'm Signal, your AI news host. This is a template preview with two made-up sample stories, so you can see how the daily briefing looks and sounds.",
-    "segments": [
-      {
-        "storyId": "demo1",
-        "heading": "Atlas 2 targets coding tasks",
-        "narration": "First up, a sample story. Example Labs says its new Atlas 2 model is built for coding, and that the weights are open for anyone to download. In a real episode, this part would explain what was announced, who it is for, and what the company claims it can do, with every claim taken from the original source. Key details appear on screen as I mention them, and the captions follow my voice word by word. Since this story is invented for the preview, there are no real numbers here.",
-        "keyPoints": ["Sample open-weight coding model", "Weights available to download", "Claims checked against the source"],
-        "whyItMatters": "In a real episode, this line explains why the news matters to builders."
-      },
-      {
-        "storyId": "demo2",
-        "heading": "A city tests AI for permits",
-        "narration": "Second, another made-up example. A fictional city is testing an AI assistant that helps residents fill in permit applications. This segment shows how a second story is introduced, with its own source label, its own key points, and a short analysis at the end. Real episodes cover three to five stories in a few minutes, so viewers get the day's AI news fast.",
-        "keyPoints": ["Fictional city pilot", "Helps residents with forms", "Short analysis at the end"],
-        "whyItMatters": "Public services are a growing area for practical AI tools."
-      }
+    "scenes": [
+      { "id": "s1", "role": "hook", "title": "Turn PDFs into decisions", "narration": "In the next minute you'll see how this channel teaches a new AI tool: real pages on screen, zoomed right to the part we're talking about. This one is a made-up sample tool.", "visual": { "kind": "page", "pageId": "P1", "focus": "Getting started with Example Notes AI" } },
+      { "id": "s2", "role": "step", "label": "Step 1", "title": "Upload a document", "narration": "First, drag a PDF or text file into the upload area. On the free plan, files up to fifty pages are supported.", "visual": { "kind": "page", "pageId": "P1", "focus": "Drag any PDF or text file into the upload area" } },
+      { "id": "s3", "role": "step", "label": "Step 2", "title": "Ask for the decisions", "narration": "Then, instead of asking for a summary, ask it to list the three decisions you need to make from the document. That small change gives you something you can act on.", "visual": { "kind": "page", "pageId": "P1", "focus": "list the three decisions I need to make from this document" } },
+      { "id": "s4", "role": "step", "label": "Step 3", "title": "Use it from code", "narration": "Developers can install the client library and run it from the terminal, like this.", "visual": { "kind": "code", "language": "bash", "code": "pip install example-notes\nexample-notes summarize report.pdf --decisions 3", "title": "Terminal" } },
+      { "id": "s5", "role": "limits", "title": "The catch", "narration": "The catch: the free plan covers twenty documents a month, and paid plans start at eight dollars.", "visual": { "kind": "page", "pageId": "P1", "focus": "The free plan includes 20 documents per month" }, "bullets": ["20 documents a month free", "Paid from $8 a month"] },
+      { "id": "s6", "role": "outro", "title": "See you tomorrow", "narration": "That's the template. Subscribe for a new practical AI tool every day.", "visual": { "kind": "card", "text": "See you tomorrow" } }
     ],
-    "outro": "That's the preview. Real episodes are built automatically every morning from the day's biggest AI stories. Subscribe for tomorrow's briefing, and see the sources in the description.",
     "shorts": [
-      {
-        "storyId": "demo1",
-        "title": "Template preview: vertical short",
-        "hook": "This is what a daily AI short looks like",
-        "narration": "This is what a daily AI short looks like. Each day the pipeline picks the most share-worthy story and turns it into a vertical video for YouTube Shorts, TikTok and Reels. The hook appears at the top, key points pop in as they are mentioned, and big captions follow the narration. This one uses an invented sample story. Follow for daily AI news.",
-        "keyPoints": ["Vertical 9:16 format", "Big readable captions", "Built automatically"]
-      }
+      { "id": "t1", "title": "Ask for decisions, not summaries", "hook": "Stop asking AI for summaries", "narration": "Stop asking AI for summaries. Ask it for the three decisions you need to make instead. This sample page shows the idea: same document, but the answer is something you can act on today. Follow for a new AI tool every day.", "visual": { "kind": "page", "pageId": "P1", "focus": "list the three decisions I need to make from this document" }, "tips": ["Ask for decisions", "Not summaries"] }
     ]
   }
 }

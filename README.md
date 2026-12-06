@@ -1,7 +1,9 @@
-# The AI Signal — automated daily AI-news channel
+# The AI Signal — a new AI tool every day, and exactly how to use it
 
-Every morning this repo finds the day's most important AI news, writes a fact-checked script,
-narrates it with an AI voice, renders a landscape episode plus vertical shorts, and publishes them.
+Every morning this repo picks the most useful new AI tool or feature that people can try today,
+reads its official pages, writes a fact-checked step-by-step tutorial, films real screenshots of
+those pages (zooming in on exactly what is being explained), narrates it with a natural AI voice,
+and renders a 5–7 minute tutorial plus two vertical tip shorts.
 
 ```
  GitHub Actions (free)                                   Wix Headless (control panel + website)
@@ -22,7 +24,8 @@ narrates it with an AI voice, renders a landscape episode plus vertical shorts, 
 |---|---|---|
 | News sources | 13 RSS feeds + Hacker News (`config/sources.json`) | free |
 | Story selection, script, fact-check | Gemini API free tier (fallbacks: Groq, Cerebras, OpenRouter free models) | free tier |
-| Voice | [Kokoro-82M](https://github.com/thewh1teagle/kokoro-onnx), Apache 2.0 | free |
+| Voice | Gemini TTS (voice "Charon"), fallbacks Chatterbox (MIT) and Kokoro (Apache 2.0); word timings via faster-whisper | free tier |
+| Visuals | Playwright screenshots of the official product, docs and repo pages; code windows | free |
 | Video | [Remotion](https://remotion.dev) templates in `remotion/` | free for individuals/small teams |
 | Runs | GitHub Actions (public repo) | free |
 | Control panel + website | Wix Headless CMS | — |
