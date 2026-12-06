@@ -140,15 +140,14 @@ class Chatterbox:
     name = "chatterbox"
 
     def __init__(self, cfg):
-        try:
-            from chatterbox.tts import ChatterboxTTS
-        except ImportError:
-            # Only installed when needed (it pulls in PyTorch): Gemini covers normal days.
-            import subprocess
-            log("installing chatterbox-tts fallback…")
-            subprocess.check_call([sys.executable, "-m", "pip", "install", "-q", "chatterbox-tts",
-                                   "--extra-index-url", "https://download.pytorch.org/whl/cpu"])
-            from chatterbox.tts import ChatterboxTTS
+        # Installed by the produce workflow (its own step, so numpy stays consistent).
+        from chatterbox.tts import ChatterboxTTS
+        import perth
+        if getattr(perth, "PerthImplicitWatermarker", None) is None:
+            # resemble-perth's neural watermarker needs pkg_resources (setuptools<81); without it
+            # the class is None and model loading crashes. Fall back to its no-op watermarker.
+            log("chatterbox: perth watermarker unavailable, using DummyWatermarker")
+            perth.PerthImplicitWatermarker = perth.DummyWatermarker
         self.m = ChatterboxTTS.from_pretrained(device="cpu")
         self.exag = float(cfg.get("chatterboxExaggeration", 0.6))
 

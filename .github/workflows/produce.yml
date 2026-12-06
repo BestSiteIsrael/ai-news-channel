@@ -63,7 +63,7 @@ jobs:
       # Optional: if it can't install, narration falls back to Kokoro instead of failing the run.
       - name: Fallback voice (Chatterbox, optional)
         continue-on-error: true
-        run: pip install --prefer-binary "chatterbox-tts==0.1.7" --extra-index-url https://download.pytorch.org/whl/cpu
+        run: pip install --prefer-binary "chatterbox-tts==0.1.7" "setuptools<81" --extra-index-url https://download.pytorch.org/whl/cpu
       - name: Kokoro voice model (cached)
         id: models
         uses: actions/cache@v4
