@@ -19,7 +19,7 @@ export type ChannelConfig = {
   lookbackHours: number;
   maxCandidates: number;
   voice: { id: string; speed: number };
-  llm: { baseUrl: string; models: string[] };
+  llm: { providers: LlmProvider[] };
   approval: { required: boolean };
   youtube: {
     autoUpload: boolean;
@@ -32,6 +32,19 @@ export type ChannelConfig = {
   };
   wix?: { siteId?: string };
   brand: Record<'background' | 'surface' | 'primary' | 'accent' | 'text' | 'muted', string>;
+};
+
+export type LlmProvider = {
+  name: string;
+  baseUrl: string;
+  /** Environment variable that holds this provider's API key. */
+  keyEnv: string;
+  models: string[];
+  /** Regexes used to pick a model from the provider's /models list when the configured ids are gone. */
+  prefer?: string[];
+  avoid?: string;
+  /** Set false for endpoints that reject response_format. */
+  jsonMode?: boolean;
 };
 
 export type FeedConfig = { name: string; url: string; weight: number; official: boolean; aiOnly: boolean };
@@ -49,8 +62,16 @@ export function loadChannel(): ChannelConfig {
   // Environment overrides (handy for GitHub Actions variables).
   const approval = envBool(process.env.APPROVAL_REQUIRED);
   if (approval !== undefined) c.approval.required = approval;
-  if (process.env.LLM_BASE_URL) c.llm.baseUrl = process.env.LLM_BASE_URL;
-  if (process.env.LLM_MODELS) c.llm.models = process.env.LLM_MODELS.split(',').map((s) => s.trim()).filter(Boolean);
+  // Any other OpenAI-compatible provider goes first when configured.
+  if (process.env.LLM_BASE_URL && process.env.LLM_API_KEY) {
+    c.llm.providers.unshift({
+      name: 'custom',
+      baseUrl: process.env.LLM_BASE_URL,
+      keyEnv: 'LLM_API_KEY',
+      models: (process.env.LLM_MODELS ?? '').split(',').map((s) => s.trim()).filter(Boolean),
+      prefer: [],
+    });
+  }
   if (process.env.YOUTUBE_PRIVACY) c.youtube.privacyStatus = process.env.YOUTUBE_PRIVACY as ChannelConfig['youtube']['privacyStatus'];
   const audited = envBool(process.env.YOUTUBE_API_AUDITED);
   if (audited !== undefined) c.youtube.apiProjectAudited = audited;

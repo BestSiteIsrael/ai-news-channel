@@ -8,7 +8,6 @@ on:
 
 permissions:
   contents: write
-  models: read # free LLM via GitHub Models, no API key needed
 
 concurrency:
   group: pipeline-daily
@@ -32,7 +31,11 @@ jobs:
         id: daily
         run: npx tsx src/cli.ts daily
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # Free LLM providers — set at least one (GEMINI_API_KEY is the default).
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          CEREBRAS_API_KEY: ${{ secrets.CEREBRAS_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
           LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
           LLM_BASE_URL: ${{ vars.LLM_BASE_URL }}
           LLM_MODELS: ${{ vars.LLM_MODELS }}

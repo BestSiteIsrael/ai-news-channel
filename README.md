@@ -21,7 +21,7 @@ narrates it with an AI voice, renders a landscape episode plus vertical shorts, 
 | Piece | Tool | Cost |
 |---|---|---|
 | News sources | 13 RSS feeds + Hacker News (`config/sources.json`) | free |
-| Story selection, script, fact-check | GitHub Models via the workflow's `GITHUB_TOKEN` (`models: read`) | free tier |
+| Story selection, script, fact-check | Gemini API free tier (fallbacks: Groq, Cerebras, OpenRouter free models) | free tier |
 | Voice | [Kokoro-82M](https://github.com/thewh1teagle/kokoro-onnx), Apache 2.0 | free |
 | Video | [Remotion](https://remotion.dev) templates in `remotion/` | free for individuals/small teams |
 | Runs | GitHub Actions (public repo) | free |
@@ -41,8 +41,8 @@ Set the repo variable `APPROVAL_REQUIRED=false` to skip step 2 (fully automatic)
 `config/channel.json` — name, voice (`af_heart`; any Kokoro voice), stories per episode, brand colors, LLM model order.
 `config/sources.json` — feeds and keywords.
 
-Repo **variables**: `WIX_SITE_ID`, `APPROVAL_REQUIRED`, `YOUTUBE_API_AUDITED`, `YOUTUBE_PRIVACY`, `VOICE_ID`, `LLM_MODELS`.
-Repo **secrets**: `WIX_API_KEY`, `YT_CLIENT_ID`, `YT_CLIENT_SECRET`, `YT_REFRESH_TOKEN`, optional `LLM_API_KEY` (+ `LLM_BASE_URL`) for another OpenAI-compatible provider.
+Repo **variables** (optional): `APPROVAL_REQUIRED`, `YOUTUBE_API_AUDITED`, `YOUTUBE_PRIVACY`, `VOICE_ID`, `LLM_MODELS`.
+Repo **secrets**: `GEMINI_API_KEY` (required — free at aistudio.google.com/apikey), optional fallbacks `GROQ_API_KEY`, `CEREBRAS_API_KEY`, `OPENROUTER_API_KEY`, or `LLM_API_KEY` + variable `LLM_BASE_URL` for any OpenAI-compatible provider; `WIX_API_KEY`, `YT_CLIENT_ID`, `YT_CLIENT_SECRET`, `YT_REFRESH_TOKEN`.
 
 Step-by-step setup in Hebrew: [SETUP.he.md](SETUP.he.md).
 
@@ -56,10 +56,12 @@ files from the GitHub release (title, description and tags are in `upload-info.t
 ```bash
 npm ci && pip install -r requirements.txt
 npm run demo            # render a template preview from sample data (no network/LLM needed)
-npm run daily           # needs LLM_API_KEY or GITHUB_TOKEN with models:read
+npm run daily           # needs GEMINI_API_KEY (or another provider key)
 npm run produce -- --id 2026-12-06 --no-upload
 npm run studio          # Remotion Studio to tweak the templates
 npm test
 ```
+
+Pipeline smoke test in CI: Actions → *Produce* → Run workflow → episode id `demo` (renders sample data, never uploads).
 
 Kokoro model files go in `models/` (see the download step in `produce.yml`).

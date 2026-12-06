@@ -3,6 +3,15 @@
 המערכת כבר רצה ב-GitHub Actions: היא מוצאת חדשות, כותבת תסריט, בודקת עובדות, מקריינת ומרנדרת וידאו.
 שלושה דברים דורשים אותך, כי הם כוללים מפתחות וסיסמאות שרק אתה יוצר:
 
+## 0. מפתח AI לכתיבת התסריטים (חובה) — 2 דקות
+
+1. https://aistudio.google.com/apikey ← **Create API key** (חינם, בלי כרטיס אשראי).
+2. GitHub ← Settings ← Secrets and variables ← Actions ← New repository secret:
+   `GEMINI_API_KEY` = המפתח.
+
+גיבוי אופציונלי (אם המכסה של Gemini נגמרת יום אחד): מפתח חינמי של Groq (`GROQ_API_KEY`),
+Cerebras (`CEREBRAS_API_KEY`) או OpenRouter (`OPENROUTER_API_KEY`). המערכת עוברת ביניהם אוטומטית.
+
 ## 1. חיבור ל-Wix (לוח האישורים) — 3 דקות
 
 1. היכנס ל-https://manage.wix.com/account/api-keys ← **Generate API Key**.

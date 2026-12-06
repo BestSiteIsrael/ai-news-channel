@@ -13,12 +13,60 @@
     "speed": 1.0
   },
   "llm": {
-    "baseUrl": "https://models.github.ai/inference",
-    "models": [
-      "openai/gpt-4.1",
-      "openai/gpt-4o",
-      "openai/gpt-4.1-mini",
-      "openai/gpt-4o-mini"
+    "_comment": "Free providers, tried in order. Each is used only if its key secret is set.",
+    "providers": [
+      {
+        "name": "gemini",
+        "baseUrl": "https://generativelanguage.googleapis.com/v1beta/openai",
+        "keyEnv": "GEMINI_API_KEY",
+        "models": [
+          "gemini-flash-latest",
+          "gemini-3.5-flash"
+        ],
+        "prefer": [
+          "^gemini-[0-9.]+-flash$",
+          "^gemini-.*flash$",
+          "^gemini-.*pro$"
+        ],
+        "avoid": "lite|image|tts|embed|live|audio|thinking-exp"
+      },
+      {
+        "name": "groq",
+        "baseUrl": "https://api.groq.com/openai/v1",
+        "keyEnv": "GROQ_API_KEY",
+        "models": [
+          "openai/gpt-oss-120b"
+        ],
+        "prefer": [
+          "gpt-oss-120b",
+          "70b",
+          "qwen"
+        ]
+      },
+      {
+        "name": "cerebras",
+        "baseUrl": "https://api.cerebras.ai/v1",
+        "keyEnv": "CEREBRAS_API_KEY",
+        "models": [
+          "gpt-oss-120b"
+        ],
+        "prefer": [
+          "gpt-oss-120b",
+          "70b",
+          "qwen"
+        ]
+      },
+      {
+        "name": "openrouter",
+        "baseUrl": "https://openrouter.ai/api/v1",
+        "keyEnv": "OPENROUTER_API_KEY",
+        "models": [
+          "openai/gpt-oss-120b:free"
+        ],
+        "prefer": [
+          ":free$"
+        ]
+      }
     ]
   },
   "approval": {

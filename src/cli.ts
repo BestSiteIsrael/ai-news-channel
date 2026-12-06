@@ -22,6 +22,11 @@ async function main() {
       break;
     }
     case 'produce': {
+      if (opt('id') === 'demo' && !localStore.get('demo')) {
+        // Pipeline smoke test with the sample episode (invented stories, never uploaded).
+        localStore.save(JSON.parse(readFileSync(path.join(ROOT, 'test/fixtures/demo-episode.json'), 'utf8')) as Episode);
+        args.push('--no-upload');
+      }
       const eps = await approvedEpisodes(opt('id'));
       if (!eps.length) {
         log('Nothing approved to produce.');
