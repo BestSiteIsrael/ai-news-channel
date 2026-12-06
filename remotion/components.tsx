@@ -267,10 +267,13 @@ export const CodeWindow: React.FC<{ code: string; language: string; title?: stri
   const lines = code.replace(/\t/g, '  ').split('\n').slice(0, 16);
   const shown = Math.ceil(interpolate(frame, [8, Math.max(20, duration * 0.55)], [0, lines.length], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' }));
   const longest = Math.max(...lines.map((l) => l.length), 20);
-  const fontSize = Math.max(16, Math.min(38, Math.floor((width - 160) / (longest * 0.62)), Math.floor((height - 130) / (lines.length * 1.55))));
+  const fontSize = Math.max(16, Math.min(44, Math.floor((width - 160) / (longest * 0.62)), Math.floor((height - 130) / (lines.length * 1.55))));
+  // Fit the window to the code (centred in the space) instead of a mostly empty pane.
+  const boxH = Math.min(height, Math.max(Math.round(height * 0.42), 56 + 56 + lines.length * fontSize * 1.55));
   const fileName = title || (lang === 'bash' ? 'Terminal' : `example.${lang === 'python' ? 'py' : lang === 'json' ? 'json' : 'js'}`);
   return (
-    <div style={{ width, height, borderRadius: 18, overflow: 'hidden', background: '#0D1117', boxShadow: `0 30px 80px rgba(0,0,0,.55), 0 0 0 1px ${brand.text}22` }}>
+    <div style={{ width, height, display: 'flex', alignItems: 'center' }}>
+    <div style={{ width, height: boxH, borderRadius: 18, overflow: 'hidden', background: '#0D1117', boxShadow: `0 30px 80px rgba(0,0,0,.55), 0 0 0 1px ${brand.text}22` }}>
       <div style={{ height: 56, background: '#161B22', display: 'flex', alignItems: 'center', gap: 12, padding: '0 22px' }}>
         {['#FF5F57', '#FEBC2E', '#28C840'].map((c) => (
           <div key={c} style={{ width: 14, height: 14, borderRadius: '50%', background: c }} />
@@ -288,6 +291,7 @@ export const CodeWindow: React.FC<{ code: string; language: string; title?: stri
       <style>{`.code .token.comment{color:#8B949E}.code .token.string{color:#A5D6FF}.code .token.keyword,.code .token.function{color:#FF7B72}
       .code .token.number,.code .token.boolean{color:#79C0FF}.code .token.operator,.code .token.punctuation{color:#C9D1D9}.code .token.class-name,.code .token.builtin{color:#FFA657}
       .code .token.property{color:#7EE787}.code .token.parameter,.code .token.variable{color:#D2A8FF}`}</style>
+    </div>
     </div>
   );
 };

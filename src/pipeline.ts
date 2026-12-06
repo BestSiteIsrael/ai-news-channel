@@ -128,10 +128,11 @@ export async function produce(ep: Episode, opts: { upload: boolean; preview?: bo
 
     // 1. Screenshots of every research page, with the position of each focus phrase.
     const focusByPage: Record<string, string[]> = {};
-    for (const v of [...s.scenes.map((x) => x.visual), ...s.shorts.map((x) => x.visual)]) {
-      if (v.kind === 'page' && v.focus) (focusByPage[v.pageId] ??= []).push(v.focus);
-    }
-    const captures = await capturePages(story.pages ?? [], focusByPage, workDir);
+    for (const v of s.scenes.map((x) => x.visual)) if (v.kind === 'page' && v.focus) (focusByPage[v.pageId] ??= []).push(v.focus);
+    // Shorts are watched on phones: film their pages on a mobile viewport too.
+    const mobileFocus: Record<string, string[]> = {};
+    for (const v of s.shorts.map((x) => x.visual)) if (v.kind === 'page') (mobileFocus[v.pageId] ??= []).push(...(v.focus ? [v.focus] : []));
+    const captures = await capturePages(story.pages ?? [], focusByPage, workDir, mobileFocus);
 
     // 2. Voice.
     const narrations = await narrate(

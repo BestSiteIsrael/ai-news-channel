@@ -14,12 +14,17 @@ const frames = (n: Narration) => Math.ceil(n.duration * FPS);
 const toWords = (n: Narration): WordT[] => n.words.map((w) => ({ w: w.w, s: Math.round(w.start * FPS), e: Math.round(w.end * FPS) }));
 
 /** Turns a script visual into what the template draws, using the captured screenshots. */
-export function resolveVisual(v: Visual, captures: Capture[], fallbackText: string): SceneVisual {
+export function resolveVisual(v: Visual, captures: Capture[], fallbackText: string, phone = false): SceneVisual {
   if (v.kind === 'code') return v;
   if (v.kind === 'card') return { kind: 'card', text: v.text || fallbackText };
   const cap = captures.find((c) => c.pageId === v.pageId && c.ok) ?? captures.find((c) => c.ok);
   if (!cap) return { kind: 'card', text: fallbackText };
-  const focus = cap.pageId === v.pageId && v.focus ? cap.focus[v.focus] : undefined;
+  const same = cap.pageId === v.pageId;
+  if (phone && cap.mobile && same) {
+    const m = cap.mobile;
+    return { kind: 'page', shot: { file: m.file, width: m.width, height: m.height, url: cap.url, focus: v.focus ? m.focus[v.focus] : undefined } };
+  }
+  const focus = same && v.focus ? cap.focus[v.focus] : undefined;
   return { kind: 'page', shot: { file: cap.file, width: cap.width, height: cap.height, url: cap.url, focus } };
 }
 
@@ -74,7 +79,7 @@ export function buildRenderProps(ep: Episode, narrations: Narration[], captures:
       durationInFrames: frames(n),
       words: toWords(n),
       levels: n.levels,
-      visual: resolveVisual(sh.visual, captures, sh.hook),
+      visual: resolveVisual(sh.visual, captures, sh.hook, true),
     };
   });
 

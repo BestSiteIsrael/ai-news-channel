@@ -92,7 +92,7 @@ class Gemini:
 
     def synth(self, text):
         body = {
-            "contents": [{"parts": [{"text": f"{self.style}: {text}" if self.style else text}]}],
+            "contents": [{"parts": [{"text": text}]}],
             "generationConfig": {
                 "responseModalities": ["AUDIO"],
                 "speechConfig": {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": self.voice}}},
@@ -100,6 +100,9 @@ class Gemini:
         }
         last = None
         for model in list(self.models):
+            # Gemini 3.8 TTS reads a style prefix aloud instead of following it, so it gets the bare text.
+            styled = self.style and not model.startswith("gemini-3.8")
+            body["contents"][0]["parts"][0]["text"] = f"{self.style}: {text}" if styled else text
             for attempt in range(3):
                 try:
                     req = urllib.request.Request(f"{self.base}/models/{model}:generateContent?key={self.key}",
