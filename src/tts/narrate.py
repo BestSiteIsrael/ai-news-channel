@@ -208,77 +208,40 @@ def norm(w):
     return re.sub(r"[^a-z0-9]", "", w.lower())
 
 
-def strip_unscripted(wav, script_words):
-    """Cut speech before the first and after the last scripted word (e.g. a style instruction read aloud)."""
+def subtokens(words):
+    """Split words on punctuation/hyphens so 'over-engineering' matches 'over -engineering'."""
+    out = []
+    for i, w in enumerate(words):
+        for t in re.split(r"[^a-z0-9]+", w.lower()):
+            if t:
+                out.append((t, i))
+    return out
+
+
+def strip_unscripted(wav, script_words, min_extra=6):
+    """Cut speech before the first / after the last scripted word (e.g. a style instruction read aloud)."""
     heard = whisper_words(wav)
     if not heard:
         return wav, 0
     from difflib import SequenceMatcher
-    a = [norm(w) for w in script_words]
-    b = [norm(w) for w, _, _ in heard]
-    blocks = [m for m in SequenceMatcher(None, a, b, autojunk=False).get_matching_blocks() if m.size >= 2]
+    a = subtokens(script_words)
+    b = subtokens([w for w, _, _ in heard])
+    blocks = [m for m in SequenceMatcher(None, [t for t, _ in a], [t for t, _ in b], autojunk=False).get_matching_blocks() if m.size >= 3]
     if not blocks:
         return wav, 0
     first, last = blocks[0], blocks[-1]
-    start_idx = first.b - min(first.a, first.b)  # allow for script words whisper merged or missed at the start
-    end_idx = last.b + last.size - 1
-    cut_start = heard[first.b][1] - 0.12 if first.b >= 3 and first.a <= 2 else 0.0
-    trailing = len(heard) - 1 - end_idx
-    cut_end = heard[end_idx][2] + 0.25 if trailing >= 3 and last.a + last.size >= len(a) - 2 else None
-    removed = first.b + max(0, trailing)
+    lead_words = b[first.b][1]                      # heard words before the script starts
+    end_word = b[last.b + last.size - 1][1]
+    trail_words = len(heard) - 1 - end_word
+    cut_start = heard[lead_words][1] - 0.12 if lead_words >= min_extra and first.a <= 2 else 0.0
+    cut_end = heard[end_word][2] + 0.25 if trail_words >= min_extra and last.a + last.size >= len(a) - 2 else None
     if cut_start <= 0 and cut_end is None:
         return wav, 0
     s = int(max(0.0, cut_start) * SR)
     e = int(cut_end * SR) if cut_end else len(wav)
-    log(f"   removed {removed} unscripted word(s): '{' '.join(w for w, _, _ in heard[:first.b])[:80]}'")
+    removed = (lead_words if cut_start > 0 else 0) + (trail_words if cut_end else 0)
+    log(f"   removed {removed} unscripted word(s): '{' '.join(w for w, _, _ in heard[:lead_words])[:80]}'")
     return wav[s:e], removed
-
-
-def align(script_words, heard, duration):
-    """Map each script word to a time span using whisper's words; interpolate the gaps."""
-    n = len(script_words)
-    times = [None] * n
-    if heard:
-        from difflib import SequenceMatcher
-        a = [norm(w) for w in script_words]
-        b = [norm(w) for w, _, _ in heard]
-        for tag, i1, i2, j1, j2 in SequenceMatcher(None, a, b, autojunk=False).get_opcodes():
-            if tag == "equal":
-                for k in range(i2 - i1):
-                    times[i1 + k] = (heard[j1 + k][1], heard[j1 + k][2])
-            elif tag == "replace" and i2 - i1 > 0 and j2 - j1 > 0:
-                s, e = heard[j1][1], heard[j2 - 1][2]
-                for k in range(i2 - i1):
-                    times[i1 + k] = (s + (e - s) * k / (i2 - i1), s + (e - s) * (k + 1) / (i2 - i1))
-    # Fill unknown spans proportionally to word length between known neighbours.
-    known = [i for i, t in enumerate(times) if t]
-    if not known:
-        total = sum(len(w) + 1 for w in script_words)
-        t, out = LEAD_IN, []
-        span = max(0.1, duration - LEAD_IN - TAIL)
-        for w in script_words:
-            d = span * (len(w) + 1) / total
-            out.append((t, t + d))
-            t += d
-        return out
-    i = 0
-    while i < n:
-        if times[i]:
-            i += 1
-            continue
-        j = i
-        while j < n and not times[j]:
-            j += 1
-        start = times[i - 1][1] if i > 0 else LEAD_IN
-        end = times[j][0] if j < n else max(start + 0.3 * (j - i), duration - TAIL)
-        total = sum(len(script_words[k]) + 1 for k in range(i, j))
-        t = start
-        for k in range(i, j):
-            d = (end - start) * (len(script_words[k]) + 1) / total
-            times[k] = (t, t + d)
-            t += d
-        i = j
-    return times
 
 
 def envelope(wav, fps=30):
