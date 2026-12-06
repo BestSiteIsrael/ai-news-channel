@@ -3,7 +3,7 @@
   "date": "2026-12-06",
   "status": "pending_approval",
   "createdAt": "2026-12-06T10:58:41.344Z",
-  "updatedAt": "2026-12-06T10:58:41.344Z",
+  "updatedAt": "2026-12-06T11:12:14.840Z",
   "stories": [
     {
       "id": "34ef841fbb5f",
@@ -263,5 +263,14 @@
       }
     ]
   },
-  "factCheck": []
+  "factCheck": [],
+  "outputs": {
+    "longVideo": "/home/runner/work/ai-news-channel/ai-news-channel/out/2026-12-06-2/2026-12-06-2-tutorial.mp4",
+    "shorts": [
+      "/home/runner/work/ai-news-channel/ai-news-channel/out/2026-12-06-2/2026-12-06-2-short-1.mp4",
+      "/home/runner/work/ai-news-channel/ai-news-channel/out/2026-12-06-2/2026-12-06-2-short-2.mp4"
+    ],
+    "thumbnail": "/home/runner/work/ai-news-channel/ai-news-channel/out/2026-12-06-2/2026-12-06-2-thumbnail.jpg",
+    "releaseUrl": "https://github.com/BestSiteIsrael/ai-news-channel/releases/tag/preview-2026-12-06-2"
+  }
 }
