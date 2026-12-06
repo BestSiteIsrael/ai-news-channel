@@ -32,5 +32,5 @@ def run(script, heard_text):
     return n.strip_unscripted(np.ones(int(SR * 20), dtype=np.float32), script.split())[1]
 
 assert run("Stop over-engineering your agent memory today.", "Stop over -engineering your agent memory today.") == 0
-assert run("Here is how you set up the tool in two minutes", "Say in a warm friendly energetic voice like a tech YouTuber Here is how you set up the tool in two minutes") == 10
+assert run("Here is how you set up the tool in two minutes", "Say in a warm friendly energetic voice like a tech YouTuber Here is how you set up the tool in two minutes") == 11
 print("narrate ok")
