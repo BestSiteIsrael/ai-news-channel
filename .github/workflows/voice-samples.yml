@@ -1,0 +1,38 @@
+name: Voice samples (compare TTS engines)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  samples:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements.txt && pip install chatterbox-tts torchaudio --extra-index-url https://download.pytorch.org/whl/cpu
+      - uses: actions/cache@v4
+        id: models
+        with:
+          path: models
+          key: kokoro-v1.0
+      - if: steps.models.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p models
+          base=https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0
+          curl -sSfL -o models/kokoro-v1.0.onnx $base/kokoro-v1.0.onnx
+          curl -sSfL -o models/voices-v1.0.bin $base/voices-v1.0.bin
+      - run: python tools/voice_samples.py
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY || secrets.AINEWS }}
+      - name: Publish samples as a release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release delete voice-samples --yes --cleanup-tag 2>/dev/null || true
+          gh release create voice-samples voice-samples/* --prerelease --title "Voice samples" --notes-file voice-samples/report.txt
