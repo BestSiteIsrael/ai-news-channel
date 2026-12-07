@@ -3,7 +3,9 @@ name: Daily briefing — find news & write script
 on:
   schedule:
     # 08:37 UTC = 10:37 in Israel (winter), just after Gemini's free daily quota resets (midnight Pacific).
-    - cron: '37 8 * * *'
+    # GitHub sometimes delays or drops scheduled runs, so two backup slots follow;
+    # each one skips itself when today's episode already exists.
+    - cron: '37 8,10,13 * * *'
   workflow_dispatch:
     inputs:
       rewrite_episode:
@@ -27,13 +29,22 @@ jobs:
       status: ${{ steps.daily.outputs.status }}
     steps:
       - uses: actions/checkout@v4
+      - name: Already done today? (backup schedule slots only)
+        id: guard
+        if: github.event_name == 'schedule'
+        run: |
+          D=$(TZ=Asia/Jerusalem date +%F)
+          if ls episodes/$D*.json >/dev/null 2>&1; then echo "Episode for $D exists, skipping"; echo "skip=true" >> $GITHUB_OUTPUT; fi
       - uses: actions/setup-node@v4
+        if: steps.guard.outputs.skip != 'true'
         with:
           node-version: 22
           cache: npm
       - run: npm ci
+        if: steps.guard.outputs.skip != 'true'
       - name: Find the news, pick stories, write and fact-check the script
         id: daily
+        if: steps.guard.outputs.skip != 'true'
         run: npx tsx src/cli.ts daily ${{ inputs.rewrite_episode && format('--rewrite {0}', inputs.rewrite_episode) || '' }}
         env:
           # Free LLM providers — set at least one (GEMINI_API_KEY is the default).
@@ -48,6 +59,7 @@ jobs:
           WIX_API_KEY: ${{ secrets.WIX_API_KEY }}
           WIX_SITE_ID: ${{ vars.WIX_SITE_ID }}
       - name: Save the episode to the repo
+        if: steps.guard.outputs.skip != 'true'
         run: |
           git config user.name "ai-news-bot"
           git config user.email "ai-news-bot@users.noreply.github.com"
