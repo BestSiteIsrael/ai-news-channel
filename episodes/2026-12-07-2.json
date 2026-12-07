@@ -3,7 +3,7 @@
   "date": "2026-12-07",
   "status": "pending_approval",
   "createdAt": "2026-12-07T11:30:31.309Z",
-  "updatedAt": "2026-12-07T11:30:31.310Z",
+  "updatedAt": "2026-12-07T11:44:20.493Z",
   "stories": [
     {
       "id": "e7fba0029b55",
@@ -250,5 +250,14 @@
         "Python code snippet for loading Qwen/Qwen4-35B-A3B with 4-bit quantization"
       ]
     }
-  ]
+  ],
+  "outputs": {
+    "longVideo": "/home/runner/work/ai-news-channel/ai-news-channel/out/2026-12-07-2/2026-12-07-2-tutorial.mp4",
+    "shorts": [
+      "/home/runner/work/ai-news-channel/ai-news-channel/out/2026-12-07-2/2026-12-07-2-short-1.mp4",
+      "/home/runner/work/ai-news-channel/ai-news-channel/out/2026-12-07-2/2026-12-07-2-short-2.mp4"
+    ],
+    "thumbnail": "/home/runner/work/ai-news-channel/ai-news-channel/out/2026-12-07-2/2026-12-07-2-thumbnail.jpg",
+    "releaseUrl": "https://github.com/BestSiteIsrael/ai-news-channel/releases/tag/preview-2026-12-07-2"
+  }
 }
