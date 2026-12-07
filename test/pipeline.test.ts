@@ -119,3 +119,14 @@ test('repo pages count as first-hand sources', () => {
   assert.equal(kindOf('https://techcrunch.com/x', false), 'article');
   assert.equal(kindOf('https://openai.com/x', true), 'official');
 });
+
+test('researchedEnough ignores same-site pages of a blog post', async () => {
+  const { researchedEnough } = await import('../src/content/research.ts');
+  const page = (id: string, url: string, kind: string, len = 3000) => ({ id, url, kind, title: '', text: 'x'.repeat(len) });
+  const blog = { url: 'https://someblog.com/post', pages: [page('P1', 'https://someblog.com/post', 'article'), page('P2', 'https://someblog.com/', 'official')] } as never;
+  assert.equal(researchedEnough(blog), false);
+  const withRepo = { url: 'https://someblog.com/post', pages: [page('P1', 'https://someblog.com/post', 'article'), page('P2', 'https://github.com/x/y', 'repo')] } as never;
+  assert.equal(researchedEnough(withRepo), true);
+  const vendor = { url: 'https://openai.com/index/x', pages: [page('P1', 'https://openai.com/index/x', 'article'), page('P2', 'https://platform.openai.com/docs/x', 'docs')] } as never;
+  assert.equal(researchedEnough(vendor), true);
+});

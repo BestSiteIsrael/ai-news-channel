@@ -3,7 +3,7 @@ import path from 'node:path';
 import { researchedEnough, researchTopic } from './content/research.ts';
 import { ingest } from './ingest/index.ts';
 import { loadChannel, paths } from './lib/config.ts';
-import { log, setActionOutput, todayIn, warn } from './lib/util.ts';
+import { log, setActionOutput, todayIn, warn, wordCount } from './lib/util.ts';
 import { uploadVideo, youtubeEnabled } from './publish/youtube.ts';
 import { recordCovered } from './rank/history.ts';
 import { selectStories } from './rank/select.ts';
@@ -16,6 +16,9 @@ import { narrate } from './tts/index.ts';
 import type { Episode, Story } from './types.ts';
 import { capturePages } from './visuals/capture.ts';
 
+const MIN_TUTORIAL_WORDS = 450;
+const narrationWords = (sc: { scenes: { narration: string }[] }) => wordCount(sc.scenes.map((x) => x.narration).join(' '));
+
 /** Stage 1 (every morning): pick today's tool, research it, write and fact-check the tutorial. */
 export async function runDaily(): Promise<Episode | undefined> {
   const ch = loadChannel();
@@ -24,21 +27,36 @@ export async function runDaily(): Promise<Episode | undefined> {
   if (items.length === 0) throw new Error('No news items fetched — every source failed or nothing was published in the window.');
 
   const candidates = await selectStories(items);
+  // Research topics in rank order; write the first one with enough first-hand material. If its
+  // script still comes out too thin to teach (< MIN_TUTORIAL_WORDS), try one more topic and keep the fuller one.
   let story: Story | undefined;
+  let script: Awaited<ReturnType<typeof writeScript>> | undefined;
+  let fallback: Story | undefined;
+  let written = 0;
   for (const c of candidates) {
     const s = await researchTopic(c);
-    if (researchedEnough(s)) {
-      story = s;
-      break;
+    if (!s || !researchedEnough(s)) {
+      log(`research: not enough first-hand material for "${c.lead.title.slice(0, 60)}", trying the next topic`);
+      fallback ??= s;
+      continue;
     }
-    log(`research: not enough first-hand material for "${c.lead.title.slice(0, 60)}", trying the next topic`);
-    story ??= s;
+    const draft = await writeScript(s, date);
+    written++;
+    if (!script || narrationWords(draft) > narrationWords(script)) {
+      story = s;
+      script = draft;
+    }
+    if (narrationWords(script) >= MIN_TUTORIAL_WORDS || written >= 2) break;
+    log(`daily: "${draft.episodeTitle}" has only ${narrationWords(draft)} words — trying the next topic`);
   }
-  if (!story) {
+  if (!script && fallback) {
+    story = fallback;
+    script = await writeScript(fallback, date);
+  }
+  if (!story || !script) {
     warn('No topic could be researched today; skipping.');
     return undefined;
   }
-  const script = await writeScript(story, date);
   const report = await factCheck(script, story);
 
   const now = new Date().toISOString();

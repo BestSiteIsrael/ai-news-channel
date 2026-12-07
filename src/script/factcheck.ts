@@ -19,6 +19,13 @@ const CheckSchema = z.object({
  * is compared with the research pages; unsupported parts are rewritten out.
  */
 export async function factCheck(script: Script, story: Story): Promise<Episode['factCheck']> {
+  const first = await factCheckOnce(script, story);
+  if (first[0]?.segmentIndex !== -1) return first;
+  log('fact-check: retrying once');
+  return factCheckOnce(script, story);
+}
+
+async function factCheckOnce(script: Script, story: Story): Promise<Episode['factCheck']> {
   const pages = (story.pages ?? []).map((p) => `<page id="${p.id}" url="${p.url}">\n${p.text}\n</page>`).join('\n\n');
   const items = [
     ...script.scenes.map((s) => ({ id: s.id, narration: s.narration, code: s.visual.kind === 'code' ? s.visual.code : undefined, bullets: s.bullets })),

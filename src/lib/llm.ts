@@ -55,6 +55,8 @@ async function discoverModels(p: LlmProvider, key: string): Promise<string[]> {
   return ids;
 }
 
+const LLM_TIMEOUT_MS = Number(process.env.LLM_TIMEOUT_MS ?? 240_000);
+
 async function chatOnce(t: Target, messages: ChatMessage[], json: boolean, maxTokens: number, extra: boolean): Promise<string> {
   const body: Record<string, unknown> = { model: t.model, messages, temperature: 0.4, max_tokens: maxTokens, ...(extra ? t.provider.extraBody : {}) };
   if (json && t.provider.jsonMode !== false) body.response_format = { type: 'json_object' };
@@ -62,6 +64,7 @@ async function chatOnce(t: Target, messages: ChatMessage[], json: boolean, maxTo
     method: 'POST',
     headers: { 'content-type': 'application/json', authorization: `Bearer ${t.key}` },
     body: JSON.stringify(body),
+    signal: AbortSignal.timeout(LLM_TIMEOUT_MS),
   });
   const text = await res.text();
   if (!res.ok) throw new LlmError(`${t.provider.name}/${t.model} HTTP ${res.status}: ${text.slice(0, 300)}`, res.status);

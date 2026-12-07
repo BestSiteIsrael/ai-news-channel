@@ -23,8 +23,13 @@ export function kindOf(url: string, official: boolean): SourcePage['kind'] {
 /** Enough first-hand material to teach from: two pages, or one rich README / official page. */
 export function researchedEnough(s: Story | undefined): boolean {
   const pages = s?.pages ?? [];
-  if (pages.length >= 2 && pages.some((p) => p.kind !== 'article')) return true;
-  return pages.some((p) => p.kind !== 'article' && p.text.length >= 2500);
+  const site = (u: string) => domainOf(u).replace(/^www\./, '');
+  const articleSite = s?.url ? site(s.url) : '';
+  // A blog's own other pages (about, home) are not first-hand product material; a vendor's own
+  // announcement post plus its docs on the same site still counts via the docs/repo kinds.
+  const firstHand = pages.filter((p) => p.kind !== 'article' && (p.kind !== 'official' || site(p.url) !== articleSite));
+  if (pages.length >= 2 && firstHand.length > 0) return true;
+  return firstHand.some((p) => p.text.length >= 2500);
 }
 
 async function fetchPage(url: string): Promise<Fetched | undefined> {
