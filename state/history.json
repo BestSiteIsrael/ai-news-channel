@@ -64,6 +64,11 @@
       "url": "https://github.com/openai/mcpfs",
       "title": "OpenAI mcpfs: MCP Filesystem Tools",
       "date": "2026-12-06"
+    },
+    {
+      "url": "https://oleksgorpynich.com/blog/claude-drone",
+      "title": "I gave Claude a $100 drone and some instructions",
+      "date": "2026-12-07"
     }
   ]
 }

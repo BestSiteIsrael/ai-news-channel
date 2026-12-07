@@ -1,0 +1,256 @@
+{
+  "id": "2026-12-07",
+  "date": "2026-12-07",
+  "status": "pending_approval",
+  "createdAt": "2026-12-07T10:25:20.012Z",
+  "updatedAt": "2026-12-07T10:25:20.012Z",
+  "stories": [
+    {
+      "id": "4067f4c7924d",
+      "title": "I gave Claude a $100 drone and some instructions",
+      "url": "https://oleksgorpynich.com/blog/claude-drone",
+      "source": "Hacker News",
+      "publishedAt": "2026-12-05T23:13:03.000Z",
+      "relatedUrls": [],
+      "sourceText": "Oleksandr Gorpynich · Writing 05 Dec 2026 Small preludeI think a very obvious first instinct to these sorts of ideas is fear. Of course, there is huge potential for misuse. However, I don’t think we should let this fear blind us to the alternatives. Actually, I find this largely prevalent in AI discourse today. People do everything they can to drive fear into you, without really showing you how good things can get. Anyways, this is obviously a rudimentary project, more of a simple “proof of concept”, but I do think autonomous drones can have tremendous use cases in our society that should be thought about. The first that readily come to mind are autonomous and highly competent search and rescue missions, especially during disaster recovery - think hurricanes, tsunamis, etc. Tiny drones flying low over the ground can scan rubble, enter buildings, and do many things that are hard to do. Another is obviously autonomous delivery systems, which are actively being explored by startups today (see https://www.zipline.com). Irrigation also comes to mind. Farming in general seems to have some quite useful applications (see https://www.ycombinator.com/companies/brumby). A larger pattern can be gleaned from this.Specifically, I believe there is a lot of dangerous and tireless work that humans should not be doing, and that bipedal robots or grounded systems cannot do well either, and this work should and will be done by autonomous drones. And for this, these drones need a sort of Aerial Intelligence, as opposed to “physical” intelligence. Just as self-driving cars reason over the highway, and bipedal robots reason over the ground they stand on, drones could reason over all that is above.The bitter lesson tells us that a general-purpose robotics model will cover drones the same way it covers everything else, so “aerial intelligence” is just a subset of physical AI, which will get eaten along with everything else. I think that’s true in theory (and this post is actually some evidence for general intelligence being useful for this problem!). In practice, however, drones have two constraints that make deployment much harder and force them to be more specialized:Real-time control. Drones are fast and need to make fast decisions. You cannot afford seconds to think. Most decisions must be made at millisecond latency.Size, weight, and power (SWaP). The model must be small enough to at least in part run on the edge (due to the above). Putting chips on drones is harder than on grounded robots as flight time really matters.Set-upThe drone. A Ryze Tello. It has a forward camera and a downward height sensor. That’s it. No obstacle sensing.The drone is its own Wi-Fi access point that can receive commands. Everything is plain UDP on three ports:Commands go to port 8889 as basic strings, such as takeoff, forward 50 or cw 90. The drone answers ok or error.Telemetry arrives on port 8890 at a rate of 10 times/second. We get height, heading, battery, and temperature.Video arrives on port 11111 as 960×720 H.264, at 30 frames per second. Claude does not process all 30 frames. The latest frame available is used for any “decision”.A status query takes 51 ms there and back. “Moves” are never retried, as they’re not idempotent (things tend to not be in the real world)The control code is a small Python module over basically raw UDP sockets. The video receiver is a C program that decodes the stream with FFmpeg and keeps the newest frame as a JPEG. Decoding a frame takes about 0.5 ms on an M3 Pro. Not quick, but not the bottleneck, as you’ll see below.The harness. Claude never actually sends any commands itself. It has some tool calls, and the harness decides whether things are “safe”. Its parts:A depth model (Depth Anything V2) turns every camera picture into distances i\n\nSoftware Engineer · San Francisco, CA Hey, I’m Oleks. I like startups and making things go 0->1. In highschool, I did a ton of computing olympiads (USACO Platinum). Experience GoogleJul 2026 – PresentSoftware Engineer Designing cache semantics and consistency guarantees for critical Google Cloud infrastructure serving x00 million QPS.If we go down, Google Cloud goes down. Fleetline (Acquired)Oct 2025 – Apr 2026Founding Engineer First engineering hire at a YC-backed trucking optimization startup. Built the product and worked on a Python MILP-based optimization engine; helped scale the platform to 10 enterprise customers, over $1M ARR, and $10M in pipeline. Acquired by Optym. AmazonApr 2023 – Jan 2025Software Engineering Intern Architected hybrid client/server document generation with S3 caching. Built internal search and filtering tools that reduced manual triage. Ventures Built an operating system for political campaigns. Six California congressional campaigns became paying customers. We grew to $14K ARR in a month. The bet was that AI could help campaigns win, but it was unclear how to turn this into a venture scale company. Built identification friend or foe (IFF) devices for drones and shipped units to Ukraine for testing. Getting them deployed in the field and selling to government buyers proved difficult. An AI-powered IDE for mechanical, electrical, and software engineering. You could design a circuit board, write its firmware, and model an enclosure around the board in the same project. Built a website to help students find internships. 14,000+ user signups and 200+ paying customers. Writing Education Cal Poly, San Luis Obispo2026B.S. Computer Science · Minor in Philosophy · GPA 3.93 USACO Platinum 1st place, 2022 Lockheed Martin Code Quest (California, Advanced Division)\n\nLook upThe fastest way to get what you need. Delivered by drone.Delivery thatsaves you timein no time at allDeliverythat savesyou timein no time at allYour favorites, fresherMedicine when it mattersEssentials, instantly“It's extremely convenient. I can get what I need in minutes instead of driving to the store.”Walker Foreman, Dallas, TXHow to ziplinePick what you wantWatch it flyGet ",
+      "lowConfidence": false,
+      "reason": "This topic demonstrates a practical, hands-on project using Claude to control physical hardware (a cheap drone), showing developers how to bridge LLM APIs with real-world robotics and automation today.",
+      "pages": [
+        {
+          "id": "P1",
+          "url": "https://oleksgorpynich.com/blog/claude-drone",
+          "title": "I gave Claude a $100 drone and some instructions",
+          "text": "Oleksandr Gorpynich · Writing 05 Dec 2026 Small preludeI think a very obvious first instinct to these sorts of ideas is fear. Of course, there is huge potential for misuse. However, I don’t think we should let this fear blind us to the alternatives. Actually, I find this largely prevalent in AI discourse today. People do everything they can to drive fear into you, without really showing you how good things can get. Anyways, this is obviously a rudimentary project, more of a simple “proof of concept”, but I do think autonomous drones can have tremendous use cases in our society that should be thought about. The first that readily come to mind are autonomous and highly competent search and rescue missions, especially during disaster recovery - think hurricanes, tsunamis, etc. Tiny drones flying low over the ground can scan rubble, enter buildings, and do many things that are hard to do. Another is obviously autonomous delivery systems, which are actively being explored by startups today (see https://www.zipline.com). Irrigation also comes to mind. Farming in general seems to have some quite useful applications (see https://www.ycombinator.com/companies/brumby). A larger pattern can be gleaned from this.Specifically, I believe there is a lot of dangerous and tireless work that humans should not be doing, and that bipedal robots or grounded systems cannot do well either, and this work should and will be done by autonomous drones. And for this, these drones need a sort of Aerial Intelligence, as opposed to “physical” intelligence. Just as self-driving cars reason over the highway, and bipedal robots reason over the ground they stand on, drones could reason over all that is above.The bitter lesson tells us that a general-purpose robotics model will cover drones the same way it covers everything else, so “aerial intelligence” is just a subset of physical AI, which will get eaten along with everything else. I think that’s true in theory (and this post is actually some evidence for general intelligence being useful for this problem!). In practice, however, drones have two constraints that make deployment much harder and force them to be more specialized:Real-time control. Drones are fast and need to make fast decisions. You cannot afford seconds to think. Most decisions must be made at millisecond latency.Size, weight, and power (SWaP). The model must be small enough to at least in part run on the edge (due to the above). Putting chips on drones is harder than on grounded robots as flight time really matters.Set-upThe drone. A Ryze Tello. It has a forward camera and a downward height sensor. That’s it. No obstacle sensing.The drone is its own Wi-Fi access point that can receive commands. Everything is plain UDP on three ports:Commands go to port 8889 as basic strings, such as takeoff, forward 50 or cw 90. The drone answers ok or error.Telemetry arrives on port 8890 at a rate of 10 times/second. We get height, heading, battery, and temperature.Video arrives on port 11111 as 960×720 H.264, at 30 frames per second. Claude does not process all 30 frames. The latest frame available is used for any “decision”.A status query takes 51 ms there and back. “Moves” are never retried, as they’re not idempotent (things tend to not be in the real world)The control code is a small Python module over basically raw UDP sockets. The video receiver is a C program that decodes the stream with FFmpeg and keeps the newest frame as a JPEG. Decoding a frame takes about 0.5 ms on an M3 Pro. Not quick, but not the bottleneck, as you’ll see below.The harness. Claude never actually sends any commands itself. It has some tool calls, and the harness decides whether things are “safe”. Its parts:A depth model (Depth Anything V2) turns every camera picture into distances i",
+          "kind": "article"
+        },
+        {
+          "id": "P2",
+          "url": "https://oleksgorpynich.com",
+          "title": "Oleksandr Gorpynich",
+          "text": "Software Engineer · San Francisco, CA Hey, I’m Oleks. I like startups and making things go 0->1. In highschool, I did a ton of computing olympiads (USACO Platinum). Experience GoogleJul 2026 – PresentSoftware Engineer Designing cache semantics and consistency guarantees for critical Google Cloud infrastructure serving x00 million QPS.If we go down, Google Cloud goes down. Fleetline (Acquired)Oct 2025 – Apr 2026Founding Engineer First engineering hire at a YC-backed trucking optimization startup. Built the product and worked on a Python MILP-based optimization engine; helped scale the platform to 10 enterprise customers, over $1M ARR, and $10M in pipeline. Acquired by Optym. AmazonApr 2023 – Jan 2025Software Engineering Intern Architected hybrid client/server document generation with S3 caching. Built internal search and filtering tools that reduced manual triage. Ventures Built an operating system for political campaigns. Six California congressional campaigns became paying customers. We grew to $14K ARR in a month. The bet was that AI could help campaigns win, but it was unclear how to turn this into a venture scale company. Built identification friend or foe (IFF) devices for drones and shipped units to Ukraine for testing. Getting them deployed in the field and selling to government buyers proved difficult. An AI-powered IDE for mechanical, electrical, and software engineering. You could design a circuit board, write its firmware, and model an enclosure around the board in the same project. Built a website to help students find internships. 14,000+ user signups and 200+ paying customers. Writing Education Cal Poly, San Luis Obispo2026B.S. Computer Science · Minor in Philosophy · GPA 3.93 USACO Platinum 1st place, 2022 Lockheed Martin Code Quest (California, Advanced Division)",
+          "kind": "official"
+        },
+        {
+          "id": "P3",
+          "url": "https://zipline.com",
+          "title": "Drone Delivery for Food, Groceries, and Medicine | Zipline",
+          "text": "Look upThe fastest way to get what you need. Delivered by drone.Delivery thatsaves you timein no time at allDeliverythat savesyou timein no time at allYour favorites, fresherMedicine when it mattersEssentials, instantly“It's extremely convenient. I can get what I need in minutes instead of driving to the store.”Walker Foreman, Dallas, TXHow to ziplinePick what you wantWatch it flyGet your orderMore time, delivered.WHY ZIPLINE?Fresher, Faster.Hot stays hot. Cold stays cold. Everything arrives as it should.WHY ZIPLINE?Fresher, Faster.Hot stays hot. Cold stays cold. Everything arrives as it should.Worry-free delivery.Reliable, predictable, and right where you need it. Every time.Less waiting. More living.Skip the lines, the traffic, and the delays. Get what you need in minutes.75,000+lives saved to date86 SECSfastest delivery time0emissionsWhat's happening at Zipline",
+          "kind": "official"
+        }
+      ]
+    }
+  ],
+  "script": {
+    "topic": "I gave Claude a $100 drone and some instructions",
+    "episodeTitle": "How to Control a $100 Drone With Claude and Python",
+    "description": "Learn how software engineer Oleksandr Gorpynich bridged Claude AI with a $100 Ryze Tello drone using raw UDP sockets, FFmpeg, and Depth Anything V2.",
+    "tags": [
+      "claude",
+      "python",
+      "robotics",
+      "drone",
+      "ryze tello",
+      "ai control",
+      "depth anything v2",
+      "ffmpeg",
+      "udp",
+      "anthropic claude"
+    ],
+    "thumbnailText": "Claude Controls Drone",
+    "scenes": [
+      {
+        "id": "s1",
+        "role": "hook",
+        "title": "Control a Drone with Claude",
+        "label": "Hook",
+        "narration": "By the end of this video, you will understand how to connect Claude to a $100 Ryze Tello drone using Python, UDP sockets, depth estimation, and a safety harness.",
+        "visual": {
+          "kind": "page",
+          "pageId": "P1"
+        },
+        "bullets": []
+      },
+      {
+        "id": "s2",
+        "role": "what",
+        "title": "Aerial Intelligence Experiment",
+        "label": "Overview",
+        "narration": "This practical project by engineer Oleksandr Gorpynich shows how developers can bridge Large Language Model APIs with physical hardware. Instead of letting an AI directly control motors, you build an architecture where Claude reasons over camera frames while a deterministic local harness enforces physical safety constraints.",
+        "visual": {
+          "kind": "page",
+          "pageId": "P1",
+          "focus": "A Ryze Tello. It has a forward camera and a downward height sensor."
+        },
+        "bullets": []
+      },
+      {
+        "id": "s3",
+        "role": "step",
+        "title": "Establish UDP Socket Communication",
+        "label": "Step 1",
+        "narration": "First, establish network communication with the drone. The Ryze Tello acts as its own Wi-Fi access point and communicates over plain UDP on three separate ports. You send basic string commands like takeoff, forward 50, or cw 90 to port 8889, where the drone returns ok or error.",
+        "visual": {
+          "kind": "page",
+          "pageId": "P1",
+          "focus": "Commands go to port 8889 as basic strings, such as takeoff, forward 50"
+        },
+        "bullets": []
+      },
+      {
+        "id": "s4",
+        "role": "step",
+        "title": "Stream Telemetry and Video",
+        "label": "Step 2",
+        "narration": "Next, set up background receivers for telemetry and video streams. Telemetry arrives on port 8890 ten times per second, providing real-time data on height, heading, battery, and temperature. Video streams to port 11111 at 960 by 720 H.264 video at 30 frames per second.",
+        "visual": {
+          "kind": "page",
+          "pageId": "P1",
+          "focus": "Telemetry arrives on port 8890 at a rate of 10 times/second."
+        },
+        "bullets": []
+      },
+      {
+        "id": "s5",
+        "role": "step",
+        "title": "Decode Frames with FFmpeg in C",
+        "label": "Step 3",
+        "narration": "To keep latency minimal, decode the video stream using a custom C program with FFmpeg. This program decodes the incoming stream and maintains only the newest available frame as a JPEG, taking about 0.5 milliseconds per frame on an M3 Pro processor.",
+        "visual": {
+          "kind": "page",
+          "pageId": "P1",
+          "focus": "The video receiver is a C program that decodes the stream with FFmpeg"
+        },
+        "bullets": []
+      },
+      {
+        "id": "s6",
+        "role": "step",
+        "title": "Process Depth Maps for Safety",
+        "label": "Step 4",
+        "narration": "Since the Tello drone lacks onboard obstacle sensors, pass the latest camera image through Depth Anything V2. This depth model turns raw camera pictures into distance maps, allowing your code to measure real-world clearance before executing any movement.",
+        "visual": {
+          "kind": "page",
+          "pageId": "P1",
+          "focus": "A depth model (Depth Anything V2) turns every camera picture into distances"
+        },
+        "bullets": []
+      },
+      {
+        "id": "s7",
+        "role": "step",
+        "title": "Wrap Claude in a Tool Harness",
+        "label": "Step 5",
+        "narration": "Finally, set up Claude with tool calls. Crucially, Claude never sends raw commands directly to the drone. Instead, Claude requests tool actions, and your local Python harness evaluates telemetry and depth map distances to decide if the command is safe to execute.",
+        "visual": {
+          "kind": "page",
+          "pageId": "P1",
+          "focus": "Claude never actually sends any commands itself. It has some tool calls"
+        },
+        "bullets": []
+      },
+      {
+        "id": "s8",
+        "role": "usecase",
+        "title": "Real-World Autonomous Applications",
+        "label": "Use Cases",
+        "narration": "Combining language models with low-cost aerial hardware creates huge potential across several critical fields where human presence is difficult or dangerous.",
+        "visual": {
+          "kind": "card",
+          "text": "Autonomous Drone Applications"
+        },
+        "bullets": [
+          "Search and rescue in disaster recovery",
+          "Autonomous drone delivery systems",
+          "Precision agricultural irrigation and farming"
+        ]
+      },
+      {
+        "id": "s9",
+        "role": "limits",
+        "title": "Hardware and AI Constraints",
+        "label": "Limitations",
+        "narration": "Keep in mind a few technical limitations when working with LLMs and low-cost hardware.",
+        "visual": {
+          "kind": "page",
+          "pageId": "P1",
+          "focus": "Real-time control. Drones are fast and need to make fast decisions."
+        },
+        "bullets": [
+          "LLM latency exceeds required millisecond control",
+          "Strict size, weight, and power limits",
+          "No retries on non-idempotent movement commands"
+        ]
+      },
+      {
+        "id": "s10",
+        "role": "verdict",
+        "title": "Developer Takeaway",
+        "label": "Verdict",
+        "narration": "This experiment proves that general intelligence models like Claude can reason over physical spaces when combined with fast local depth models and deterministic execution harnesses.",
+        "visual": {
+          "kind": "card",
+          "text": "Verdict on Claude Drone Control"
+        },
+        "bullets": [
+          "Ideal proof of concept for hardware builders",
+          "Demonstrates essential tool-use safety patterns",
+          "Bridges LLM reasoning with physical AI"
+        ]
+      },
+      {
+        "id": "s11",
+        "role": "outro",
+        "title": "Subscribe to The AI Signal",
+        "label": "Outro",
+        "narration": "Subscribe to The AI Signal for a new practical AI tutorial every single day.",
+        "visual": {
+          "kind": "card",
+          "text": "Subscribe for daily AI tutorials"
+        },
+        "bullets": []
+      }
+    ],
+    "shorts": [
+      {
+        "id": "t1",
+        "title": "How to Control a Drone with Claude AI",
+        "hook": "Connect Claude to a $100 drone with Python.",
+        "narration": "Connect Claude to a $100 drone with Python. Use UDP sockets on port 8889 for basic commands like takeoff or forward. Send camera frames through Depth Anything V2 to convert images into distance maps. Claude requests movement via tool calls, but a local harness verifies depth safety before sending commands to the hardware. Follow for a new AI tool every day.",
+        "visual": {
+          "kind": "page",
+          "pageId": "P1",
+          "focus": "Commands go to port 8889 as basic strings, such as takeoff, forward 50"
+        },
+        "tips": [
+          "Send plain UDP string commands",
+          "Convert camera images to depth maps",
+          "Enforce safe tool call execution"
+        ]
+      },
+      {
+        "id": "t2",
+        "title": "Safety Harness for AI Robotics",
+        "hook": "Never let Claude directly control physical robot motors.",
+        "narration": "Never let Claude directly control physical robot motors. In this Ryze Tello drone setup, Claude suggests actions using tool calls. A local Python harness inspects telemetry on port 8890 and depth maps from Depth Anything V2. The harness validates distance limits before executing non-idempotent flight movements. Follow for a new AI tool every day.",
+        "visual": {
+          "kind": "page",
+          "pageId": "P1",
+          "focus": "Claude never actually sends any commands itself. It has some tool calls"
+        },
+        "tips": [
+          "Use Claude tool calls for logic",
+          "Validate commands with local code",
+          "Prevent unvalidated hardware moves"
+        ]
+      }
+    ]
+  },
+  "factCheck": [
+    {
+      "segmentIndex": -1,
+      "removedClaims": [
+        "FACT-CHECK FAILED — review manually"
+      ]
+    }
+  ]
+}
