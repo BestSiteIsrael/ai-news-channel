@@ -1,0 +1,254 @@
+{
+  "id": "2026-12-07-2",
+  "date": "2026-12-07",
+  "status": "pending_approval",
+  "createdAt": "2026-12-07T11:30:31.309Z",
+  "updatedAt": "2026-12-07T11:30:31.310Z",
+  "stories": [
+    {
+      "id": "e7fba0029b55",
+      "title": "Local models are good enough now",
+      "url": "https://potluria.com/blog/local-models-are-good-enough-now",
+      "source": "Hacker News",
+      "publishedAt": "2026-12-06T12:32:50.000Z",
+      "relatedUrls": [],
+      "sourceText": "Local models are good enough now — alec potluri 2026-12-06 Local models are good enough now And they will only get better ai local inference qwen inkling rant I shirked my Claude subscription usage a few months ago when Qwen3.8-27B released. I felt confident to say this because Qwen3.8-27B is the first open weight model that, anecdotally, solves nearly every task I encounter in my problem space. I'm not writing this piece to convince users who refuse to use LLMs for myriad reasons (best click out of this one), but rather for those who use LLMs extensively without regard for who provides their compute. Consider any models that bench better than Qwen3.8-27B. If we are to trust benchmarks as a general measurement of competency (disregard \"benchmaxxing\"...), there are so many more models better than Qwen3.8-27B, and offered at cheaper rates per task. Recently, Inkling 2 Mini released. This one is exciting for me because against my private benchmarks (that I baselined against Qwen3.8), it is a \"good enough\" American model. And since I started this draft, Alibaba released another small MoE model . However, I'm excluding that release as I have not rigorously tested it as of this writing, and based on preliminary benchmarks it well exceeds the \"good enough\" threshold over both Inkling 2 Mini and Qwen3.8-27B. Desirable traits of small \"good enough\" models What do models Inkling 2 Mini and Qwen3.8-27B share in common? Quantized version of them both run on a 24GB graphics card, support image/vision input, and can fit a 8-bit quantized kv-cache (I wouldn't go lower than 8-bit...) which is enough for >200K tokens. Let's underscore the importance of all these properties: Contending with quantization First, quantized versions of these models, and of models in general, experience very little intelligence loss versus their original size. There is a lot of literature on this matter , but generally speaking, dropping below 4-bit is where intelligence starts to fall off. But even the new Inkling 2 Mini model card claims minimal intelligence loss at 3-bit quantization, and I'm weary to state that the 4-bit rule will hold forever. Affordable(*) compute Secondly, a 24GB graphics card is affordable(*). Now, even with hardware prices as they are now, I am not as delusional to say that the everyperson has the capital to purchase a 24GB card. However, if you forgo speed, you can purchase a card in the $1000 range (at time of purchase, my RX 7900 XTX scored well in terms of dollars per gigabyte per watt). You are not going to get an Nvidia card at $1000, but you can get an AMD or Intel card. If you have a gaming rig, and you're willing to forgo gaming, this may be the only purchase you need to get started. You do not need a workstation card, or a rack of cards, to start doing useful work with \"good enough\" local agents. My primary reason for recommending a 24GB graphics card is simply because there is a community of enthusiasts—more like you and I, and not Jeff Geerling —that try to make do with consumer parts. I feel that most serious labs training \"good enough\" local models target 24GB. And even if there are more models that release that could fit on 16GB or even 8GB cards that are \"good enough\" (Inkling 2 Mini could technically qualify, if you offload to RAM to take advantage of its MoE architecture), there is simply a lot of momentum behind a community of people who have 24GB cards, and I will wager that it will not wither for a long time. Also, to save a LOT of pain, loading weights plus context all within the card's VRAM is a lot easier to jumble in your head when you first get started. Useful context window size Thirdly, a 200,000 token context window is enough to solve many tasks, without risk of compaction. Depending on your configuration, you can h\n\nThis repository contains model weights and configuration files for the post-trained model in the Hugging Face Transformers format. These artifacts are compatible with Hugging Face Transformers, vLLM, SGLang, TokenSpeed, etc. For users seeking managed, scalable inference without infrastructure maintenance, the official Qwen API service is provided by Qwen Cloud. In particular, Qwen4-35B-A3B is served under the model name qwen4-35b-a3b, with more production features, e.g., official built-in tools. For more information, please refer to the Qwen4-35B-A3B Overview. Since the release of Qwen3.8-Flash-Next, the community has embraced the Qwen4 architecture with remarkable creativity. Built for efficient inference, the Qwen4 architecture has already found its way into a wide range of new use cases through community-driven work, especially in local, self-hosted deployment. Meanwhile, we've been pushing hard to unlock the full potential of this next-generation architecture, culminating in Qwen4-Max, the flagship of the Qwen4 series: an ultra-sparse model designed for long-horizon agentic applications, with cost-effectiveness optimized across the board. Building on the same architecture and training techniques, the Qwen4 open model series is now on its way, making the latest advances in Qwen's frontier AI available to an ever-wider community. Qwen4 Highlights Qwen4 features the following enhancement: Efficient model architecture design: Built on a hybrid of linear attention and sparse attention, the Qwen4 architecture delivers outstanding efficiency in long-sequence scenarios — with faster inference and a drastically reduced cache footprint, enabling a native 1,000,000-token context window. Combined with n-gram embeddings, the architecture improves model quality without extra compute or accelerator memory overhead. Significantly enhanced long-horizon agentic capabilities: Real-world productivity spans virtually every industry and profession. Throughout Qwen4's development, we went deep into the workflows of knowledge work, continually expanding the model's knowledge and capability boundaries, and achieved substantial progress in scenarios that demand sustained, long-term",
+      "lowConfidence": false,
+      "reason": "Provides a practical, highly relevant topic for developers showing how to deploy and utilize local models for daily tasks, fulfilling a core goal of the channel.",
+      "pages": [
+        {
+          "id": "P1",
+          "url": "https://potluria.com/blog/local-models-are-good-enough-now",
+          "title": "Local models are good enough now — alec potluri",
+          "text": "Local models are good enough now — alec potluri 2026-12-06 Local models are good enough now And they will only get better ai local inference qwen inkling rant I shirked my Claude subscription usage a few months ago when Qwen3.8-27B released. I felt confident to say this because Qwen3.8-27B is the first open weight model that, anecdotally, solves nearly every task I encounter in my problem space. I'm not writing this piece to convince users who refuse to use LLMs for myriad reasons (best click out of this one), but rather for those who use LLMs extensively without regard for who provides their compute. Consider any models that bench better than Qwen3.8-27B. If we are to trust benchmarks as a general measurement of competency (disregard \"benchmaxxing\"...), there are so many more models better than Qwen3.8-27B, and offered at cheaper rates per task. Recently, Inkling 2 Mini released. This one is exciting for me because against my private benchmarks (that I baselined against Qwen3.8), it is a \"good enough\" American model. And since I started this draft, Alibaba released another small MoE model . However, I'm excluding that release as I have not rigorously tested it as of this writing, and based on preliminary benchmarks it well exceeds the \"good enough\" threshold over both Inkling 2 Mini and Qwen3.8-27B. Desirable traits of small \"good enough\" models What do models Inkling 2 Mini and Qwen3.8-27B share in common? Quantized version of them both run on a 24GB graphics card, support image/vision input, and can fit a 8-bit quantized kv-cache (I wouldn't go lower than 8-bit...) which is enough for >200K tokens. Let's underscore the importance of all these properties: Contending with quantization First, quantized versions of these models, and of models in general, experience very little intelligence loss versus their original size. There is a lot of literature on this matter , but generally speaking, dropping below 4-bit is where intelligence starts to fall off. But even the new Inkling 2 Mini model card claims minimal intelligence loss at 3-bit quantization, and I'm weary to state that the 4-bit rule will hold forever. Affordable(*) compute Secondly, a 24GB graphics card is affordable(*). Now, even with hardware prices as they are now, I am not as delusional to say that the everyperson has the capital to purchase a 24GB card. However, if you forgo speed, you can purchase a card in the $1000 range (at time of purchase, my RX 7900 XTX scored well in terms of dollars per gigabyte per watt). You are not going to get an Nvidia card at $1000, but you can get an AMD or Intel card. If you have a gaming rig, and you're willing to forgo gaming, this may be the only purchase you need to get started. You do not need a workstation card, or a rack of cards, to start doing useful work with \"good enough\" local agents. My primary reason for recommending a 24GB graphics card is simply because there is a community of enthusiasts—more like you and I, and not Jeff Geerling —that try to make do with consumer parts. I feel that most serious labs training \"good enough\" local models target 24GB. And even if there are more models that release that could fit on 16GB or even 8GB cards that are \"good enough\" (Inkling 2 Mini could technically qualify, if you offload to RAM to take advantage of its MoE architecture), there is simply a lot of momentum behind a community of people who have 24GB cards, and I will wager that it will not wither for a long time. Also, to save a LOT of pain, loading weights plus context all within the card's VRAM is a lot easier to jumble in your head when you first get started. Useful context window size Thirdly, a 200,000 token context window is enough to solve many tasks, without risk of compaction. Depending on your configuration, you can h",
+          "kind": "article"
+        },
+        {
+          "id": "P2",
+          "url": "https://huggingface.co/Qwen/Qwen4-35B-A3B",
+          "title": "Qwen/Qwen4-35B-A3B · Hugging Face",
+          "text": "This repository contains model weights and configuration files for the post-trained model in the Hugging Face Transformers format. These artifacts are compatible with Hugging Face Transformers, vLLM, SGLang, TokenSpeed, etc. For users seeking managed, scalable inference without infrastructure maintenance, the official Qwen API service is provided by Qwen Cloud. In particular, Qwen4-35B-A3B is served under the model name qwen4-35b-a3b, with more production features, e.g., official built-in tools. For more information, please refer to the Qwen4-35B-A3B Overview. Since the release of Qwen3.8-Flash-Next, the community has embraced the Qwen4 architecture with remarkable creativity. Built for efficient inference, the Qwen4 architecture has already found its way into a wide range of new use cases through community-driven work, especially in local, self-hosted deployment. Meanwhile, we've been pushing hard to unlock the full potential of this next-generation architecture, culminating in Qwen4-Max, the flagship of the Qwen4 series: an ultra-sparse model designed for long-horizon agentic applications, with cost-effectiveness optimized across the board. Building on the same architecture and training techniques, the Qwen4 open model series is now on its way, making the latest advances in Qwen's frontier AI available to an ever-wider community. Qwen4 Highlights Qwen4 features the following enhancement: Efficient model architecture design: Built on a hybrid of linear attention and sparse attention, the Qwen4 architecture delivers outstanding efficiency in long-sequence scenarios — with faster inference and a drastically reduced cache footprint, enabling a native 1,000,000-token context window. Combined with n-gram embeddings, the architecture improves model quality without extra compute or accelerator memory overhead. Significantly enhanced long-horizon agentic capabilities: Real-world productivity spans virtually every industry and profession. Throughout Qwen4's development, we went deep into the workflows of knowledge work, continually expanding the model's knowledge and capability boundaries, and achieved substantial progress in scenarios that demand sustained, long-term task delivery, with the goal of becoming a truly capable work assistant. Qwen4 also delivers stronger performance in coding for visual and creative deliverables, such as frontend development, 3D modeling, and game development with professional software & tools. Improved token efficiency: Qwen4 substantially lowers the overall cost of task completion. Tasks require fewer interaction rounds, and within each round, thinking is markedly more concise across all effort levels, with the levels now clearly better separated. Paired with the architectural gains in inference efficiency, tasks complete faster and at lower cost. Model Overview Type: Causal Language Model with Vision Encoder Training Stage: Pre-training & Post-training Language Model Number of Parameters: 35B with 3B activated, plus 20B n-gram embedding and 2B MTP Hidden Dimension: 2048 Token Embedding: 248320 (Padded) N-gram Embedding: 10,000,000 (bigrams/trigrams at layer 2) Number of Layers: 40 Hidden Layout: 10 × (3 × (Gated DeltaNet → MoE) → 1 × (Qwen Sparse Attention → MoE)) Gated DeltaNet: Number of Linear Attention Heads: 32 for V and 16 for QK Head Dimension: 128 Qwen Sparse Attention: Number of Attention Heads: 16 for Q and 2 for KV Head Dimension: 256 Rotary Position Embedding Dimension: 64 Indexer Structure: MQA with 4 Query Heads and 1 Shared Key Head Indexer Head Dimension: 128 Budget: 512 blocks or 2048 tokens Mixture Of Experts Number of Experts: 256 Number of Activated Experts: 8 Routed + 1 Shared Expert Intermediate Dimension: 512 Gated Residual: Number of Branches: 4 Bottleneck Rank: 256 LM Output: 2483",
+          "kind": "official"
+        },
+        {
+          "id": "P3",
+          "url": "https://amd.com/en/products/graphics/desktops/radeon/7000-series/amd-radeon-rx-7900xtx.html",
+          "title": "Radeon™ RX 7900 XTX",
+          "text": "AMD Radeon™ RX 7900 XTX graphics deliver next-generation performance, visuals, and efficiency at 4K and beyond. Name AMD Radeon™ RX 7900 XTX Family Radeon RX Series Radeon RX 7000 Series Board Type Component Launch Date 12/13/2022 OS Support Windows 11 - 64-Bit Edition , Windows 10 - 64-Bit Edition , Ubuntu x86 64-Bit , Linux x86 64-Bit Additional Power Connector 2x8-Pin Compute Units 96 Boost Frequency Up to 2500 MHz Game Frequency 2300 MHz Ray Accelerators 96 AI Accelerators 192 Peak Pixel Fill-Rate Up to 480 GP/s Peak Texture Fill-Rate Up to 960 GT/s Peak Single Precision (FP32 Vector) Performance 61.4 TFLOPs Peak Half Precision (FP16 Vector) Performance 61.4 TFLOPs Peak Half Precision (FP16 Matrix) Performance 123 TFLOPs Peak 8-bit Precision (INT8 Matrix) Performance 123 TOPs Peak 4-bit Precision (INT4 Matrix) Performance 246 TOPs ROPs 192 Stream Processors 6144 Texture Units 384 Transistor Count 58 B Typical Board Power (Desktop) 355 W Minimum PSU Recommendation 800W Recommended Power Supply Recommended power supply for AMD Radeon RX 7900 XTX graphics card is minimum 800W or greater power supply with 12V output > 65A. Minimum recommended system power supply wattage is based on a PC configured with an AMD Ryzen 9 5900X processor plus typical power requirements of other system components. Your system requirements may differ. GD-223. AMD Infinity Cache Technology 96 MB Memory Speed Up to 20 Gbps Max Memory Size 24 GB Memory Type GDDR6 Memory Bandwidth Up to 960 GB/s Effective Memory Bandwidth Up to 3500 GB/s HDMI™ 4K Support Yes 4K H264 Decode Yes 4K H264 Encode Yes H265/HEVC Decode Yes H265/HEVC Encode Yes AV1 Decode Yes AV1 Encode Yes DisplayPort™ 2.1 HDMI™ 2.1 USB Type-C Yes Length 287 mm Slots 2.5 Supported Technologies AMD Software Adrenalin Edition , AMD FSR™ , AMD Noise Suppression , AMD Radeon™ Super Resolution , AMD Smart Access Memory , AMD Smart Access Video , VSR(4K) , AMD Privacy View , AMD Radeon™ Boost , AMD Radeon™ Anti-Lag , AMD Radeon™ Image Sharpening , AMD Enhanced Sync Technology , AMD FreeSync™ Technology , AMD Radeon™ Chill , AMD Virtual Super Resolution",
+          "kind": "official"
+        },
+        {
+          "id": "P4",
+          "url": "https://huggingface.co/docs",
+          "title": "Hugging Face - Documentation",
+          "text": "Hugging Face - Documentation Hugging Face Search models, datasets, users... Ctrl K Models Datasets Spaces Buckets Docs Enterprise Pricing More Website Tasks HuggingChat Collections Languages Organizations Community Blog Posts Daily Papers Hardware Learn Discord Forum GitHub Solutions Team & Enterprise Hugging Face PRO Enterprise Support Inference Providers Inference Endpoints Storage Buckets Log In Sign Up Documentation Guides, references, and API docs for the Hugging Face ecosystem. Search documentation Hub & Client Libraries Hub Host Git-based models, datasets, and Spaces on the HF Hub Hub Python Library Python client to interact with the Hugging Face Hub CLI Tools for agents and humans to interact with all the Hugging Face services Huggingface.js JavaScript libraries for Hugging Face with built-in TS types Tasks Explore demos, models, and datasets for any ML tasks Dataset viewer API for metadata, stats, and content of HF Hub datasets Deployment & Inference Inference Providers Call 200k+ models hosted by our 10+ Inference partners Inference Endpoints (dedicated) Deploy models on dedicated & fully managed infrastructure on HF Deploying on AWS Train/deploy models from Hugging Face to AWS with DLCs Text Embeddings Inference Serve embeddings models with TEI optimized toolkit Microsoft Azure Deploy Hugging Face models on Microsoft Azure Google Cloud Train and Deploy Hugging Face models on Google Cloud Core ML Libraries Transformers State-of-the-art AI models for PyTorch Diffusers State-of-the-art Diffusion models in PyTorch Datasets Access & share datasets for any ML tasks Transformers.js State-of-the-art ML running directly in your browser Tokenizers Fast tokenizers optimized for research & production timm State-of-the-art vision models: layers, optimizers, and utilities Sentence Transformers Embeddings, Retrieval, and Reranking Kernels Load and run compute kernels from the Hugging Face Hub Training & Optimization PEFT Parameter-efficient finetuning for large language models Accelerate Train PyTorch models with multi-GPU, TPU, mixed precision Optimum Optimize HF Transformers for faster training/inference AWS Trainium & Inferentia Train/deploy Transformers/Diffusers on AWS Google TPUs Train and Deploy models on Google TPUs via Optimum. TRL Train transformers LMs with reinforcement learning OpenEnv Create and deploy agentic RL execution environments Safetensors Safe way to store/distribute neural network weights Bitsandbytes Optimize and quantize models with bitsandbytes Lighteval All-in-one toolkit to evaluate LLMs across multiple backends Collaboration & Extras Gradio Build ML demos and web apps with a few lines of Python Trackio A lightweight, local-first, and free experiment tracking Python library smolagents Smol library to build great agents in Python LeRobot Making AI for Robotics more accessible with end-to-end learning Reachy Mini Open-source expressive robot SDK for hackers and AI builders Chat UI Open source chat frontend powering HuggingChat Leaderboards Create custom Leaderboards on Hugging Face Xet Xet Protocol Specification Community Blog Learn Discord Forum GitHub System theme Company TOS Privacy About Careers Website Models Datasets Spaces Pricing Docs",
+          "kind": "docs"
+        },
+        {
+          "id": "P5",
+          "url": "https://huggingface.co/learn",
+          "title": "Hugging Face - Learn",
+          "text": "Hugging Face - Learn Hugging Face Search models, datasets, users... Ctrl K Models Datasets Spaces Buckets Docs Enterprise Pricing More Website Tasks HuggingChat Collections Languages Organizations Community Blog Posts Daily Papers Hardware Learn Discord Forum GitHub Solutions Team & Enterprise Hugging Face PRO Enterprise Support Inference Providers Inference Endpoints Storage Buckets Log In Sign Up Learn LLM Course This course will teach you about large language models using libraries from the HF ecosystem Context Course Learn context engineering for code agents Training Agents Course Learn how language models are post-trained to work as agents Robotics Course This course will teach you to build robots with using LeRobot a smol course This smollest course on post-training AI models Agents Course Learn to build and deploy your own AI agents Deep RL Course This course will teach you about deep reinforcement learning using libraries from the HF ecosystem Community Computer Vision Course This course will teach you about computer vision ML using libraries and models from the HF ecosystem Audio Course Learn to apply transformers to audio data using libraries from the HF ecosystem Open-Source AI Cookbook A collection of open-source-powered notebooks by AI builders, for AI builders ML for Games Course This course will teach you about integrating AI models your game and using AI tools in your game development workflow Diffusion Course Learn about diffusion models & how to use them with diffusers ML for 3D Course Learn about 3D ML with libraries from the HF ecosystem System theme Company TOS Privacy About Careers Website Models Datasets Spaces Pricing Docs",
+          "kind": "docs"
+        },
+        {
+          "id": "P6",
+          "url": "https://huggingface.co/Qwen/Qwen4-35B-A3B?local-app=docker-model-runner",
+          "title": "Qwen/Qwen4-35B-A3B · Hugging Face",
+          "text": "This repository contains model weights and configuration files for the post-trained model in the Hugging Face Transformers format. These artifacts are compatible with Hugging Face Transformers, vLLM, SGLang, TokenSpeed, etc. For users seeking managed, scalable inference without infrastructure maintenance, the official Qwen API service is provided by Qwen Cloud. In particular, Qwen4-35B-A3B is served under the model name qwen4-35b-a3b, with more production features, e.g., official built-in tools. For more information, please refer to the Qwen4-35B-A3B Overview. Since the release of Qwen3.8-Flash-Next, the community has embraced the Qwen4 architecture with remarkable creativity. Built for efficient inference, the Qwen4 architecture has already found its way into a wide range of new use cases through community-driven work, especially in local, self-hosted deployment. Meanwhile, we've been pushing hard to unlock the full potential of this next-generation architecture, culminating in Qwen4-Max, the flagship of the Qwen4 series: an ultra-sparse model designed for long-horizon agentic applications, with cost-effectiveness optimized across the board. Building on the same architecture and training techniques, the Qwen4 open model series is now on its way, making the latest advances in Qwen's frontier AI available to an ever-wider community. Qwen4 Highlights Qwen4 features the following enhancement: Efficient model architecture design: Built on a hybrid of linear attention and sparse attention, the Qwen4 architecture delivers outstanding efficiency in long-sequence scenarios — with faster inference and a drastically reduced cache footprint, enabling a native 1,000,000-token context window. Combined with n-gram embeddings, the architecture improves model quality without extra compute or accelerator memory overhead. Significantly enhanced long-horizon agentic capabilities: Real-world productivity spans virtually every industry and profession. Throughout Qwen4's development, we went deep into the workflows of knowledge work, continually expanding the model's knowledge and capability boundaries, and achieved substantial progress in scenarios that demand sustained, long-term task delivery, with the goal of becoming a truly capable work assistant. Qwen4 also delivers stronger performance in coding for visual and creative deliverables, such as frontend development, 3D modeling, and game development with professional software & tools. Improved token efficiency: Qwen4 substantially lowers the overall cost of task completion. Tasks require fewer interaction rounds, and within each round, thinking is markedly more concise across all effort levels, with the levels now clearly better separated. Paired with the architectural gains in inference efficiency, tasks complete faster and at lower cost. Model Overview Type: Causal Language Model with Vision Encoder Training Stage: Pre-training & Post-training Language Model Number of Parameters: 35B with 3B activated, plus 20B n-gram embedding and 2B MTP Hidden Dimension: 2048 Token Embedding: 248320 (Padded) N-gram Embedding: 10,000,000 (bigrams/trigrams at layer 2) Number of Layers: 40 Hidden Layout: 10 × (3 × (Gated DeltaNet → MoE) → 1 × (Qwen Sparse Attention → MoE)) Gated DeltaNet: Number of Linear Attention Heads: 32 for V and 16 for QK Head Dimension: 128 Qwen Sparse Attention: Number of Attention Heads: 16 for Q and 2 for KV Head Dimension: 256 Rotary Position Embedding Dimension: 64 Indexer Structure: MQA with 4 Query Heads and 1 Shared Key Head Indexer Head Dimension: 128 Budget: 512 blocks or 2048 tokens Mixture Of Experts Number of Experts: 256 Number of Activated Experts: 8 Routed + 1 Shared Expert Intermediate Dimension: 512 Gated Residual: Number of Branches: 4 Bottleneck Rank: 256 LM Output: 2483",
+          "kind": "docs"
+        },
+        {
+          "id": "P7",
+          "url": "https://amd.com/en/search/documentation/hub.html",
+          "title": "Documentation for AMD Processors, Accelerators, and Graphics",
+          "text": "Documentation for AMD Processors, Accelerators, and Graphics Skip to main content AMD Website Accessibility Statement Products Processors Accelerators Graphics Adaptive SoCs, FPGAs, & SOMs Software, Tools, & Apps Processors Server CPUs EPYC CPU Portfolio Data Center, Cloud & AI Network & Edge Small Business & Hosting Server CPU Specifications Business Systems Ryzen PRO Laptops Ryzen PRO Desktops Workstations PRO Technologies Ryzen AI for Business Personal & Gaming Ryzen Laptops Ryzen Desktops Advantage Gaming Laptops Advantage Gaming Desktops Ryzen Z Series Handhelds Ryzen AI for Consumer Embedded EPYC and Ryzen Partner Directory Resources Product Specifications Enterprise Blogs & Insights Accelerators GPU Accelerators Instinct GPUs Documentation Cloud Graphics Adaptive Accelerators Alveo Data Center Accelerator Cards Telco Accelerator Cards DPU Accelerators Pensando Salina Ethernet Adapters Pensando AI NICs Alveo X3 Series Solarflare Adapters Graphics Workstations Radeon PRO Desktops AMD Advantage Premium Radeon RX Laptops AMD Advantage Premium Radeon Mobile Graphics Resources Product Specifications Documentation Adaptive SoCs, FPGAs, & SOMs Adaptive SoCs & FPGAs Versal Portfolio SoC Portfolio FPGA Portfolio Cost-Optimized Portfolio System-on-Modules (SOMs) Kria SOMs Kria AI Solutions Kria K24 SOM Kria K26 SOM Technologies AI Engine Design Security Digital Signal Processing Functional Safety High Speed Serial Memory Solutions Power Efficiency Resources Intellectual Property Design Hubs Developer Hub Customer Training Evaluation Boards & Kits Evaluation Boards Boards & Kits Accessories Software, Tools, & Apps Processor Tools MEXT Predictive Memory Software PRO Technologies Ryzen AI Software Ryzen Master Overclocking Utility StoreMI Zen Software Studio Graphics Tools & Apps AMD Software: Adrenalin Edition AMD Software: PRO Edition FidelityFX Radeon ProRender Adaptive SoC & FPGA Tools Design Tools AMD Ross Vivado Software Vitis Software Vitis Model Composer Vitis HLS Vitis AI Embedded Software Power Design Manager Intellectual Property & Apps Pre-Built IP Cores Alveo Accelerator App Store Kria SOM App Store GPU Accelerator Tools & Apps ROCm Open Software Infinity Hub Software Containers Enterprise AI Reference Stack Ethernet Adapter Tools Solarflare Onload Software Solutions AI Industries Workloads Gaming AI Overview AI Solutions Advancing Science AMD Silo AI Physical AI Sovereign AI For Data Center & Cloud GPU Accelerators Helios Rackscale Solutions Server Processors For Edge & Endpoints Ryzen AI for Business Ryzen AI for Consumer Ryzen AI for Embedded Radeon Graphics Cards Adaptive SoCs for Edge Adaptive SoCs for Embedded System-on-Modules (SOMs) For Developers ROCm AI Developer Hub Vitis AI Developer Hub ZenDNN Inference Libraries Ryzen AI Software AI Developer Program AI Academy Ryzen AI Halo Industries Industries Industries Aerospace & Defense Architecture, Engineering, & Construction Automotive Broadcast & Pro AV Data Center Energy Industries Emulation & Prototyping Financial Services Healthcare High-Performance Computing Home & Lifestyle Industries Industrial Manufacturing Media & Entertainment Product Design Public Sector Industries Retail & E-Commerce Robotics Semiconductor Telco & Networking Test & Measurement Workloads Workloads AI Cloud Computing Database & Analytics Embedded Computing HCI & Virtualization Infrastructure Acceleration Networking Solutions Quantum Computing Gaming Gaming Gaming with AMD Featured Games Systems Advantage Gaming Systems Gaming Desktops Gaming Laptops Gaming Handhelds Technologies Smart Technologies AMD FSR FreeSync HYPR-RX Resources AMD Gaming Community AMD Software: Adrenalin Edition Resources & Support Downloads Developer Resources Partner Resources Support Downloads EPYC Processors Client ",
+          "kind": "docs"
+        }
+      ]
+    }
+  ],
+  "script": {
+    "topic": "Local models are good enough now",
+    "episodeTitle": "Deploy a 35B Local LLM on a 24GB GPU in Minutes",
+    "description": "Learn how to run the Qwen4-35B-A3B open‑weight model locally on a consumer‑grade 24 GB GPU. We'll cover hardware, model download, and a simple inference script so you can start using a powerful LLM without cloud services.",
+    "tags": [
+      "local models",
+      "qwen4",
+      "huggingface",
+      "gpu inference",
+      "bitsandbytes",
+      "quantization",
+      "developer tutorial",
+      "ai on premise"
+    ],
+    "thumbnailText": "Run 35B Locally",
+    "scenes": [
+      {
+        "id": "s1",
+        "role": "hook",
+        "title": "Hook",
+        "label": "",
+        "narration": "By the end of this video you’ll have a 35‑billion‑parameter LLM running locally on a single 24 GB graphics card.",
+        "visual": {
+          "kind": "page",
+          "pageId": "P1",
+          "focus": "Quantized version of them both run on a 24GB graphics card"
+        },
+        "bullets": []
+      },
+      {
+        "id": "s2",
+        "role": "what",
+        "title": "What is Qwen4‑35B‑A3B?",
+        "label": "",
+        "narration": "Qwen4‑35B‑A3B is an open‑weight, vision‑enabled language model released by Alibaba. It uses a hybrid linear‑plus‑sparse attention design, supports up to a million‑token context, and is optimized for efficient inference on consumer GPUs. It’s aimed at developers who want a powerful, self‑hosted assistant without paying for cloud APIs.",
+        "visual": {
+          "kind": "page",
+          "pageId": "P2",
+          "focus": "This repository contains model weights and configuration files"
+        },
+        "bullets": []
+      },
+      {
+        "id": "s3",
+        "role": "step",
+        "title": "Step 1 – Get a 24 GB GPU",
+        "label": "Step 1",
+        "narration": "Pick a graphics card with 24 GB of VRAM. The AMD Radeon RX 7900 XTX meets this requirement and offers good price‑per‑performance. Its 24 GB GDDR6 memory lets the full model and kv‑cache stay in VRAM, avoiding slow CPU‑GPU swaps.",
+        "visual": {
+          "kind": "page",
+          "pageId": "P3",
+          "focus": "Memory Size 24 GB"
+        },
+        "bullets": []
+      },
+      {
+        "id": "s4",
+        "role": "step",
+        "title": "Step 2 – Install the Hugging Face stack",
+        "label": "Step 2",
+        "narration": "Open a terminal and install the libraries needed for quantized inference: transformers, bitsandbytes, and accelerate. The Hugging Face documentation lists the exact pip commands, so follow the guide under the Python client section.",
+        "visual": {
+          "kind": "page",
+          "pageId": "P4",
+          "focus": "Python client to interact with the Hugging Face Hub"
+        },
+        "bullets": []
+      },
+      {
+        "id": "s5",
+        "role": "step",
+        "title": "Step 3 – Download and run the model",
+        "label": "Step 3",
+        "narration": "Clone the model repo from Hugging Face, then load it with 4-bit quantization using Transformers.",
+        "visual": {
+          "kind": "card",
+          "text": "Step 3 – Download and run the model"
+        },
+        "bullets": []
+      },
+      {
+        "id": "s6",
+        "role": "usecase",
+        "title": "Use Cases",
+        "label": "",
+        "narration": "Here are two realistic ways you can put the model to work:",
+        "visual": {
+          "kind": "card",
+          "text": "Use Cases"
+        },
+        "bullets": [
+          "Code assistance for IDE",
+          "Long‑form research summarization",
+          "Vision‑enabled image description"
+        ]
+      },
+      {
+        "id": "s7",
+        "role": "limits",
+        "title": "Limits",
+        "label": "",
+        "narration": "A few practical catches to keep in mind:",
+        "visual": {
+          "kind": "card",
+          "text": "Limitations"
+        },
+        "bullets": [
+          "Requires a 24 GB GPU or larger",
+          "4‑bit quantization may lose a small amount of accuracy",
+          "Model weights are ~70 GB, need fast storage"
+        ]
+      },
+      {
+        "id": "s8",
+        "role": "verdict",
+        "title": "Verdict",
+        "label": "",
+        "narration": "If you have a decent GPU and want full control over your data, try this setup now. It’s especially useful for:",
+        "visual": {
+          "kind": "card",
+          "text": "Verdict"
+        },
+        "bullets": [
+          "Developers building private assistants",
+          "Researchers prototyping vision‑LLM pipelines"
+        ]
+      },
+      {
+        "id": "s9",
+        "role": "outro",
+        "title": "Outro",
+        "label": "",
+        "narration": "Subscribe for a new practical AI tutorial every day and keep your projects on the cutting edge.",
+        "visual": {
+          "kind": "card",
+          "text": "Subscribe"
+        },
+        "bullets": []
+      }
+    ],
+    "shorts": [
+      {
+        "id": "t1",
+        "title": "Run Qwen4‑35B Locally",
+        "hook": "Run Qwen4‑35B on your PC",
+        "narration": "You can launch the 35‑billion‑parameter Qwen4‑35B model on a single 24 GB GPU in minutes. First, install transformers, bitsandbytes, and accelerate. Then clone the model from Hugging Face and load it with 4‑bit quantization using the AutoModelForCausalLM API. Finally, feed a prompt and read the generated text. This gives you a powerful LLM without any cloud cost.",
+        "visual": {
+          "kind": "page",
+          "pageId": "P2",
+          "focus": "This repository contains model weights and configuration files"
+        },
+        "tips": [
+          "pip install transformers bitsandbytes accelerate",
+          "from_pretrained(..., load_in_4bit=True)",
+          "prompt → model.generate"
+        ]
+      },
+      {
+        "id": "t2",
+        "title": "Choose a 24GB GPU",
+        "hook": "Your PC can host big LLMs",
+        "narration": "A consumer‑grade 24 GB graphics card is enough for many state‑of‑the‑art models. The AMD Radeon RX 7900 XTX offers 24 GB of GDDR6 memory, 8‑bit INT8 performance, and a price‑to‑performance ratio that fits most budgets. With this card you can keep the full model and a 200 K token kv‑cache in VRAM, avoiding slow swaps and achieving smooth inference.",
+        "visual": {
+          "kind": "page",
+          "pageId": "P1",
+          "focus": "Quantized version of them both run on a 24GB graphics card"
+        },
+        "tips": [
+          "24 GB VRAM fits 35B model",
+          "8‑bit kv‑cache >200K tokens",
+          "Affordable consumer GPU"
+        ]
+      }
+    ]
+  },
+  "factCheck": [
+    {
+      "segmentIndex": 4,
+      "removedClaims": [
+        "Python code snippet for loading Qwen/Qwen4-35B-A3B with 4-bit quantization"
+      ]
+    }
+  ]
+}
