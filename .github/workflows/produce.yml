@@ -103,6 +103,8 @@ jobs:
           YOUTUBE_PRIVACY: ${{ vars.YOUTUBE_PRIVACY }}
           VOICE_ID: ${{ vars.VOICE_ID }}
           TTS_ENGINES: ${{ inputs.voice_engines }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           WIX_API_KEY: ${{ secrets.WIX_API_KEY }}
           WIX_SITE_ID: ${{ vars.WIX_SITE_ID }}
       - name: Attach the videos to a GitHub release (for TikTok / Reels / manual upload)

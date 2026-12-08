@@ -2,7 +2,7 @@
   "name": "The AI Signal",
   "hostName": "Signal",
   "tagline": "A new AI tool every day — and exactly how to use it.",
-  "audience": "developers, makers and professionals who want to use the newest AI tools in their work",
+  "audience": "everyday and power users of ChatGPT, Claude and Gemini who want to get more done with new AI features, apps, skills and connectors",
   "timezone": "Asia/Jerusalem",
   "storiesPerEpisode": 4,
   "shortsPerEpisode": 2,
@@ -106,5 +106,7 @@
   },
   "wix": {
     "siteId": "9fe68f3a-fe84-415d-9efc-f15d9bc4c587"
-  }
+  },
+  "trendingDays": 21,
+  "repo": "BestSiteIsrael/ai-news-channel"
 }

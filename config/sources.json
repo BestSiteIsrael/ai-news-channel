@@ -1,29 +1,147 @@
 {
   "aiKeywords": [
-    "ai", "a\\.i\\.", "artificial intelligence", "llm", "llms", "gpt", "chatgpt", "openai", "anthropic", "claude",
-    "gemini", "deepmind", "mistral", "llama", "meta ai", "copilot", "hugging ?face", "diffusion", "transformer",
-    "machine learning", "neural", "agent", "agents", "agentic", "model", "models", "inference", "fine-tun\\w*",
-    "reasoning", "multimodal", "nvidia", "gpu", "sora", "midjourney", "deepseek", "qwen", "grok", "xai", "perplexity",
-    "robot", "robotics", "chatbot", "rag", "embedding", "benchmark", "open-weight", "open source model"
+    "ai",
+    "a\\.i\\.",
+    "artificial intelligence",
+    "llm",
+    "llms",
+    "gpt",
+    "chatgpt",
+    "openai",
+    "anthropic",
+    "claude",
+    "gemini",
+    "deepmind",
+    "mistral",
+    "llama",
+    "meta ai",
+    "copilot",
+    "hugging ?face",
+    "diffusion",
+    "transformer",
+    "machine learning",
+    "neural",
+    "agent",
+    "agents",
+    "agentic",
+    "model",
+    "models",
+    "inference",
+    "fine-tun\\w*",
+    "reasoning",
+    "multimodal",
+    "nvidia",
+    "gpu",
+    "sora",
+    "midjourney",
+    "deepseek",
+    "qwen",
+    "grok",
+    "xai",
+    "perplexity",
+    "robot",
+    "robotics",
+    "chatbot",
+    "rag",
+    "embedding",
+    "benchmark",
+    "open-weight",
+    "open source model"
   ],
   "feeds": [
-    { "name": "OpenAI", "url": "https://openai.com/news/rss.xml", "weight": 3, "official": true, "aiOnly": true },
-    { "name": "Google DeepMind", "url": "https://deepmind.google/blog/rss.xml", "weight": 3, "official": true, "aiOnly": true },
-    { "name": "Google AI", "url": "https://blog.google/technology/ai/rss/", "weight": 2.5, "official": true, "aiOnly": true },
-    { "name": "Hugging Face", "url": "https://huggingface.co/blog/feed.xml", "weight": 2, "official": true, "aiOnly": true },
-    { "name": "Microsoft AI", "url": "https://blogs.microsoft.com/ai/feed/", "weight": 2, "official": true, "aiOnly": true },
-    { "name": "NVIDIA", "url": "https://blogs.nvidia.com/feed/", "weight": 1.5, "official": true, "aiOnly": false },
-    { "name": "AWS Machine Learning", "url": "https://aws.amazon.com/blogs/machine-learning/feed/", "weight": 1, "official": true, "aiOnly": true },
-    { "name": "TechCrunch", "url": "https://techcrunch.com/category/artificial-intelligence/feed/", "weight": 2, "official": false, "aiOnly": true },
-    { "name": "The Verge", "url": "https://www.theverge.com/rss/ai-artificial-intelligence/index.xml", "weight": 2, "official": false, "aiOnly": true },
-    { "name": "Ars Technica", "url": "https://arstechnica.com/ai/feed/", "weight": 2, "official": false, "aiOnly": true },
-    { "name": "VentureBeat", "url": "https://venturebeat.com/category/ai/feed/", "weight": 1.5, "official": false, "aiOnly": true },
-    { "name": "MIT Technology Review", "url": "https://www.technologyreview.com/topic/artificial-intelligence/feed", "weight": 2, "official": false, "aiOnly": true },
-    { "name": "Simon Willison", "url": "https://simonwillison.net/atom/everything/", "weight": 1.5, "official": false, "aiOnly": false }
+    {
+      "name": "OpenAI",
+      "url": "https://openai.com/news/rss.xml",
+      "weight": 3,
+      "official": true,
+      "aiOnly": true
+    },
+    {
+      "name": "Google DeepMind",
+      "url": "https://deepmind.google/blog/rss.xml",
+      "weight": 3,
+      "official": true,
+      "aiOnly": true
+    },
+    {
+      "name": "Google AI",
+      "url": "https://blog.google/technology/ai/rss/",
+      "weight": 2.5,
+      "official": true,
+      "aiOnly": true
+    },
+    {
+      "name": "Hugging Face",
+      "url": "https://huggingface.co/blog/feed.xml",
+      "weight": 2,
+      "official": true,
+      "aiOnly": true
+    },
+    {
+      "name": "TechCrunch",
+      "url": "https://techcrunch.com/category/artificial-intelligence/feed/",
+      "weight": 2,
+      "official": false,
+      "aiOnly": true
+    },
+    {
+      "name": "The Verge",
+      "url": "https://www.theverge.com/rss/ai-artificial-intelligence/index.xml",
+      "weight": 2,
+      "official": false,
+      "aiOnly": true
+    },
+    {
+      "name": "Ars Technica",
+      "url": "https://arstechnica.com/ai/feed/",
+      "weight": 2,
+      "official": false,
+      "aiOnly": true
+    },
+    {
+      "name": "VentureBeat",
+      "url": "https://venturebeat.com/category/ai/feed/",
+      "weight": 1.5,
+      "official": false,
+      "aiOnly": true
+    },
+    {
+      "name": "Simon Willison",
+      "url": "https://simonwillison.net/atom/everything/",
+      "weight": 1.5,
+      "official": false,
+      "aiOnly": false
+    }
   ],
   "hackerNews": {
     "enabled": true,
     "minPoints": 120,
+    "weight": 2
+  },
+  "changelogs": [
+    {
+      "name": "Claude release notes",
+      "url": "https://support.claude.com/en/articles/12138966-release-notes",
+      "weight": 3.5,
+      "product": "Claude"
+    },
+    {
+      "name": "Gemini release notes",
+      "url": "https://gemini.google/release-notes/",
+      "weight": 3,
+      "product": "Gemini"
+    }
+  ],
+  "github": {
+    "queries": [
+      "topic:claude-skills",
+      "topic:agent-skills",
+      "topic:mcp-server",
+      "claude skill in:name,description",
+      "chatgpt app in:name,description topic:mcp"
+    ],
+    "days": 21,
+    "minStars": 150,
     "weight": 2
   }
 }

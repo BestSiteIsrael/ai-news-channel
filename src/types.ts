@@ -41,10 +41,13 @@ export type Story = {
 /** What the viewer sees while a scene is narrated. */
 export type Visual =
   | { kind: 'page'; pageId: string; focus?: string }
+  /** A stretch of the screen recording: the listed recording steps, with the words that say each action. */
+  | { kind: 'rec'; steps: string[]; cues?: Record<string, string> }
+  | { kind: 'presenter' }
   | { kind: 'code'; language: string; code: string; title?: string }
   | { kind: 'card'; text: string };
 
-export type SceneRole = 'hook' | 'what' | 'step' | 'usecase' | 'limits' | 'verdict' | 'outro';
+export type SceneRole = 'hook' | 'what' | 'step' | 'usecase' | 'limits' | 'verdict' | 'outro' | 'intro' | 'result' | 'tip';
 
 export type Scene = {
   id: string;
@@ -80,6 +83,7 @@ export type Script = {
 };
 
 export type EpisodeStatus =
+  | 'awaiting_recording'
   | 'pending_approval'
   | 'approved'
   | 'rendering'
@@ -97,6 +101,14 @@ export type Episode = {
   stories: Story[];
   script: Script;
   factCheck: { segmentIndex: number; removedClaims: string[] }[];
+  /** 'walkthrough' = screen-recorded how-to (current format); absent = the older page-screenshot tutorial. */
+  format?: 'walkthrough';
+  /** The clicks to record, written from the docs. */
+  plan?: import('./record/types.ts').RecPlan;
+  /** Where the recording happens: the owner's PC (signed-in accounts) or the cloud (public pages only). */
+  recordWhere?: 'station' | 'cloud';
+  /** Set once the recording exists. */
+  recordedAt?: string;
   outputs?: {
     longVideo?: string;
     shorts?: string[];

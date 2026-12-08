@@ -12,6 +12,10 @@ on:
         description: 'Optional: rewrite the script of this existing episode (same topic) instead of picking a new one'
         required: false
         default: ''
+      cloud_only:
+        description: 'Only pick topics that can be recorded on public pages (no recording station needed)'
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -27,6 +31,7 @@ jobs:
     outputs:
       episode_id: ${{ steps.daily.outputs.episode_id }}
       status: ${{ steps.daily.outputs.status }}
+      record_where: ${{ steps.daily.outputs.record_where }}
     steps:
       - uses: actions/checkout@v4
       - name: Already done today? (backup schedule slots only)
@@ -50,6 +55,8 @@ jobs:
           # Free LLM providers — set at least one (GEMINI_API_KEY is the default).
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY || secrets.AINEWS }}
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RECORD_WHERE: ${{ inputs.cloud_only && 'cloud' || vars.RECORD_WHERE }}
           CEREBRAS_API_KEY: ${{ secrets.CEREBRAS_API_KEY }}
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
           LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
@@ -71,7 +78,8 @@ jobs:
     needs: write
     # Without approval: render and publish right away.
     # With approval: render a preview so you can watch it before ticking "Approved".
-    if: needs.write.outputs.episode_id != ''
+    # Episodes that need signed-in accounts are recorded on the station (the owner's PC), which starts production itself.
+    if: needs.write.outputs.episode_id != '' && needs.write.outputs.record_where != 'station'
     uses: ./.github/workflows/produce.yml
     with:
       episode_id: ${{ needs.write.outputs.episode_id }}

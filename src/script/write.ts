@@ -158,10 +158,10 @@ Respond with JSON:
     }
   }
 
-  script.scenes = script.scenes.map((s, i) => ({ ...s, id: `s${i + 1}`, visual: validateVisual(s.visual as Visual, pages) }));
+  script.scenes = script.scenes.map((s, i) => ({ ...s, id: `s${i + 1}`, visual: validateVisual(s.visual as Visual, pages) as typeof s.visual }));
   script.shorts = script.shorts
     .slice(0, ch.shortsPerEpisode)
-    .map((s, i) => ({ ...s, id: `t${i + 1}`, visual: validateVisual(s.visual as Visual, pages) }));
+    .map((s, i) => ({ ...s, id: `t${i + 1}`, visual: validateVisual(s.visual as Visual, pages) as typeof s.visual }));
   const words = wordCount(script.scenes.map((s) => s.narration).join(' '));
   const focused = script.scenes.filter((s) => s.visual.kind === 'page' && s.visual.focus).length;
   log(`script: "${script.episodeTitle}" — ${script.scenes.length} scenes, ~${words} words (~${(words / 150).toFixed(1)} min), ${focused} focused screenshots`);

@@ -66,12 +66,18 @@ export function cluster(items: NewsItem[]): Cluster[] {
 }
 
 /** Deterministic score used to shortlist before the LLM and as a fallback. */
+function ageLabel(iso: string): string {
+  const h = Math.max(0, (Date.now() - new Date(iso).getTime()) / 3600_000);
+  return h < 36 ? `${Math.round(h)}h old` : `${Math.round(h / 24)} days old`;
+}
+
 export function heuristicScore(c: Cluster): number {
   const ageH = (Date.now() - new Date(c.lead.publishedAt).getTime()) / 3600_000;
-  const recency = Math.max(0, 1 - ageH / 48);
+  // Fresh items score highest, but trending items from the last weeks stay in the running.
+  const recency = Math.max(0, 1 - ageH / 48) * 1.5 + Math.max(0, 1 - ageH / (24 * 21)) * 0.8;
   const coverage = Math.min(c.items.length, 5) * 0.8;
   const hn = c.lead.hnPoints ? Math.min(Math.log10(c.lead.hnPoints), 3.2) : 0;
-  return c.lead.weight + (c.lead.official ? 1 : 0) + coverage + hn + recency * 1.5;
+  return c.lead.weight + (c.lead.official ? 1 : 0) + coverage + hn + recency;
 }
 
 export function removeAlreadyCovered(clusters: Cluster[]): Cluster[] {
@@ -106,7 +112,7 @@ export async function selectStories(items: NewsItem[]): Promise<Cluster[]> {
   const list = clusters
     .map(
       (c, i) =>
-        `[${i}] ${c.lead.title} — ${c.lead.source}${c.lead.official ? ' (official)' : ''}` +
+        `[${i}] ${c.lead.title} — ${c.lead.source}${c.lead.official ? ' (official)' : ''}, ${ageLabel(c.lead.publishedAt)}` +
         `${c.items.length > 1 ? `, covered by ${c.items.length} outlets` : ''}` +
         `${c.lead.hnPoints ? `, ${c.lead.hnPoints} HN points` : ''}` +
         `${c.lead.snippet ? ` :: ${c.lead.snippet.slice(0, 160)}` : ''}`,
@@ -119,11 +125,15 @@ export async function selectStories(items: NewsItem[]): Promise<Cluster[]> {
       {
         role: 'system',
         content:
-          `You choose the topic of today's video for "${channel.name}", a channel of practical AI tutorials for ${channel.audience}. ` +
-          `Each video teaches ONE new AI tool, feature, model, API or open-source project that viewers can actually use today, and shows them how. ` +
-          `From the candidate list, pick the ${n} best topics, best first. Judge by: (1) can a normal viewer or developer try it today (released, not just announced), ` +
-          `(2) does it let them do something useful they could not easily do before, (3) is it new and people are talking about it, (4) can it be explained step by step from public pages. ` +
-          `Reject: business/finance news, funding, lawsuits, policy debates, personal stories, research papers without usable code, opinion pieces, listicles, minor updates. ` +
+          `You choose the topic of today's video for "${channel.name}", a channel of practical "how to" AI videos for ${channel.audience}. ` +
+          `Every video shows, screen by screen, how to set up and use ONE new AI feature, app, connector, skill, plugin or tool, the way a friend would show it: ` +
+          `e.g. "Claude can now manage your Google Calendar — here is how to connect it in 1 minute", "this new GitHub skill lets ChatGPT/Claude do X — here is how to install and use it". ` +
+          `From the candidate list, pick the ${n} best topics, best first. Judge by: (1) a regular or power user can do it today, without writing code (a few copy-paste steps are fine); ` +
+          `(2) the result is useful or impressive in everyday work or life; (3) it can be SHOWN on screen in the product (settings, buttons, prompts, results) or on public pages; ` +
+          `(4) freshness: prefer items from the last day or two, but when nothing fresh is strong, a feature or project that is trending from the last weeks is better than a weak fresh one. ` +
+          `Strongly prefer features of ChatGPT, Claude, Gemini, Google/Microsoft apps, and popular GitHub skills/MCP servers/plugins. ` +
+          `Reject: business/finance news, funding, lawsuits, policy, research results, model benchmarks, developer-only APIs/SDKs, enterprise admin settings, hardware, opinion pieces, personal stories, minor fixes. ` +
+          (process.env.RECORD_WHERE === 'cloud' ? `TODAY ONLY: the recording bot is not signed in anywhere, so pick topics that can be fully shown on public web pages (GitHub projects, public web apps, docs) without an account. ` : '') +
           `Different outlets reporting the same launch are ONE topic: list them in sameStoryAs. ` +
           `Respond with JSON: {"picks":[{"index":number,"sameStoryAs":number[],"reason":string}]}`,
       },

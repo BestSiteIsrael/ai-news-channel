@@ -58,3 +58,48 @@ export type ThumbnailProps = {
 };
 
 export const FPS = 30;
+
+/** A stretch of the screen recording shown under one narration scene. */
+export type RecClip = {
+  video: string;
+  /** Seconds in the recording. */
+  from: number;
+  to: number;
+  /** Actions inside the clip (recording seconds), with the element box in recording pixels. */
+  events: { src: number; kind: 'click' | 'type' | 'hover' | 'scroll'; box?: Box; cue?: number }[];
+};
+
+export type WalkVisual =
+  | { kind: 'rec'; clip: RecClip }
+  | { kind: 'image'; file: string; width: number; height: number }
+  | { kind: 'card'; text: string; sub?: string }
+  | { kind: 'presenter'; video: string };
+
+export type WalkScene = {
+  role: 'hook' | 'intro' | 'step' | 'result' | 'tip' | 'outro';
+  title: string;
+  label?: string;
+  audio: string;
+  durationInFrames: number;
+  words: WordT[];
+  levels: number[];
+  visual: WalkVisual;
+};
+
+export type WalkthroughProps = {
+  channelName: string;
+  brand: Brand;
+  topic: string;
+  scenes: WalkScene[];
+};
+
+export type WalkShortProps = {
+  channelName: string;
+  brand: Brand;
+  hook: string;
+  audio: string;
+  durationInFrames: number;
+  words: WordT[];
+  levels: number[];
+  clip: RecClip;
+};

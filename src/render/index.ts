@@ -17,6 +17,7 @@ const toWords = (n: Narration): WordT[] => n.words.map((w) => ({ w: w.w, s: Math
 export function resolveVisual(v: Visual, captures: Capture[], fallbackText: string, phone = false): SceneVisual {
   if (v.kind === 'code') return v;
   if (v.kind === 'card') return { kind: 'card', text: v.text || fallbackText };
+  if (v.kind !== 'page') return { kind: 'card', text: fallbackText };
   const cap = captures.find((c) => c.pageId === v.pageId && c.ok) ?? captures.find((c) => c.ok);
   if (!cap) return { kind: 'card', text: fallbackText };
   const same = cap.pageId === v.pageId;
@@ -56,7 +57,7 @@ export function buildRenderProps(ep: Episode, narrations: Narration[], captures:
   const scenes: TutorialScene[] = s.scenes.map((sc) => {
     const n = get(sc.id);
     return {
-      role: sc.role,
+      role: sc.role as TutorialScene["role"],
       title: sc.title,
       label: sc.label || undefined,
       bullets: sc.bullets,

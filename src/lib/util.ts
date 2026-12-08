@@ -11,14 +11,14 @@ export const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const UA =
   'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36 ai-news-channel/1.0';
 
-export async function fetchText(url: string, timeoutMs = 15000): Promise<string> {
+export async function fetchText(url: string, timeoutMs = 15000, extraHeaders: Record<string, string> = {}): Promise<string> {
   const ctrl = new AbortController();
   const t = setTimeout(() => ctrl.abort(), timeoutMs);
   try {
     const res = await fetch(url, {
       signal: ctrl.signal,
       redirect: 'follow',
-      headers: { 'user-agent': UA, accept: 'text/html,application/xhtml+xml,application/xml,application/rss+xml,*/*' },
+      headers: { 'user-agent': UA, accept: 'text/html,application/xhtml+xml,application/xml,application/rss+xml,*/*', ...extraHeaders },
     });
     if (!res.ok) throw new Error(`HTTP ${res.status} for ${url}`);
     return await res.text();

@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import ffmpegPath from 'ffmpeg-static';
 import { chromium, type BrowserContext, type CDPSession, type Locator, type Page } from 'playwright';
@@ -43,6 +43,8 @@ type Frame = { file: string; ts: number };
 
 class Screencast {
   frames: Frame[] = [];
+  /** Wall time (ms) of the last painted frame: used to wait until the screen stops changing. */
+  lastFrameAt = Date.now();
   private cdp?: CDPSession;
   private n = 0;
   constructor(
@@ -58,6 +60,7 @@ class Screencast {
       const file = join(this.dir, `f${String(++this.n).padStart(6, '0')}.jpg`);
       writeFileSync(file, Buffer.from(f.data, 'base64'));
       this.frames.push({ file, ts: f.metadata.timestamp ?? Date.now() / 1000 });
+      this.lastFrameAt = Date.now();
       cdp.send('Page.screencastFrameAck', { sessionId: f.sessionId }).catch(() => {});
     });
     await cdp.send('Page.startScreencast', { format: 'jpeg', quality: 90, maxWidth: CSS_W * DPR, maxHeight: CSS_H * DPR, everyNthFrame: 1 });
@@ -73,6 +76,16 @@ class Screencast {
 
 /** Find the element a person would click for this label. */
 async function locate(page: Page, target: string): Promise<Locator | null> {
+  // Prefer the page's main content over headers/breadcrumbs that often repeat the same word.
+  const main = page.locator('main, [role="main"]').first();
+  if (await main.count().catch(() => 0)) {
+    const found = await locateIn(main, target);
+    if (found) return found;
+  }
+  return locateIn(page, target);
+}
+
+async function locateIn(page: Page | Locator, target: string): Promise<Locator | null> {
   const roles = ['button', 'link', 'menuitem', 'tab', 'option', 'checkbox', 'switch', 'radio', 'combobox', 'textbox', 'searchbox'] as const;
   const exactFirst = [
     ...roles.map((r) => page.getByRole(r, { name: target, exact: true })),
@@ -129,10 +142,16 @@ async function locateByVision(page: Page, target: string): Promise<Box | null> {
 
 const toVideo = (b: Box): Box => ({ x: Math.round(b.x * DPR), y: Math.round(b.y * DPR), w: Math.round(b.w * DPR), h: Math.round(b.h * DPR) });
 
+let screen: Screencast | undefined;
+
+/** Wait until the page has loaded and the screen has stopped changing (SPA navigations finish late). */
 async function settle(page: Page, extraMs = 0) {
+  await page.waitForTimeout(250);
   await page.waitForLoadState('domcontentloaded', { timeout: 15000 }).catch(() => {});
   await page.waitForLoadState('networkidle', { timeout: 6000 }).catch(() => {});
-  await page.waitForTimeout(700 + extraMs);
+  const until = Date.now() + 8000;
+  while (screen && Date.now() < until && Date.now() - screen.lastFrameAt < 700) await page.waitForTimeout(120);
+  await page.waitForTimeout(400 + extraMs);
 }
 
 async function rejectCookies(page: Page) {
@@ -173,6 +192,7 @@ export async function record(plan: RecPlan, opts: RecordOptions): Promise<Record
   await ctx.addInitScript('globalThis.__name = globalThis.__name || ((fn) => fn);');
 
   const cast = new Screencast(ctx, framesDir);
+  screen = cast;
   let page: Page = ctx.pages()[0] ?? (await ctx.newPage());
   const stack: Page[] = [];
   // Follow popups (sign-in / permission windows) and come back when they close.
@@ -245,6 +265,7 @@ export async function record(plan: RecPlan, opts: RecordOptions): Promise<Record
     steps: results,
   };
   writeFileSync(join(opts.outDir, 'recording.json'), JSON.stringify(rec, null, 2));
+  rmSync(framesDir, { recursive: true, force: true });
   return rec;
 }
 

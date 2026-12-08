@@ -17,6 +17,10 @@ export type ChannelConfig = {
   storiesPerEpisode: number;
   shortsPerEpisode: number;
   lookbackHours: number;
+  /** owner/name of the GitHub repo (recordings are exchanged through its releases). */
+  repo?: string;
+  /** How far back trending topics may come from when there is no strong fresh one. */
+  trendingDays?: number;
   maxCandidates: number;
   voice: {
     engines: ('gemini' | 'chatterbox' | 'kokoro')[];
@@ -63,6 +67,10 @@ export type SourcesConfig = {
   aiKeywords: string[];
   feeds: FeedConfig[];
   hackerNews: { enabled: boolean; minPoints: number; weight: number };
+  /** Official release-notes pages without feeds (split by date). */
+  changelogs?: { name: string; url: string; weight: number; product: string }[];
+  /** Trending GitHub repos (skills, MCP servers, plugins). */
+  github?: { queries: string[]; days: number; minStars: number; weight: number };
 };
 
 const envBool = (v: string | undefined): boolean | undefined =>

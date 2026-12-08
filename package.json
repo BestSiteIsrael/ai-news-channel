@@ -16,7 +16,9 @@
     "wix:setup": "tsx src/store/wix-setup.ts",
     "studio": "remotion studio remotion/index.ts",
     "typecheck": "tsc --noEmit",
-    "test": "tsx --test test/*.test.ts"
+    "test": "tsx --test test/*.test.ts",
+    "station": "tsx src/station/agent.ts",
+    "station:login": "tsx src/station/login.ts"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.2.8",

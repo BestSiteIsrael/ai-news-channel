@@ -130,3 +130,46 @@ test('researchedEnough ignores same-site pages of a blog post', async () => {
   const vendor = { url: 'https://openai.com/index/x', pages: [page('P1', 'https://openai.com/index/x', 'article'), page('P2', 'https://platform.openai.com/docs/x', 'docs')] } as never;
   assert.equal(researchedEnough(vendor), true);
 });
+
+test('walkthrough time map pins clicks to the words that say them', async () => {
+  const { timeMap, srcAt, outAt } = await import('../remotion/walk.ts');
+  // 10 s of recording, click at 6 s, narration 12 s saying the click at 8 s.
+  const pieces = timeMap(0, 10, 12, [{ out: 8, src: 6 }]);
+  assert.ok(Math.abs(srcAt(pieces, 8) - 6) < 0.05);
+  assert.ok(Math.abs((outAt(pieces, 6) ?? -1) - 8) < 0.1);
+  assert.ok(Math.abs(srcAt(pieces, 11.99) - 10) < 0.1);
+  // monotonic
+  let prev = -1;
+  for (let t = 0; t < 12; t += 0.25) {
+    const s = srcAt(pieces, t);
+    assert.ok(s >= prev - 1e-6);
+    prev = s;
+  }
+  // too much recording for the time -> fast forward, never beyond 2.5x
+  const fast = timeMap(0, 30, 6, []);
+  assert.ok(fast.every((p) => p.rate <= 2.5));
+  assert.ok(Math.abs(srcAt(fast, 5.99) - 30) < 0.1);
+});
+
+test('camera zooms toward the clicked element and stays inside the frame', async () => {
+  const { cameraAt, cursorAt } = await import('../remotion/walk.ts');
+  const ev = [{ t: 3, box: { x: 1800, y: 40, w: 80, h: 30 }, kind: 'click' as const }];
+  const far = cameraAt(ev, 0);
+  assert.equal(far.scale, 1);
+  const at = cameraAt(ev, 3);
+  assert.ok(at.scale > 1.3);
+  assert.ok(at.cx + 960 / at.scale <= 1920.01 && at.cy - 540 / at.scale >= -0.01);
+  const c = cursorAt(ev, 3);
+  assert.ok(Math.abs(c.x - 1840) < 1 && Math.abs(c.y - 55) < 1);
+  // vertical window: 1080x1080 view follows the element even at scale 1
+  const v = cameraAt(ev, 10, { w: 1080, h: 1080 });
+  assert.ok(v.cx > 1300);
+});
+
+test('cueTime finds when a phrase is spoken', async () => {
+  const { cueTime } = await import('../src/render/walk.ts');
+  const words = 'Now click your profile picture and open Settings'.split(' ').map((w, i) => ({ w, start: i * 0.5 }));
+  assert.equal(cueTime(words, 'your profile picture'), 1);
+  assert.equal(cueTime(words, 'open settings'), 3);
+  assert.equal(cueTime(words, 'something else entirely'), undefined);
+});
