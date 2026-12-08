@@ -1,0 +1,59 @@
+name: Lab — run an experiment script
+
+# Developer tool: runs one script from lab/ with the pipeline's secrets and network access,
+# and attaches everything it writes to lab-out/ to the "lab" release (assets are overwritten).
+on:
+  workflow_dispatch:
+    inputs:
+      script:
+        description: 'Command to run, e.g. "npx tsx lab/screens.ts https://..."'
+        required: true
+      browsers:
+        description: 'Install Playwright Chromium'
+        type: boolean
+        default: true
+      python:
+        description: 'Install Python requirements'
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+jobs:
+  lab:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - if: inputs.browsers
+        run: npx playwright install --with-deps chromium
+      - if: inputs.python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - if: inputs.python
+        run: pip install -r requirements.txt
+      - name: Run
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY || secrets.AINEWS }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir -p lab-out
+          set +e
+          bash -c "${{ inputs.script }}" 2>&1 | tee lab-out/log.txt
+          echo "exit=${PIPESTATUS[0]}" >> lab-out/log.txt
+      - name: Attach results to the lab release
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release view lab >/dev/null 2>&1 || gh release create lab --prerelease --title "Lab results" --notes "Experiment outputs (overwritten on every lab run)."
+          (cd lab-out && tar czf ../lab-out.tgz .)
+          gh release upload lab lab-out.tgz lab-out/log.txt --clobber
