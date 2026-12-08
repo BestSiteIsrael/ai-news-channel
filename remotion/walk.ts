@@ -106,7 +106,7 @@ export function zoomFor(box: Box): number {
  * `view` is the recording area visible at scale 1 (the whole 1920x1080 for the landscape video,
  * a 1080x1080 window for vertical shorts). Between actions the camera rests on the last thing used.
  */
-export function cameraAt(events: CamEvent[], t: number, view = { w: SRC_W, h: SRC_H }, zoomBoost = 1, restZoom = 1.18): { scale: number; cx: number; cy: number } {
+export function cameraAt(events: CamEvent[], t: number, view = { w: SRC_W, h: SRC_H }, zoomBoost = 1, restZoom = 1.3): { scale: number; cx: number; cy: number } {
   let wsum = 0;
   let cx = 0;
   let cy = 0;
