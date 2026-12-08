@@ -87,7 +87,7 @@ const smooth = (x: number) => {
 /** How strongly the camera is pulled to event e at time t (0..1). */
 function pull(e: CamEvent, t: number): number {
   const rise = 0.8;
-  const hold = e.hold ?? (e.kind === 'type' ? 2.6 : 1.6);
+  const hold = e.hold ?? (e.kind === 'type' ? 2.6 : e.kind === 'scroll' ? 2.4 : 1.6);
   const fall = 0.8;
   const start = e.t - 1.0;
   if (t < start || t > e.t + hold + fall) return 0;
@@ -106,7 +106,7 @@ export function zoomFor(box: Box): number {
  * `view` is the recording area visible at scale 1 (the whole 1920x1080 for the landscape video,
  * a 1080x1080 window for vertical shorts). Between actions the camera rests on the last thing used.
  */
-export function cameraAt(events: CamEvent[], t: number, view = { w: SRC_W, h: SRC_H }, zoomBoost = 1): { scale: number; cx: number; cy: number } {
+export function cameraAt(events: CamEvent[], t: number, view = { w: SRC_W, h: SRC_H }, zoomBoost = 1, restZoom = 1.18): { scale: number; cx: number; cy: number } {
   let wsum = 0;
   let cx = 0;
   let cy = 0;
@@ -125,12 +125,14 @@ export function cameraAt(events: CamEvent[], t: number, view = { w: SRC_W, h: SR
   }
   const prev = [...events].reverse().find((e) => e.t <= t) ?? events[0];
   const home = prev ? { x: prev.box.x + prev.box.w / 2, y: prev.box.y + prev.box.h / 2 } : { x: SRC_W / 2, y: SRC_H / 2 };
-  let scale = 1;
+  // Between actions the camera rests slightly zoomed in on the last thing used, like a human editor would.
+  const rest = events.length ? restZoom : 1;
+  let scale = rest;
   if (wsum > 0) {
     cx /= wsum;
     cy /= wsum;
     const k = Math.min(1, wmax);
-    scale = 1 + (z - 1) * k;
+    scale = rest + (Math.max(z, rest) - rest) * k;
     cx = home.x + (cx - home.x) * k;
     cy = home.y + (cy - home.y) * k;
   } else {

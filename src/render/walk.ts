@@ -34,9 +34,12 @@ export function cueTime(words: { w: string; start: number }[], cue: string): num
 export function clipFor(visual: { steps: string[]; cues?: Record<string, string> }, rec: Recording, words: { w: string; start: number }[]): RecClip | undefined {
   const steps = visual.steps.map((id) => rec.steps.find((s) => s.id === id)).filter((s): s is NonNullable<typeof s> => !!s && s.ok);
   if (!steps.length) return undefined;
+  // Start on the loaded page, not on the blank screen while it loads.
+  const first = steps[0];
+  const from = first.action === 'goto' ? Math.max(first.tStart, first.tEnd - 1.2) : first.tStart;
   return {
     video: 'recording.mp4',
-    from: Math.max(0, steps[0].tStart),
+    from: Math.max(0, from),
     to: Math.min(rec.duration, steps[steps.length - 1].tEnd),
     events: steps
       .filter((s) => s.action !== 'goto' && s.action !== 'wait')
