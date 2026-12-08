@@ -43,7 +43,8 @@
         "avoid": "lite|image|tts|embed|live|audio|thinking-exp",
         "extraBody": {
           "reasoning_effort": "low"
-        }
+        },
+        "vision": true
       },
       {
         "name": "groq",

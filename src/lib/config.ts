@@ -54,6 +54,8 @@ export type LlmProvider = {
   extraBody?: Record<string, unknown>;
   /** Set false for endpoints that reject response_format. */
   jsonMode?: boolean;
+  /** Accepts image inputs (used to find UI elements on screenshots). */
+  vision?: boolean;
 };
 
 export type FeedConfig = { name: string; url: string; weight: number; official: boolean; aiOnly: boolean };

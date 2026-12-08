@@ -9,7 +9,8 @@ import { log, sleep, warn } from './util.ts';
  * Model ids drift over time, so when none of the configured ids exist the
  * provider's /models list is searched with the `prefer` patterns.
  */
-export type ChatMessage = { role: 'system' | 'user' | 'assistant'; content: string };
+export type ContentPart = { type: 'text'; text: string } | { type: 'image_url'; image_url: { url: string } };
+export type ChatMessage = { role: 'system' | 'user' | 'assistant'; content: string | ContentPart[] };
 
 type Target = { provider: LlmProvider; key: string; model: string };
 
@@ -91,7 +92,7 @@ async function* targets(): AsyncGenerator<Target> {
   }
 }
 
-export async function chat(messages: ChatMessage[], opts: { json?: boolean; maxTokens?: number } = {}): Promise<string> {
+export async function chat(messages: ChatMessage[], opts: { json?: boolean; maxTokens?: number; vision?: boolean } = {}): Promise<string> {
   if (activeProviders().length === 0) {
     throw new Error('No LLM API key found. Set GEMINI_API_KEY (free at aistudio.google.com/apikey) or another provider key from config/channel.json.');
   }
@@ -100,6 +101,7 @@ export async function chat(messages: ChatMessage[], opts: { json?: boolean; maxT
   for await (const t of targets()) {
     const id = `${t.provider.name}/${t.model}`;
     if (tried.has(id)) continue;
+    if (opts.vision && !t.provider.vision) continue;
     tried.add(id);
     let json = opts.json ?? false;
     let extra = Boolean(t.provider.extraBody);
@@ -153,8 +155,8 @@ export function extractJson(text: string): unknown {
 }
 
 /** Ask for JSON, validate with zod, and give the model up to two chances to repair invalid output. */
-export async function chatJson<T>(messages: ChatMessage[], schema: z.ZodType<T>, maxTokens = 8000): Promise<T> {
-  let raw = await chat(messages, { json: true, maxTokens });
+export async function chatJson<T>(messages: ChatMessage[], schema: z.ZodType<T>, maxTokens = 8000, vision = false): Promise<T> {
+  let raw = await chat(messages, { json: true, maxTokens, vision });
   for (let attempt = 0; attempt < 3; attempt++) {
     try {
       return schema.parse(extractJson(raw));
@@ -170,7 +172,7 @@ export async function chatJson<T>(messages: ChatMessage[], schema: z.ZodType<T>,
             content: `Your JSON did not match the required schema. Error: ${String((e as Error).message).slice(0, 800)}\nReturn the complete corrected JSON only.`,
           },
         ],
-        { json: true, maxTokens },
+        { json: true, maxTokens, vision },
       );
     }
   }
