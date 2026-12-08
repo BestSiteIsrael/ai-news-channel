@@ -89,6 +89,11 @@
       "url": "https://simonwillison.net/2026/Dec/7/transcribe-2",
       "title": "Cohere Transcribe 2: Open-Weight Speech Recognition",
       "date": "2026-12-08"
+    },
+    {
+      "url": "https://github.com/liebridunin1973/meshmuse",
+      "title": "liebridunin1973/meshmuse: AI assistant and MCP bridge for Blender: chat with a local or cloud model that builds objects, materials and lights in your scene, and",
+      "date": "2026-12-08"
     }
   ]
 }
