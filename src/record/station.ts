@@ -1,6 +1,6 @@
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
 import ffmpegPath from 'ffmpeg-static';
 import { chromium, type BrowserContext, type CDPSession, type Locator, type Page } from 'playwright';
 import { z } from 'zod';
@@ -150,7 +150,7 @@ async function rejectCookies(page: Page) {
 }
 
 export async function record(plan: RecPlan, opts: RecordOptions): Promise<Recording> {
-  const framesDir = join(opts.outDir, 'frames');
+  const framesDir = resolve(opts.outDir, 'frames');
   mkdirSync(framesDir, { recursive: true });
 
   let ctx: BrowserContext;
