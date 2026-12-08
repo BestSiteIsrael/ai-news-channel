@@ -56,3 +56,15 @@ Cerebras (`CEREBRAS_API_KEY`) או OpenRouter (`OPENROUTER_API_KEY`). המערכ
 | `YOUTUBE_PRIVACY` | `public` / `unlisted` / `private` |
 
 שם הערוץ, צבעים, מספר סיפורים ומקורות: `config/channel.json` ו-`config/sources.json`.
+
+## תחנת ההקלטה (המחשב שלך, Windows)
+
+סרטונים שמראים מסכים בתוך Claude, ChatGPT או Google מוקלטים על המחשב שלך, בפרופיל Chrome נפרד עם חשבונות הבוט. נושאים ציבוריים (למשל פרויקטים ב-GitHub) מוקלטים בענן בלי התחנה.
+
+1. **חשבונות לבוט:** חשבון Gmail חדש, והרשמה איתו ל-claude.ai ול-chatgpt.com ("Continue with Google", תוכנית חינמית). כדאי להכניס ליומן ול-Drive של הבוט כמה פגישות ומסמכים לדוגמה, כדי שההדגמות ייראו אמיתיות.
+2. **טוקן ל-GitHub:** בכתובת https://github.com/settings/personal-access-tokens/new: בעלים BestSiteIsrael, רק המאגר ai-news-channel, והרשאות Contents ו-Actions ברמת Read and write.
+3. **התקנה:** ב-PowerShell במחשב:
+   `irm https://raw.githubusercontent.com/BestSiteIsrael/ai-news-channel/main/station/install.ps1 | iex`
+   מדביקים את הטוקן ואת מפתח Gemini. בסוף נפתח Chrome עם פרופיל הבוט: מתחברים לחשבון Google של הבוט, ל-Claude ול-ChatGPT, וסוגרים את החלון.
+
+מכאן התחנה בודקת כל רבע שעה אם יש פרק שמחכה להקלטה. כשיש, נפתח חלון Chrome לכמה דקות, הבוט מבצע את השלבים, ההקלטה עולה ל-GitHub וההפקה בענן מתחילה מעצמה. היומן נשמר ב-`station.log` בתיקיית הפרויקט.
