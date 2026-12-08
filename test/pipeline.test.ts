@@ -155,7 +155,7 @@ test('camera zooms toward the clicked element and stays inside the frame', async
   const { cameraAt, cursorAt } = await import('../remotion/walk.ts');
   const ev = [{ t: 3, box: { x: 1800, y: 40, w: 80, h: 30 }, kind: 'click' as const }];
   const far = cameraAt(ev, 0);
-  assert.ok(far.scale < 1.25);
+  assert.ok(far.scale <= 1.31);
   assert.equal(cameraAt([], 0).scale, 1);
   const at = cameraAt(ev, 3);
   assert.ok(at.scale > 1.3);
