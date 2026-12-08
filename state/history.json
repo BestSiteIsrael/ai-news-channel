@@ -74,6 +74,21 @@
       "url": "https://potluria.com/blog/local-models-are-good-enough-now",
       "title": "Local models are good enough now",
       "date": "2026-12-07"
+    },
+    {
+      "url": "https://cohere.com/blog/transcribe-2",
+      "title": "Cohere Transcribe 2: Open-Weight Speech Recognition",
+      "date": "2026-12-08"
+    },
+    {
+      "url": "https://techcrunch.com/2026/12/07/cohere-updates-its-open-source-transcription-model-launches-a-nano-version",
+      "title": "Cohere Transcribe 2: Open-Weight Speech Recognition",
+      "date": "2026-12-08"
+    },
+    {
+      "url": "https://simonwillison.net/2026/Dec/7/transcribe-2",
+      "title": "Cohere Transcribe 2: Open-Weight Speech Recognition",
+      "date": "2026-12-08"
     }
   ]
 }

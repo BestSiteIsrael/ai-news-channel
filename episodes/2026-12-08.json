@@ -1,0 +1,288 @@
+{
+  "id": "2026-12-08",
+  "date": "2026-12-08",
+  "status": "pending_approval",
+  "createdAt": "2026-12-08T00:05:28.322Z",
+  "updatedAt": "2026-12-08T00:05:28.322Z",
+  "stories": [
+    {
+      "id": "a309e17eedca",
+      "title": "Cohere Transcribe 2: Open-Weight Speech Recognition",
+      "url": "https://cohere.com/blog/transcribe-2",
+      "source": "Hacker News",
+      "publishedAt": "2026-12-07T19:49:54.000Z",
+      "relatedUrls": [
+        "https://techcrunch.com/2026/12/07/cohere-updates-its-open-source-transcription-model-launches-a-nano-version",
+        "https://simonwillison.net/2026/Dec/7/transcribe-2"
+      ],
+      "sourceText": "The next frontier in automatic speech recognition (ASR) is accuracy in real-world conditions — where people speak across languages, accents and variable acoustic environments.Today, we’re releasing Cohere Transcribe 2 and Transcribe 2 Nano, two open-weight models that set a new standard for transcription accuracy and efficiency.Transcribe 2 achieves the lowest word error rate (WER) of any open model across English and multilingual benchmarks, including evaluations of far-field audio, long-form transcription, accented English and code-switching. It also delivers best-in-class word-level timestamp accuracy.Transcribe 2 Nano matches the accuracy of the original Transcribe at just a quarter of its size, frequently matching or outperforming leading proprietary APIs.Both models deliver significant throughput improvements and introduce several features requested by our community and enterprise partners: best-in-class word-level timestamps, automatic language detection and configurable verbatim and clean transcription modes.Both models are released under Apache 2.0, with the flexibility to run them on-device, in your own cloud environment or through Cohere Model Vault.Try Transcribe 2 on your own audio in our Hugging Face Space or download the weights to run it yourself.Snapshot Model ID cohere-transcribe-2.0cohere-transcribe-2.0-nano Model size 2B (Transcribe 2)450M (Transcribe 2 Nano) Model architecture conformer-based encoder-decoder. New FastConformer variant (+RoPE, RMSNorm, SwiGLU) with GQA decoder Input audio waveform → log-Mel spectrogram Output transcribed text; timestamps Training objective supervised cross-entropy on output tokens; Bayes Risk CTC for timestamp prediction; trained from scratch Languages trained on 14 languages: European: English, French, German, Italian, Spanish, Portuguese, Greek, Dutch, Polish APAC: Chinese (Mandarin), Japanese, Korean, Vietnamese MENA: Arabic Automatic language detection Supported Verbatim / Clean mode Supported License Apache 2.0 PerformanceTranscribe 2 is now the highest-ranked open-weight model on the Hugging Face Open ASR Leaderboard, across both English and multilingual evaluation tracks. On the seven public English datasets, Transcribe 2 achieves a WER of 4.39% — a 1.87 percentage point reduction from the original Cohere Transcribe (03-2026) and 3.45 percentage points from open-source heavyweights like OpenAI Whisper large-v3. Across six European languages, it achieves a WER of 2.55%, even edging out MAI-Transcribe-2.Transcribe 2 Nano also manages to outperform commercial APIs including ElevenLabs Scribe v3 and Mistral Voxtral Mini Transcribe 3 on English, with a WER of 5.22%.Figure 1. Hugging Face Open ASR Leaderboard English (7-dataset average). Figures correct as of publication. Word error rate (%), lower is better.“Transcribe 2 is a huge leap forward in transcription. The jump in capability, accuracy, and speed makes this one of the most impressive model releases I’ve seen.”— Neil Chudleigh, Founder, Superwhisper Model Av. PT IT NL ES DE FR ElevenLabs Scribe v3 2.45 2.96 2.38 2.56 1.81 1.99 3.00 Cohere Transcribe 2 2.55 2.57 2.56 2.97 1.86 2.07 3.28 Mistral Voxtral Mini Transcribe 3 2.61 2.71 2.99 3.16 1.83 1.88 3.10 Microsoft MAI-Transcribe-2 2.79 2.92 2.59 3.14 2.22 2.42 3.42 Cohere Transcribe (03-2026) 3.62 3.91 3.20 4.67 2.59 3.18 4.18 NVIDIA Nemotron 3.5 Transcribe 3.65 4.22 3.89 4.29 2.45 3.07 3.97 Cohere Transcribe 2 Nano 3.77 3.83 3.69 4.09 2.66 3.42 4.92 OpenAI Whisper large-v3 4.50 4.21 4.68 5.03 2.92 4.02 6.15 Alibaba Qwen3-ASR-1.7B 4.98 4.67 5.77 6.88 3.21 4.04 5.34 Figure 2. Multilingual transcription accuracy. Hugging Face Open ASR Leaderboard for six European languages. Word error rate (%), lower is better.On FLEURS, Transcribe 2 averages 2.99% WER across 14 languages\n\nTranscribe | Cohere Skip to content Transcribe 2 is here: the most accurate open-weight speech recognition model. Now available in Nano. Learn more Products Products Solutions Solutions Resources Resources Blog Blog Research Research Company Company Sign in Request a demo Platform North Enterprise-ready AI for business Compass Intelligent search and discovery Model Vault Dedicated model inference platform North Capabilities Agents Automations Skills Libraries Models Command Generative language models Transcribe Speech recognition model North Small Translate Machine translation model Parse New Document parsing model Embed New Semantic representation model Rerank New Retrieval optimization model Models Overview Product Products Overview Total Cost of AI Ownership Pricing Featured North 2: Cohere&#x27;s latest platform update — with 15+ new features Deploy Private Deployments On-prem or isolated VPCs Security Protect your data at every stage See deployment options By Industry Financial Services Public Sector Technology Telecommunications Energy and Utilities Healthcare Life Sciences Manufacturing Featured Model Vault provides fully-isolated, performant inference with Saas simplicity Insights Customer Stories For Developers Developers Models Overview Docs Discord LLM University Connect Partners Events Webinars Merch Store Featured Ada finds the right ingredients for faster, more efficient AI agents Blog The latest news, launches, and insights Read more Cohere Expands Its Sovereign AI Platform with AISLE and cubic Cohere to acquire AISLE to advance cyber-resilient sovereign AI North 2: Enterprise AI without compromises Research Cohere Labs Cohere’s ML research lab Explorations Future(s) of Work How will AI change the way we work? Aya Models Multilingual AI at scale All Papers Initiatives Open Science Community Championing global, open science Catalyst Grants Supporting impactful ML endeavors Resources Blog Hugging Face Events Featured The future of work debate has an evidence problem About Careers Newsroom Products Solutions Resources Blog Research Company Sign in Request a demo Platform North Enterprise-ready AI for business Compass Intelligent search and discover",
+      "lowConfidence": false,
+      "reason": "Cohere released Transcribe 2, a new family of open-weight (Apache 2.0) speech-to-text models including a fast Nano variant. Developers can run it locally today for real-time transcription and speech cleaning.",
+      "pages": [
+        {
+          "id": "P1",
+          "url": "https://cohere.com/blog/transcribe-2",
+          "title": "Cohere Transcribe 2: Open-Weight Speech Recognition | Cohere",
+          "text": "The next frontier in automatic speech recognition (ASR) is accuracy in real-world conditions — where people speak across languages, accents and variable acoustic environments.Today, we’re releasing Cohere Transcribe 2 and Transcribe 2 Nano, two open-weight models that set a new standard for transcription accuracy and efficiency.Transcribe 2 achieves the lowest word error rate (WER) of any open model across English and multilingual benchmarks, including evaluations of far-field audio, long-form transcription, accented English and code-switching. It also delivers best-in-class word-level timestamp accuracy.Transcribe 2 Nano matches the accuracy of the original Transcribe at just a quarter of its size, frequently matching or outperforming leading proprietary APIs.Both models deliver significant throughput improvements and introduce several features requested by our community and enterprise partners: best-in-class word-level timestamps, automatic language detection and configurable verbatim and clean transcription modes.Both models are released under Apache 2.0, with the flexibility to run them on-device, in your own cloud environment or through Cohere Model Vault.Try Transcribe 2 on your own audio in our Hugging Face Space or download the weights to run it yourself.Snapshot Model ID cohere-transcribe-2.0cohere-transcribe-2.0-nano Model size 2B (Transcribe 2)450M (Transcribe 2 Nano) Model architecture conformer-based encoder-decoder. New FastConformer variant (+RoPE, RMSNorm, SwiGLU) with GQA decoder Input audio waveform → log-Mel spectrogram Output transcribed text; timestamps Training objective supervised cross-entropy on output tokens; Bayes Risk CTC for timestamp prediction; trained from scratch Languages trained on 14 languages: European: English, French, German, Italian, Spanish, Portuguese, Greek, Dutch, Polish APAC: Chinese (Mandarin), Japanese, Korean, Vietnamese MENA: Arabic Automatic language detection Supported Verbatim / Clean mode Supported License Apache 2.0 PerformanceTranscribe 2 is now the highest-ranked open-weight model on the Hugging Face Open ASR Leaderboard, across both English and multilingual evaluation tracks. On the seven public English datasets, Transcribe 2 achieves a WER of 4.39% — a 1.87 percentage point reduction from the original Cohere Transcribe (03-2026) and 3.45 percentage points from open-source heavyweights like OpenAI Whisper large-v3. Across six European languages, it achieves a WER of 2.55%, even edging out MAI-Transcribe-2.Transcribe 2 Nano also manages to outperform commercial APIs including ElevenLabs Scribe v3 and Mistral Voxtral Mini Transcribe 3 on English, with a WER of 5.22%.Figure 1. Hugging Face Open ASR Leaderboard English (7-dataset average). Figures correct as of publication. Word error rate (%), lower is better.“Transcribe 2 is a huge leap forward in transcription. The jump in capability, accuracy, and speed makes this one of the most impressive model releases I’ve seen.”— Neil Chudleigh, Founder, Superwhisper Model Av. PT IT NL ES DE FR ElevenLabs Scribe v3 2.45 2.96 2.38 2.56 1.81 1.99 3.00 Cohere Transcribe 2 2.55 2.57 2.56 2.97 1.86 2.07 3.28 Mistral Voxtral Mini Transcribe 3 2.61 2.71 2.99 3.16 1.83 1.88 3.10 Microsoft MAI-Transcribe-2 2.79 2.92 2.59 3.14 2.22 2.42 3.42 Cohere Transcribe (03-2026) 3.62 3.91 3.20 4.67 2.59 3.18 4.18 NVIDIA Nemotron 3.5 Transcribe 3.65 4.22 3.89 4.29 2.45 3.07 3.97 Cohere Transcribe 2 Nano 3.77 3.83 3.69 4.09 2.66 3.42 4.92 OpenAI Whisper large-v3 4.50 4.21 4.68 5.03 2.92 4.02 6.15 Alibaba Qwen3-ASR-1.7B 4.98 4.67 5.77 6.88 3.21 4.04 5.34 Figure 2. Multilingual transcription accuracy. Hugging Face Open ASR Leaderboard for six European languages. Word error rate (%), lower is better.On FLEURS, Transcribe 2 averages 2.99% WER across 14 languages",
+          "kind": "article"
+        },
+        {
+          "id": "P2",
+          "url": "https://cohere.com/transcribe",
+          "title": "Transcribe | Cohere",
+          "text": "Transcribe | Cohere Skip to content Transcribe 2 is here: the most accurate open-weight speech recognition model. Now available in Nano. Learn more Products Products Solutions Solutions Resources Resources Blog Blog Research Research Company Company Sign in Request a demo Platform North Enterprise-ready AI for business Compass Intelligent search and discovery Model Vault Dedicated model inference platform North Capabilities Agents Automations Skills Libraries Models Command Generative language models Transcribe Speech recognition model North Small Translate Machine translation model Parse New Document parsing model Embed New Semantic representation model Rerank New Retrieval optimization model Models Overview Product Products Overview Total Cost of AI Ownership Pricing Featured North 2: Cohere&#x27;s latest platform update — with 15+ new features Deploy Private Deployments On-prem or isolated VPCs Security Protect your data at every stage See deployment options By Industry Financial Services Public Sector Technology Telecommunications Energy and Utilities Healthcare Life Sciences Manufacturing Featured Model Vault provides fully-isolated, performant inference with Saas simplicity Insights Customer Stories For Developers Developers Models Overview Docs Discord LLM University Connect Partners Events Webinars Merch Store Featured Ada finds the right ingredients for faster, more efficient AI agents Blog The latest news, launches, and insights Read more Cohere Expands Its Sovereign AI Platform with AISLE and cubic Cohere to acquire AISLE to advance cyber-resilient sovereign AI North 2: Enterprise AI without compromises Research Cohere Labs Cohere’s ML research lab Explorations Future(s) of Work How will AI change the way we work? Aya Models Multilingual AI at scale All Papers Initiatives Open Science Community Championing global, open science Catalyst Grants Supporting impactful ML endeavors Resources Blog Hugging Face Events Featured The future of work debate has an evidence problem About Careers Newsroom Products Solutions Resources Blog Research Company Sign in Request a demo Platform North Enterprise-ready AI for business Compass Intelligent search and discovery Model Vault Dedicated model inference platform North Capabilities Agents Automations Skills Libraries Models Command Generative language models Transcribe Speech recognition model North Small Translate Machine translation model Parse New Document parsing model Embed New Semantic representation model Rerank New Retrieval optimization model Models Overview Product Products Overview Total Cost of AI Ownership Pricing Featured North 2: Cohere&#x27;s latest platform update — with 15+ new features Deploy Private Deployments On-prem or isolated VPCs Security Protect your data at every stage See deployment options By Industry Financial Services Public Sector Technology Telecommunications Energy and Utilities Healthcare Life Sciences Manufacturing Featured Model Vault provides fully-isolated, performant inference with Saas simplicity Insights Customer Stories For Developers Developers Models Overview Docs Discord LLM University Connect Partners Events Webinars Merch Store Featured Ada finds the right ingredients for faster, more efficient AI agents Blog The latest news, launches, and insights Read more Cohere Expands Its Sovereign AI Platform with AISLE and cubic Cohere to acquire AISLE to advance cyber-resilient sovereign AI North 2: Enterprise AI without compromises Research Cohere Labs Cohere’s ML research lab Explorations Future(s) of Work How will AI change the way we work? Aya Models Multilingual AI at scale All Papers Initiatives Open Science Community Championing global, open science Catalyst Grants Supporting impactful ML endeavors Resources Blog Hugging Face Events Feature",
+          "kind": "official"
+        },
+        {
+          "id": "P3",
+          "url": "https://docs.cohere.com/docs/transcribe",
+          "title": "Cohere Transcribe Speech Recognition Models | Cohere",
+          "text": "Cohere Transcribe models are dedicated audio-in, text-out, automatic speech recognition (ASR) models. They are released as open weights under the Apache 2.0 license and power the Audio Transcriptions endpoint. ModelDescriptionParametersTimestampsAutomatic language detectionEndpointscohere-transcribe-2.0Our most accurate speech recognition model, for high-accuracy transcription across 14 languages.2BWord-levelYesAudio Transcriptionscohere-transcribe-2.0-nanoA smaller, faster version of Cohere Transcribe 2 for edge devices and high-volume, cost-sensitive workloads.450MWord-levelYesAudio Transcriptionscohere-transcribe-03-2026Our first-generation transcription model.2BNoNoAudio Transcriptionscohere-transcribe-arabic-07-2026A fine-tune of Cohere Transcribe optimized for Arabic. See Cohere Transcribe Arabic.2BNoNoAudio Transcriptions Cohere Transcribe 2 Transcribe 2 is our latest speech recognition model family, available in two sizes. Both models share the same endpoint, request format, and features. cohere-transcribe-2.0: Highest transcription accuracy. Best for meeting, call, and media transcription, and for difficult audio such as noisy or far-field recordings, accented speech, and conversations that switch languages. cohere-transcribe-2.0-nano: At a quarter of the size, best for laptops, phones, and edge devices, and for high-throughput workloads where compute or memory is limited. Model details Transcribe 2Transcribe 2 NanoModel namecohere-transcribe-2.0cohere-transcribe-2.0-nanoParameters2B450MInputAudio waveformAudio waveformOutputText, with optional word-level timestampsText, with optional word-level timestampsLanguages coveredEnglish, French, German, Italian, Spanish, Portuguese, Greek, Dutch, Polish, Chinese (Mandarin), Japanese, Korean, Vietnamese, ArabicSame 14 languagesSupported file typesFLAC, MP3, MPEG, MPGA, OGG, WAVFLAC, MP3, MPEG, MPGA, OGG, WAVMaximum file size25MB25MBLicenseApache 2.0Apache 2.0Hugging FaceCohereLabs/cohere-transcribe-2.0CohereLabs/cohere-transcribe-2.0-nano New capabilities Word-level timestamps: Set response_format to verbose_json and timestamp_granularities[] to word to get the start and end time of each word. Timestamps come from the model itself, with no separate alignment model. Automatic language detection: Set language to auto and the model identifies the spoken language from the audio. In our evaluations, automatic detection changed word error rate (WER) by no more than 0.15 percentage points on any multilingual benchmark. You can still pass an ISO-639-1 code when you know the language. Verbatim or clean transcripts: Set transcript_mode to verbatim (the default) for an as-spoken transcript, or to clean for a transcript without disfluencies such as filler words and repetitions. No hallucinated text on silence: The models don’t generate text for silent sections of audio. For examples of each, see the Audio Transcription quickstart. Strengths Transcribe 2 is the most accurate open-weight speech recognition model we evaluated. Its accuracy holds up on real-world audio, including far-field and noisy recordings, long-form audio, accented English, and code-switching between languages. For Arabic, Transcribe 2 and Transcribe 2 Nano both outperform Cohere Transcribe Arabic, so you no longer need a dedicated model for Arabic audio. Transcribe 2 Nano is the most accurate open-weight model under one billion parameters that we evaluated on five of six benchmarks, and adds Arabic, Chinese, Japanese, Korean, and Vietnamese support that many small models lack. Benchmark (WER %, lower is better)Transcribe 2Transcribe 2 NanoCohere Transcribe (cohere-transcribe-03-2026)Hugging Face Open ASR Leaderboard, English (7 datasets)4.395.226.26FLEURS (14-language average)2.994.515.31Open Universal Arabic ASR Leaderboa",
+          "kind": "docs"
+        },
+        {
+          "id": "P4",
+          "url": "https://huggingface.co/CohereLabs/cohere-transcribe-2.0",
+          "title": "CohereLabs/cohere-transcribe-2.0 · Hugging Face",
+          "text": "Cohere Transcribe 2 is an open-weight 2B-parameter speech recognition (ASR) model for 14 languages, and the successor to cohere-transcribe-03-2026. It adds word-level timestamps, detects the spoken language, and can produce either verbatim (as spoken) or clean transcripts. It is also a forced aligner. Its smaller sibling, Cohere Transcribe 2 Nano, has 450M parameters and the same features. Developed by: Cohere and Cohere Labs. Name cohere-transcribe-2.0 Architecture Conformer-based encoder-decoder Input audio waveform → log-Mel spectrogram. Files and URLs are resampled to 16 kHz when loaded, and multi-channel audio is averaged to mono. Output transcribed text, with optional word-level timestamps Model size 2B Model a FastConformer encoder (with rotary position embeddings, QK normalization, SwiGLU and RMSNorm) extracts acoustic representations, and a lightweight Transformer decoder with grouped-query attention generates the tokens. Two small heads on the encoder time the words. Training objective supervised cross-entropy on output tokens, trained from scratch; Bayes-risk CTC and binary cross-entropy for the two timestamp heads Languages Trained on 14 languages: European: English, French, German, Italian, Spanish, Portuguese, Greek, Dutch, Polish APAC: Chinese (Mandarin), Japanese, Korean, Vietnamese MENA: Arabic Language detection automatic, or set the language Transcript modes verbatim (keeps fillers and repetitions) or clean License Apache 2.0 ✨Try Cohere Transcribe 2 and Cohere Transcribe 2 Nano in the demo✨ Usage Cohere Transcribe 2 is supported natively in transformers (requires Python 3.11+), the simplest way to run the model offline. For online serving or high-throughput batched offline inference, see Serving and high-throughput inference below. pip install \"transformers[torch,audio] @ git+https://github.com/huggingface/transformers\" Or in a fresh environment with uv (downloads Python 3.11 if not installed locally): uv venv --python=3.11 # or 3.12+ (requires Python 3.11+) source .venv/bin/activate uv pip install \"transformers[torch,audio] @ git+https://github.com/huggingface/transformers\" The model's code is on the main branch of transformers and will be in its next release. Quick Start from transformers import AutoModelForSpeechSeq2Seq, AutoProcessor model_id = \"CohereLabs/cohere-transcribe-2.0\" processor = AutoProcessor.from_pretrained(model_id) model = AutoModelForSpeechSeq2Seq.from_pretrained(model_id, device_map=\"auto\") audio = \"https://huggingface.co/datasets/hf-internal-testing/dummy-audio-samples/resolve/main/fleurs_en_us_test_0346.wav\" inputs = processor.apply_transcription_request(audio, language=\"en\").to(model.device, dtype=model.dtype) outputs = model.generate(**inputs) print(processor.decode(outputs, skip_special_tokens=True, audio_chunk_index=inputs[\"audio_chunk_index\"])[0]) # Their thermal behavior is not as steady as large caves on Earth that often maintain a fairly constant temperature, but is consistent with these being deep holes in the ground, said Glenn Cushing of the United States Geological Survey Astrogeology Team and of Northern Arizona University located in Flagstaff, Arizona. The audio can be a path, a URL or a 16 kHz mono array, or a list of them. Audio longer than 35 s is split automatically at quiet points and rejoined via audio_chunk_index. language is one of the 14 language codes (ar, de, el, en, es, fr, it, ja, ko, nl, pl, pt, vi, zh), or None to let the model detect it. Decoding is greedy unless you pass num_beams to generate. Word timestamps The model times the words at a 10 ms resolution, from the same encoder pass it transcribes with. Pass return_alignment_logits=True to generate, then align the transcripts with align_word_timestamps: from transformers import AutoModelForSpeechSeq2Seq, AutoProcessor model_id = \"CohereLabs/cohere-transcribe-2.0\" processor = AutoProcessor.from_pretrained(model_id) model = AutoModelForSpeechSeq2Seq.from_pretrained(model_id, device_map=\"auto\") audio = \"https://huggingface.co/datasets/hf-internal-testing/dummy-audio-samples/resolve/main/fleurs_en_us_test_0346.wav\" inputs = processor.apply_transcription_request(audio, language=\"en\").to(model.device, dtype=model.dtype) outputs = model.generate(**inputs, return_alignment_logits=True) transcripts = processor.decode(outputs.sequences, skip_special_tokens=True) timestamps = processor.align_word_timestamps( transcripts, outputs.alignment_logits, inputs[\"attention_mask\"], language=\"en\", audio_chunk_index=inputs[\"audio_chunk_index\"], ) for word in timestamps[0][\"chunks\"][:4]: print(word) # {'text': 'Their', 'timestamp': (0.98, 1.14)} # {'text': 'thermal', 'timestamp': (1.14, 1.58)} # {'text': 'behavior', 'timestamp': (1.58, 2.37)} # {'text': 'is', 'timestamp': (2.76, 2.92)} Times are in seconds. With return_word_timestamp_logits=True instead, you get timestamps at an 80 ms resolution, as the vLLM integration serves them. Chinese and Japanese are timed token by token, and the other languages word by word. Word timestamps need greedy or sampled decoding with one sequence per input. Forced alignment To time a transcript you already have, run the encoder without decoding: import torch from transformers import AutoModelForSpeechSeq2Seq, AutoProcessor model_id = \"CohereLabs/cohere-transcribe-2.0\" processor = AutoProcessor.from_pretrained(model_id) model = AutoModelForSpeechSeq2Seq.from_pretrained(model_id, device_map=\"auto\") audio = \"https://huggingface.co/datasets/hf-internal-testing/dummy-audio-samples/resolve/main/bcn_weather.mp3\" inputs = processor.apply_transcription_request(audio, language=\"en\").to(model.device, dtype=model.dtype) with torch.inference_mode(): encoder_outputs = model.model.encoder( inputs[\"input_features\"], attention_mask=inputs[\"attention_mask\"], output_hidden_states=True ) alignment_logits = model.get_alignment_logits(encoder_outputs, inputs[\"input_features\"], inputs[\"attention_mask\"]) text = \"Yesterday it was, uh, 35 degrees in Barcelona, but today the temperature will go go down to minus, uh, 20 degrees.\" timestamps = processor.align_word_timestamps( text, alignment_logits, inputs[\"attention_mask\"], language=\"en\", audio_chunk_index=inputs[\"audio_chunk_index\"], ) for word in timestamps[\"chunks\"][:4]: print(word) # {'text': 'Yesterday', 'timestamp': (0.93, 1.52)} # {'text': 'it', 'timestamp': (1.52, 1.62)} # {'text': 'was,', 'timestamp': (1.62, 2.0)} # {'text': 'uh,', 'timestamp': (2.0, 2.17)} The audio can be of any length, and the transcript should cover all of its speech. Words that can't be aligned, such as the end of a transcript that runs past the audio, are left out of chunks and listed in unaligned_words (with alignment_error explaining why). Use model.get_word_timestamp_logits(encoder_outputs) instead for 80 ms CTC-only alignment. Language detection and batches Pass a list of audio to transcribe a batch. With language=None, the model detects the language of each clip without outputting a language label. On clips of 4 s or longer,",
+          "kind": "repo"
+        },
+        {
+          "id": "P5",
+          "url": "https://cohere.com/parse",
+          "title": "Document Parsing for AI-Ready Enterprise Data | Cohere",
+          "text": "Document Parsing for AI-Ready Enterprise Data | Cohere Skip to content Transcribe 2 is here: the most accurate open-weight speech recognition model. Now available in Nano. Learn more Products Products Solutions Solutions Resources Resources Blog Blog Research Research Company Company Sign in Request a demo Platform North Enterprise-ready AI for business Compass Intelligent search and discovery Model Vault Dedicated model inference platform North Capabilities Agents Automations Skills Libraries Models Command Generative language models Transcribe Speech recognition model North Small Translate Machine translation model Parse New Document parsing model Embed New Semantic representation model Rerank New Retrieval optimization model Models Overview Product Products Overview Total Cost of AI Ownership Pricing Featured North 2: Cohere&#x27;s latest platform update — with 15+ new features Deploy Private Deployments On-prem or isolated VPCs Security Protect your data at every stage See deployment options By Industry Financial Services Public Sector Technology Telecommunications Energy and Utilities Healthcare Life Sciences Manufacturing Featured Model Vault provides fully-isolated, performant inference with Saas simplicity Insights Customer Stories For Developers Developers Models Overview Docs Discord LLM University Connect Partners Events Webinars Merch Store Featured Ada finds the right ingredients for faster, more efficient AI agents Blog The latest news, launches, and insights Read more Cohere Expands Its Sovereign AI Platform with AISLE and cubic Cohere to acquire AISLE to advance cyber-resilient sovereign AI North 2: Enterprise AI without compromises Research Cohere Labs Cohere’s ML research lab Explorations Future(s) of Work How will AI change the way we work? Aya Models Multilingual AI at scale All Papers Initiatives Open Science Community Championing global, open science Catalyst Grants Supporting impactful ML endeavors Resources Blog Hugging Face Events Featured The future of work debate has an evidence problem About Careers Newsroom Products Solutions Resources Blog Research Company Sign in Request a demo Platform North Enterprise-ready AI for business Compass Intelligent search and discovery Model Vault Dedicated model inference platform North Capabilities Agents Automations Skills Libraries Models Command Generative language models Transcribe Speech recognition model North Small Translate Machine translation model Parse New Document parsing model Embed New Semantic representation model Rerank New Retrieval optimization model Models Overview Product Products Overview Total Cost of AI Ownership Pricing Featured North 2: Cohere&#x27;s latest platform update — with 15+ new features Deploy Private Deployments On-prem or isolated VPCs Security Protect your data at every stage See deployment options By Industry Financial Services Public Sector Technology Telecommunications Energy and Utilities Healthcare Life Sciences Manufacturing Featured Model Vault provides fully-isolated, performant inference with Saas simplicity Insights Customer Stories For Developers Developers Models Overview Docs Discord LLM University Connect Partners Events Webinars Merch Store Featured Ada finds the right ingredients for faster, more efficient AI agents Blog The latest news, launches, and insights Read more Cohere Expands Its Sovereign AI Platform with AISLE and cubic Cohere to acquire AISLE to advance cyber-resilient sovereign AI North 2: Enterprise AI without compromises Research Cohere Labs Cohere’s ML research lab Explorations Future(s) of Work How will AI change the way we work? Aya Models Multilingual AI at scale All Papers Initiatives Open Science Community Championing global, open science Catalyst Grants Supporting impactful ML endeavors Resourc",
+          "kind": "docs"
+        },
+        {
+          "id": "P6",
+          "url": "https://docs.cohere.com",
+          "title": "Cohere Documentation | Cohere",
+          "text": "Guides and conceptsIn-depth guides on how to use our products and APIs.GET STARTEDAPI referenceIntegrate natural language processing and generation into your products with a few lines of code.GET STARTEDRelease notesKeep up with the latest releases and platform updates from Cohere.GET STARTEDCookbooksA collection of resources to help developers get up and running with Cohere.GET STARTEDEndpointsOur endpoints offer different ways to interact with our models and offer additional value on top of them/CHAT/EMBED/RERANKLLM UniversityJoin our learning hub to master Enterprise AI with expert-led courses and step-by-step guides",
+          "kind": "docs"
+        },
+        {
+          "id": "P7",
+          "url": "https://huggingface.co/docs",
+          "title": "Hugging Face - Documentation",
+          "text": "Hugging Face - Documentation Hugging Face Search models, datasets, users... Ctrl K Models Datasets Spaces Buckets Docs Enterprise Pricing More Website Tasks HuggingChat Collections Languages Organizations Community Blog Posts Daily Papers Hardware Learn Discord Forum GitHub Solutions Team & Enterprise Hugging Face PRO Enterprise Support Inference Providers Inference Endpoints Storage Buckets Log In Sign Up Documentation Guides, references, and API docs for the Hugging Face ecosystem. Search documentation Hub & Client Libraries Hub Host Git-based models, datasets, and Spaces on the HF Hub Hub Python Library Python client to interact with the Hugging Face Hub CLI Tools for agents and humans to interact with all the Hugging Face services Huggingface.js JavaScript libraries for Hugging Face with built-in TS types Tasks Explore demos, models, and datasets for any ML tasks Dataset viewer API for metadata, stats, and content of HF Hub datasets Deployment & Inference Inference Providers Call 200k+ models hosted by our 10+ Inference partners Inference Endpoints (dedicated) Deploy models on dedicated & fully managed infrastructure on HF Deploying on AWS Train/deploy models from Hugging Face to AWS with DLCs Text Embeddings Inference Serve embeddings models with TEI optimized toolkit Microsoft Azure Deploy Hugging Face models on Microsoft Azure Google Cloud Train and Deploy Hugging Face models on Google Cloud Core ML Libraries Transformers State-of-the-art AI models for PyTorch Diffusers State-of-the-art Diffusion models in PyTorch Datasets Access & share datasets for any ML tasks Transformers.js State-of-the-art ML running directly in your browser Tokenizers Fast tokenizers optimized for research & production timm State-of-the-art vision models: layers, optimizers, and utilities Sentence Transformers Embeddings, Retrieval, and Reranking Kernels Load and run compute kernels from the Hugging Face Hub Training & Optimization PEFT Parameter-efficient finetuning for large language models Accelerate Train PyTorch models with multi-GPU, TPU, mixed precision Optimum Optimize HF Transformers for faster training/inference AWS Trainium & Inferentia Train/deploy Transformers/Diffusers on AWS Google TPUs Train and Deploy models on Google TPUs via Optimum. TRL Train transformers LMs with reinforcement learning OpenEnv Create and deploy agentic RL execution environments Safetensors Safe way to store/distribute neural network weights Bitsandbytes Optimize and quantize models with bitsandbytes Lighteval All-in-one toolkit to evaluate LLMs across multiple backends Collaboration & Extras Gradio Build ML demos and web apps with a few lines of Python Trackio A lightweight, local-first, and free experiment tracking Python library smolagents Smol library to build great agents in Python LeRobot Making AI for Robotics more accessible with end-to-end learning Reachy Mini Open-source expressive robot SDK for hackers and AI builders Chat UI Open source chat frontend powering HuggingChat Leaderboards Create custom Leaderboards on Hugging Face Xet Xet Protocol Specification Community Blog Learn Discord Forum GitHub System theme Company TOS Privacy About Careers Website Models Datasets Spaces Pricing Docs",
+          "kind": "docs"
+        }
+      ]
+    }
+  ],
+  "script": {
+    "topic": "Cohere Transcribe 2",
+    "episodeTitle": "How to Run Cohere Transcribe 2 Locally in Python",
+    "description": "Learn how to use Cohere's open-weight Transcribe 2 and Transcribe 2 Nano speech-to-text models locally in Python with Hugging Face transformers. We walk through environment setup, text transcription, extracting 10-millisecond word timestamps, and performing forced alignment on existing scripts.",
+    "tags": [
+      "cohere",
+      "cohere transcribe 2",
+      "transcribe 2 nano",
+      "speech recognition",
+      "asr",
+      "python ai",
+      "transformers",
+      "open weight",
+      "word timestamps",
+      "forced alignment"
+    ],
+    "thumbnailText": "Run Transcribe 2 Locally",
+    "scenes": [
+      {
+        "id": "s1",
+        "role": "hook",
+        "title": "Local Speech Recognition",
+        "label": "",
+        "narration": "By the end of this video, you will be able to run Cohere Transcribe 2 and Transcribe 2 Nano locally in Python to transcribe audio across 14 languages, extract precise 10-millisecond word timestamps, and align existing text transcripts directly on your own hardware.",
+        "visual": {
+          "kind": "page",
+          "pageId": "P1",
+          "focus": "two open-weight models that set a new standard for transcription accuracy"
+        },
+        "bullets": []
+      },
+      {
+        "id": "s2",
+        "role": "what",
+        "title": "What is Transcribe 2?",
+        "label": "",
+        "narration": "Cohere Transcribe 2 is a new family of open-weight automatic speech recognition models released under the permissive Apache 2.0 license. It is designed for developers, research engineers, and enterprises building local or cloud speech applications. The flagship 2-billion parameter Transcribe 2 model achieves the lowest word error rate of any open model on the Hugging Face Open ASR Leaderboard with a 4.39 percent English error rate, outperforming OpenAI Whisper large-v3. Its compact 450-million parameter sibling, Transcribe 2 Nano, matches the accuracy of Cohere's original transcription model at one-quarter of the size, outperforming commercial APIs like ElevenLabs Scribe v3 on English benchmarks. Both models support 14 languages across European, APAC, and MENA regions.",
+        "visual": {
+          "kind": "page",
+          "pageId": "P3",
+          "focus": "cohere-transcribe-2.0: Highest transcription accuracy. Best for meeting, call, and media transcription"
+        },
+        "bullets": []
+      },
+      {
+        "id": "s3",
+        "role": "step",
+        "title": "Setup Environment",
+        "label": "Step 1",
+        "narration": "Step 1. Set up your Python environment. Transcribe 2 requires Python 3.11 or higher and the development build of Hugging Face transformers. You can set this up quickly using the uv package manager. Create a fresh virtual environment specifying Python 3.11, activate it, and install transformers with torch and audio dependencies directly from GitHub main. This ensures your local installation contains the newly added FastConformer encoder architecture, rotary position embeddings, and custom timestamp heads necessary to load the model checkpoint.",
+        "visual": {
+          "kind": "code",
+          "language": "bash",
+          "code": "uv venv --python=3.11\nsource .venv/bin/activate\nuv pip install \"transformers[torch,audio] @ git+https://github.com/huggingface/transformers\"",
+          "title": "Install Dependencies"
+        },
+        "bullets": []
+      },
+      {
+        "id": "s4",
+        "role": "step",
+        "title": "Load Model and Audio",
+        "label": "Step 2",
+        "narration": "Step 2. Load the model and process your audio input. In your Python script, import AutoModelForSpeechSeq2Seq and AutoProcessor from transformers. Set the model ID to CohereLabs/cohere-transcribe-2.0, or use CohereLabs/cohere-transcribe-2.0-nano for edge devices. Load the model with automatic device mapping. Your input audio can be a local file path, a web URL, or a raw 16 kilohertz mono array. Pass it to processor.apply_transcription_request with language set to your target ISO code or None for automatic language detection. The processor automatically resamples audio to 16 kilohertz and averages multi-channel inputs down to mono.",
+        "visual": {
+          "kind": "code",
+          "language": "python",
+          "code": "from transformers import AutoModelForSpeechSeq2Seq, AutoProcessor\n\nmodel_id = \"CohereLabs/cohere-transcribe-2.0\"\nprocessor = AutoProcessor.from_pretrained(model_id)\nmodel = AutoModelForSpeechSeq2Seq.from_pretrained(model_id, device_map=\"auto\")\n\naudio = \"https://huggingface.co/datasets/hf-internal-testing/dummy-audio-samples/resolve/main/fleurs_en_us_test_0346.wav\"\ninputs = processor.apply_transcription_request(audio, language=\"en\").to(model.device, dtype=model.dtype)",
+          "title": "Initialize Pipeline"
+        },
+        "bullets": []
+      },
+      {
+        "id": "s5",
+        "role": "step",
+        "title": "Generate Text Transcript",
+        "label": "Step 3",
+        "narration": "Step 3. Run model generation to transcribe the spoken words. Call model.generate passing your formatted input features. Then decode the model tokens using processor.decode with skip_special_tokens set to True and audio_chunk_index set to the input chunk index. If your audio file is longer than 35 seconds, the processor automatically splits the file at quiet points and rejoins the final transcript. Because Transcribe 2 is trained without generating text on silent sections, you will not get hallucinated text during background silence.",
+        "visual": {
+          "kind": "code",
+          "language": "python",
+          "code": "outputs = model.generate(**inputs)\ntranscript = processor.decode(\n    outputs,\n    skip_special_tokens=True,\n    audio_chunk_index=inputs[\"audio_chunk_index\"]\n)[0]\nprint(transcript)",
+          "title": "Generate Audio Text"
+        },
+        "bullets": []
+      },
+      {
+        "id": "s6",
+        "role": "step",
+        "title": "Extract Word Timestamps",
+        "label": "Step 4",
+        "narration": "Step 4. Extract 10-millisecond word timestamps directly from the model. Pass return_alignment_logits=True into model.generate. Next, take the sequence outputs and call processor.align_word_timestamps with the alignment logits and attention mask. The model returns word chunks containing each transcribed word along with its start and end times in seconds. Because the timestamp heads sit on the FastConformer encoder, you get high-precision word timing without running a separate alignment model like Wav2Vec2.",
+        "visual": {
+          "kind": "code",
+          "language": "python",
+          "code": "outputs = model.generate(**inputs, return_alignment_logits=True)\ntranscripts = processor.decode(outputs.sequences, skip_special_tokens=True)\ntimestamps = processor.align_word_timestamps(\n    transcripts,\n    outputs.alignment_logits,\n    inputs[\"attention_mask\"],\n    language=\"en\",\n    audio_chunk_index=inputs[\"audio_chunk_index\"],\n)\nfor word in timestamps[0][\"chunks\"][:4]:\n    print(word)",
+          "title": "Get Word Timestamps"
+        },
+        "bullets": []
+      },
+      {
+        "id": "s7",
+        "role": "step",
+        "title": "Perform Forced Alignment",
+        "label": "Step 5",
+        "narration": "Step 5. Align pre-existing text scripts to your audio files. If you already have a text transcript and only need timestamps, you can skip autoregressive text generation completely. Wrap your code in torch.inference_mode, pass input_features into model.model.encoder, and compute alignment logits with model.get_alignment_logits. Pass your written script text to processor.align_word_timestamps. Any words that cannot be matched to the audio waveform are separated into an unaligned_words list along with diagnostic alignment errors.",
+        "visual": {
+          "kind": "code",
+          "language": "python",
+          "code": "import torch\n\nwith torch.inference_mode():\n    encoder_outputs = model.model.encoder(\n        inputs[\"input_features\"],\n        attention_mask=inputs[\"attention_mask\"],\n        output_hidden_states=True\n    )\nalignment_logits = model.get_alignment_logits(encoder_outputs, inputs[\"input_features\"], inputs[\"attention_mask\"])\ntext = \"Yesterday it was, uh, 35 degrees in Barcelona...\"\ntimestamps = processor.align_word_timestamps(\n    text, alignment_logits, inputs[\"attention_mask\"], language=\"en\", audio_chunk_index=inputs[\"audio_chunk_index\"]\n)",
+          "title": "Forced Text Alignment"
+        },
+        "bullets": []
+      },
+      {
+        "id": "s8",
+        "role": "usecase",
+        "title": "Practical Usecases",
+        "label": "",
+        "narration": "Here are two practical ways to deploy Transcribe 2 in your projects. First, you can build on-device meeting and call assistants using Transcribe 2 Nano on laptops or edge devices. Because the 450-million parameter model runs locally, sensitive business audio never leaves the machine while achieving a 5.22 percent English word error rate. Second, video platform builders can generate automated closed captions with 10-millisecond word timestamps or quickly align provided movie transcripts to audio tracks without paying per-minute API fees.",
+        "visual": {
+          "kind": "page",
+          "pageId": "P3",
+          "focus": "cohere-transcribe-2.0-nano: At a quarter of the size, best for laptops, phones, and edge devices"
+        },
+        "bullets": [
+          "Private local meeting transcription",
+          "High-throughput edge audio processing",
+          "Automated subtitle generation and alignment"
+        ]
+      },
+      {
+        "id": "s9",
+        "role": "limits",
+        "title": "Model Limitations",
+        "label": "",
+        "narration": "Before deploying, keep these official model constraints in mind. Transcribe 2 is trained on 14 specific languages across European, APAC, and MENA families, including English, French, German, Italian, Spanish, Portuguese, Greek, Dutch, Polish, Chinese, Japanese, Korean, Vietnamese, and Arabic. Audio in other languages is not supported. Word timestamps require greedy or sampled decoding with one sequence per input. Additionally, if you choose to use Cohere's cloud Audio Transcriptions endpoint instead of self-hosting, audio files are capped at 25 megabytes.",
+        "visual": {
+          "kind": "page",
+          "pageId": "P3",
+          "focus": "word level timestampslanguages coveredenglish french german italian spanish portuguese greek dutch polish chinese mandarin japanese korean vietnamese"
+        },
+        "bullets": [
+          "Limited to 14 trained languages",
+          "Requires greedy decoding for timestamps",
+          "25MB cap on hosted endpoint"
+        ]
+      },
+      {
+        "id": "s10",
+        "role": "verdict",
+        "title": "The Verdict",
+        "label": "",
+        "narration": "Cohere Transcribe 2 sets a impressive benchmark for open-weight speech recognition. Developers who require peak accuracy on far-field audio, noisy recordings, or language switching should host the 2B model. If memory or compute is limited, Transcribe 2 Nano delivers outstanding performance at a fraction of the hardware requirements. Both are completely free under Apache 2.0.",
+        "visual": {
+          "kind": "page",
+          "pageId": "P1",
+          "focus": "Both models are released under Apache 2.0, with the flexibility to run them on-device"
+        },
+        "bullets": [
+          "Deploy 2B model for high accuracy",
+          "Deploy Nano for low memory usage",
+          "Permissive Apache 2.0 open-weight license"
+        ]
+      },
+      {
+        "id": "s11",
+        "role": "outro",
+        "title": "Wrap Up",
+        "label": "",
+        "narration": "Subscribe to The AI Signal for a new practical AI tutorial every day, and start building local speech applications with Cohere Transcribe 2 today.",
+        "visual": {
+          "kind": "card",
+          "text": "Subscribe to The AI Signal for daily practical AI tutorials"
+        },
+        "bullets": []
+      }
+    ],
+    "shorts": [
+      {
+        "id": "t1",
+        "title": "Cohere Transcribe 2 Beats Whisper",
+        "hook": "Cohere Transcribe 2 is now open-weight.",
+        "narration": "Cohere Transcribe 2 is now open-weight. Cohere just released Transcribe 2 and Transcribe 2 Nano under the Apache 2.0 license. Transcribe 2 ranks top on the Hugging Face Open ASR Leaderboard with a 4.39 percent English word error rate, beating OpenAI Whisper large-v3. The 450M Nano model matches older flagship models at a quarter of the size. You can run both models locally in Python using Hugging Face transformers. They automatically detect spoken language, handle silent sections without hallucinations, and process 14 languages. Follow for a new AI tool every day.",
+        "visual": {
+          "kind": "page",
+          "pageId": "P1",
+          "focus": "Transcribe 2 is now the highest-ranked open-weight model on the Hugging Face Open ASR Leaderboard"
+        },
+        "tips": [
+          "Beats Whisper large-v3 WER",
+          "Apache 2.0 open license",
+          "Runs locally in Python"
+        ]
+      },
+      {
+        "id": "t2",
+        "title": "Get 10ms Word Timestamps",
+        "hook": "Extract 10 millisecond word timestamps in Python.",
+        "narration": "Extract 10 millisecond word timestamps in Python. Cohere Transcribe 2 includes built-in timestamp heads inside its FastConformer encoder, giving you exact start and end times for every spoken word. In Hugging Face transformers, set return_alignment_logits to True when calling generate. Then call processor.align_word_timestamps to get 10-millisecond precision timestamps without running a separate alignment model. You can even bypass text generation completely to align existing transcripts against audio tracks. Follow for a new AI tool every day.",
+        "visual": {
+          "kind": "page",
+          "pageId": "P4",
+          "focus": "The model times the words at a 10 ms resolution"
+        },
+        "tips": [
+          "10ms timestamp accuracy",
+          "No separate aligner model",
+          "Forced text alignment"
+        ]
+      }
+    ]
+  },
+  "factCheck": []
+}
