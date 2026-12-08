@@ -1,9 +1,9 @@
 {
   "id": "2026-12-08-2",
   "date": "2026-12-08",
-  "status": "awaiting_recording",
+  "status": "pending_approval",
   "createdAt": "2026-12-08T08:52:28.150Z",
-  "updatedAt": "2026-12-08T08:52:28.150Z",
+  "updatedAt": "2026-12-08T09:01:31.966Z",
   "stories": [
     {
       "id": "d930445f967b",
@@ -96,20 +96,186 @@
     "episodeTitle": "How to Build 3D Scenes in Blender with AI & MCP",
     "description": "Learn how MeshMuse connects Blender to AI models via MCP to build 3D objects, materials, and lighting automatically from text prompts. Explore installation, viewport chat features, and setup guide on GitHub.",
     "tags": [
-      "Blender AI",
+      "Blender",
+      "AI",
+      "MCP",
       "MeshMuse",
-      "Blender MCP",
-      "Model Context Protocol",
-      "AI 3D Modeling",
-      "3D Scene Generator",
-      "Blender Addons",
-      "AI Assistants",
-      "ChatGPT Blender",
-      "Claude MCP"
+      "3D Modeling",
+      "ChatGPT",
+      "Claude"
     ],
-    "thumbnailText": "AI Assistant for Blender",
-    "scenes": [],
-    "shorts": []
+    "thumbnailText": "Blender AI Bridge",
+    "scenes": [
+      {
+        "id": "s1",
+        "role": "hook",
+        "title": "Hook",
+        "narration": "From today, you can build full 3D scenes in Blender just by chatting with an AI assistant. Here is how to set up MeshMuse on GitHub in two minutes.",
+        "visual": {
+          "kind": "rec",
+          "steps": [
+            "r6"
+          ],
+          "cues": {
+            "r6": "Releases"
+          }
+        }
+      },
+      {
+        "id": "s2",
+        "role": "intro",
+        "title": "Intro",
+        "narration": "MeshMuse is an open-source Blender extension and MCP bridge. It lets local or cloud AI models directly construct objects, assign materials, and configure lighting inside your 3D viewport.",
+        "visual": {
+          "kind": "rec",
+          "steps": [
+            "r1"
+          ],
+          "cues": {}
+        }
+      },
+      {
+        "id": "s3",
+        "role": "step",
+        "title": "Review installation steps",
+        "label": "Step 1",
+        "narration": "Scroll down the main repository page to inspect the installation workflow. You simply download the zip bundle and load it directly into Blender's extension manager.",
+        "visual": {
+          "kind": "rec",
+          "steps": [
+            "r2"
+          ],
+          "cues": {
+            "r2": "Scroll down"
+          }
+        }
+      },
+      {
+        "id": "s4",
+        "role": "step",
+        "title": "Explore features & MCP",
+        "label": "Step 2",
+        "narration": "Scroll further to view key capabilities. MeshMuse runs a built-in MCP server, enabling external tools like Claude Desktop or Cursor to drive your Blender scene seamlessly.",
+        "visual": {
+          "kind": "rec",
+          "steps": [
+            "r3",
+            "r4"
+          ],
+          "cues": {
+            "r3": "key features",
+            "r4": "MCP server"
+          }
+        }
+      },
+      {
+        "id": "s5",
+        "role": "step",
+        "title": "Check workflow & download",
+        "label": "Step 3",
+        "narration": "Scroll to review the prompt setup guide, then click Releases on the right sidebar to locate the latest executable release assets.",
+        "visual": {
+          "kind": "rec",
+          "steps": [
+            "r5",
+            "r6"
+          ],
+          "cues": {
+            "r5": "initial scene creation workflow",
+            "r6": "Click Releases"
+          }
+        }
+      },
+      {
+        "id": "s6",
+        "role": "result",
+        "title": "Result",
+        "narration": "Once configured, typing a prompt like 'Add a desk with a lamp on the right' generates actual editable Blender meshes, node materials, and lights step by step, with full undo checkpoints.",
+        "visual": {
+          "kind": "rec",
+          "steps": [
+            "r5"
+          ],
+          "cues": {}
+        }
+      },
+      {
+        "id": "s7",
+        "role": "tip",
+        "title": "Pro Tip",
+        "narration": "Always keep Blender open when using external MCP clients, as the AI requires active viewport access to read scene context.",
+        "visual": {
+          "kind": "card",
+          "text": "Keep Blender Open for MCP"
+        }
+      },
+      {
+        "id": "s8",
+        "role": "outro",
+        "title": "Outro",
+        "narration": "That is how you control Blender with AI using MeshMuse. Follow for a new AI how-to every day!",
+        "visual": {
+          "kind": "card",
+          "text": "Blender AI with MeshMuse"
+        }
+      }
+    ],
+    "shorts": [
+      {
+        "id": "t1",
+        "title": "Control Blender with AI Models via MCP",
+        "hook": "You can now build 3D scenes in Blender automatically using AI and MCP!",
+        "narration": "You can now build 3D scenes in Blender automatically using AI and MCP! Open the MeshMuse GitHub page and scroll down to the release setup. MeshMuse adds a viewport chat panel and an integrated MCP server to Blender. Click Releases to grab the zip file. Now you can type simple text prompts to generate meshes, materials, and studio lights in seconds.",
+        "visual": {
+          "kind": "rec",
+          "steps": [
+            "r1",
+            "r2",
+            "r4",
+            "r6"
+          ],
+          "cues": {
+            "r1": "MeshMuse GitHub page",
+            "r2": "scroll down",
+            "r4": "MCP server",
+            "r6": "Click Releases"
+          }
+        },
+        "tips": []
+      },
+      {
+        "id": "t2",
+        "title": "Turn Text into 3D Scenes in Blender",
+        "hook": "Stop doing dozens of tedious clicks in Blender—let AI build your scenes!",
+        "narration": "Stop doing dozens of tedious clicks in Blender—let AI build your scenes! MeshMuse brings local and cloud LLMs directly inside your 3D viewport. Scroll down the README to see how it manages step-by-step scene creation with auto checkpoints. Head over to Releases and download the extension to transform text prompts into full 3D environments.",
+        "visual": {
+          "kind": "rec",
+          "steps": [
+            "r1",
+            "r3",
+            "r5",
+            "r6"
+          ],
+          "cues": {
+            "r1": "Blender",
+            "r3": "README",
+            "r5": "scene creation",
+            "r6": "Releases"
+          }
+        },
+        "tips": []
+      }
+    ]
   },
-  "factCheck": []
+  "factCheck": [],
+  "recordedAt": "2026-12-08T08:54:51.958Z",
+  "outputs": {
+    "longVideo": "/home/runner/work/ai-news-channel/ai-news-channel/out/2026-12-08-2/2026-12-08-2-tutorial.mp4",
+    "shorts": [
+      "/home/runner/work/ai-news-channel/ai-news-channel/out/2026-12-08-2/2026-12-08-2-short-1.mp4",
+      "/home/runner/work/ai-news-channel/ai-news-channel/out/2026-12-08-2/2026-12-08-2-short-2.mp4"
+    ],
+    "thumbnail": "/home/runner/work/ai-news-channel/ai-news-channel/out/2026-12-08-2/2026-12-08-2-thumbnail.jpg",
+    "releaseUrl": "https://github.com/BestSiteIsrael/ai-news-channel/releases/tag/preview-2026-12-08-2"
+  }
 }
