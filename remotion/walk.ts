@@ -19,6 +19,9 @@ export type Piece = { outStart: number; outEnd: number; srcStart: number; rate: 
  * Between anchors the recording plays at a rate between `minRate` and `maxRate`; extra scene
  * time becomes a pause right after the previous action (the screen holds while the voice explains).
  */
+/** Slowest playback used instead of freezing the screen (scrolls and page loads still read naturally). */
+export const MIN_RATE = 0.45;
+
 export function timeMap(clipFrom: number, clipTo: number, duration: number, anchors: Knot[], maxRate = 2.5): Piece[] {
   const knots: Knot[] = [{ out: 0, src: clipFrom }];
   const sorted = anchors
@@ -45,16 +48,19 @@ export function timeMap(clipFrom: number, clipTo: number, duration: number, anch
     } else if (srcSpan / outSpan >= 1) {
       pieces.push({ outStart: a.out, outEnd: b.out, srcStart: a.src, rate: srcSpan / outSpan });
     } else if (i + 2 === knots.length) {
-      // Last stretch with time to spare: play it at 1x, then hold the final screen while the voice finishes.
-      const playOut = srcSpan;
-      if (playOut > 0.03) pieces.push({ outStart: a.out, outEnd: a.out + playOut, srcStart: a.src, rate: 1 });
-      pieces.push({ outStart: a.out + playOut, outEnd: b.out, srcStart: b.src - 0.001, rate: 0 });
+      // Last stretch with time to spare: play it slowed down (never below MIN_RATE) so the screen keeps
+      // moving while the voice finishes; hold the final screen only for what is left after that.
+      const rate = Math.max(MIN_RATE, srcSpan / outSpan);
+      const playOut = srcSpan / rate;
+      if (playOut > 0.03) pieces.push({ outStart: a.out, outEnd: a.out + playOut, srcStart: a.src, rate });
+      if (b.out - (a.out + playOut) > 0.001) pieces.push({ outStart: a.out + playOut, outEnd: b.out, srcStart: b.src - 0.001, rate: 0 });
     } else {
-      // Before an action with time to spare: hold the screen while the voice explains, then play
-      // into the action at 1x so the click lands exactly on its words.
-      const holdEnd = b.out - srcSpan;
-      pieces.push({ outStart: a.out, outEnd: holdEnd, srcStart: a.src, rate: 0 });
-      if (srcSpan > 0.03) pieces.push({ outStart: holdEnd, outEnd: b.out, srcStart: a.src, rate: 1 });
+      // Before an action with time to spare: play into the action slowed down (never below MIN_RATE)
+      // so the click lands exactly on its words; hold the screen first only for what is left.
+      const rate = Math.max(MIN_RATE, srcSpan / outSpan);
+      const holdEnd = b.out - srcSpan / rate;
+      if (holdEnd - a.out > 0.001) pieces.push({ outStart: a.out, outEnd: holdEnd, srcStart: a.src, rate: 0 });
+      if (srcSpan > 0.03) pieces.push({ outStart: holdEnd, outEnd: b.out, srcStart: a.src, rate });
     }
   }
   return pieces;

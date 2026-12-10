@@ -69,7 +69,7 @@ export function foreignOnFrame(words: OcrWord[]): ForeignWord[] {
   return foreignCandidates(words).map((x) => x.f);
 }
 
-function foreignCandidates(words: OcrWord[]): { w: OcrWord; f: ForeignWord }[] {
+function foreignCandidates(words: OcrWord[], keep: (w: OcrWord) => boolean = () => true): { w: OcrWord; f: ForeignWord }[] {
   const cand = words
     .map((w) => ({ w, f: foreignWords(w.text.replace(BIDI, ''))[0] }))
     .filter((x) => x.f && x.w.conf >= MIN_CONF)
@@ -77,7 +77,8 @@ function foreignCandidates(words: OcrWord[]): { w: OcrWord; f: ForeignWord }[] {
     .filter((x) => x.letters >= 3)
     // Shape: real letters are at least ~8 px tall and ~0.35x as wide as tall each; slivers and dots
     // that OCR spells as a word are not text.
-    .filter((x) => x.w.h >= 8 && x.w.w >= x.letters * 0.35 * x.w.h);
+    .filter((x) => x.w.h >= 8 && x.w.w >= x.letters * 0.35 * x.w.h)
+    .filter((x) => keep(x.w));
   const strong = cand.some((x) => x.letters >= 4 && x.w.conf >= 85);
   return cand.length >= 2 || strong ? cand.map((x) => ({ w: x.w, f: x.f! })) : [];
 }
@@ -89,6 +90,35 @@ function foreignCandidates(words: OcrWord[]): { w: OcrWord; f: ForeignWord }[] {
  */
 /** Confidence a flagged word must reach again on its own enlarged crop. */
 const CONFIRM_CONF = 80;
+
+/** Mean grey level of a strip of the image (0-255), or undefined when it falls outside. */
+function stripMean(image: string, x: number, y: number, w: number, h: number): number | undefined {
+  if (y < 0 || w < 2 || h < 1) return undefined;
+  try {
+    const raw = execFileSync(FF, ['-v', 'error', '-i', image, '-vf', `crop=${Math.round(w)}:${Math.round(h)}:${Math.round(x)}:${Math.round(y)},format=gray`, '-f', 'rawvideo', '-'], { maxBuffer: 1 << 20 });
+    if (!raw.length) return undefined;
+    let sum = 0;
+    for (const v of raw) sum += v;
+    return sum / raw.length;
+  } catch {
+    return undefined;
+  }
+}
+
+/**
+ * A line cut off by a sticky header (or the screen edge) while scrolling: its letters sit right on the
+ * boundary between two differently coloured regions, so the thin strip just above the word does not
+ * match the strip just below it. Real text has the same background above and below.
+ */
+export function cutOffLine(image: string, w: OcrWord): boolean {
+  const band = 3;
+  const above = stripMean(image, w.x, w.y - band - 1, w.w, band);
+  const below = stripMean(image, w.x, w.y + w.h + 1, w.w, band);
+  if (above === undefined || below === undefined) return true; // touches the frame edge: cut off
+  return Math.abs(above - below) > CUT_DIFF;
+}
+/** Grey-level difference (0-255) between the strips above and below a word that marks a cut-off line. */
+const CUT_DIFF = 10;
 
 async function confirmForeign(image: string, cands: { w: OcrWord; f: ForeignWord }[]): Promise<boolean> {
   const dir = path.join(path.dirname(image), '.confirm');
@@ -116,7 +146,7 @@ async function confirmForeign(image: string, cands: { w: OcrWord; f: ForeignWord
 /** Confident non-Latin words and e-mail addresses on one image. */
 export async function scanImage(image: string): Promise<{ foreign: ForeignWord[]; emails: number; words: OcrWord[] }> {
   const words = await ocrWords(image);
-  const cands = foreignCandidates(words);
+  const cands = foreignCandidates(words, (w) => !cutOffLine(image, w));
   const foreign = cands.length && (await confirmForeign(image, cands)) ? cands.map((x) => x.f) : [];
   const emails = (words.map((w) => w.text).join(' ').match(EMAIL) ?? []).length;
   return { foreign, emails, words };

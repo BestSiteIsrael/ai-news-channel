@@ -5,13 +5,15 @@ import { outAt, planClip } from '../../remotion/walk.ts';
 import type { EditData, EditOutput } from '../render/walk.ts';
 import { closeOcr, extractFrames, ocrWords, sampleTimes, scanVideo } from './ocr.ts';
 import { describeForeign, EMAIL, foreignWords } from './text.ts';
+import { MAX_STILL_SECONDS, stillStretches } from './stills.ts';
 
 /**
  * The last gate before an export is marked ready (no model calls):
  *  - every text the edit puts on screen (captions, titles, chips, headline, cards) is English;
  *  - the finished video, read back with local OCR every second and around every scene change and
  *    action, shows no foreign text and no e-mail address (account or demo content included);
- *  - portrait outputs: at each action the control / result text is readable at phone size.
+ *  - portrait outputs: at each action the control / result text is readable at phone size;
+ *  - the recorded screen never stands still for long (shorts <= 5 s, tutorials <= 12 s).
  * Any foreign word in a final export is a failure.
  */
 
@@ -28,6 +30,8 @@ export type OutputCheck = {
   framesRead: number;
   foreignFrames: { t: number; words: string }[];
   emailFrames: number[];
+  /** Longest stretches where the recorded screen did not change (seconds). */
+  stills?: { longest: number; limit: number; at: string[] };
   textIssues: string[];
   phone?: { moments: number; readable: number; unreadable: { t: number; label: string; textPx: number; found: boolean }[] };
   ok: boolean;
@@ -130,7 +134,10 @@ export async function checkOutput(o: EditOutput, file: string, workDir: string, 
   const emailFrames = scan.findings.filter((f) => f.emails).map((f) => f.t);
   // Readability: a few borderline frames are tolerated, a pattern is not.
   const phoneOk = !phone || phone.readable >= Math.ceil(phone.moments * 0.8);
-  return { name: o.name, file, framesRead: scan.frames, foreignFrames, emailFrames, textIssues: issues, phone, ok: !foreignFrames.length && !emailFrames.length && !issues.length && phoneOk };
+  const st = stillStretches(file, o.height > o.width);
+  const limit = o.name.startsWith('short') ? MAX_STILL_SECONDS.short : MAX_STILL_SECONDS.tutorial;
+  const stills = { longest: Math.round((st[0]?.seconds ?? 0) * 10) / 10, limit, at: st.filter((x) => x.seconds > limit).map((x) => `${x.start.toFixed(1)}-${x.end.toFixed(1)}s`) };
+  return { name: o.name, file, framesRead: scan.frames, foreignFrames, emailFrames, textIssues: issues, phone, stills, ok: !foreignFrames.length && !emailFrames.length && !issues.length && phoneOk && stills.longest <= limit };
 }
 
 export type ExportGate = { checkedAt: string; ready: boolean; outputs: OutputCheck[] };

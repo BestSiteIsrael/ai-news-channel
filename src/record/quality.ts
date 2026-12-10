@@ -43,6 +43,7 @@ export function planQuality(plan: RecPlan): string[] {
   if (longest > 3) problems.push(`${longest} scrolls in a row (reading, not doing)`);
   const lastAct = steps.map((s) => INTERACTIONS.has(s.action)).lastIndexOf(true);
   if (lastAct >= 0 && lastAct < steps.length / 2) problems.push('the last action comes early; the rest only reads the page');
+  if (lastAct >= 0 && !steps.slice(lastAct + 1).some((s) => s.action === 'look' || s.action === 'scroll')) problems.push('ends on an action without showing its result (add a look/scroll at the end)');
   return problems;
 }
 
@@ -76,11 +77,13 @@ export function recordingQuality(rec: Recording, recDir: string, plan: RecPlan):
   if (err) problems.push(`outcome is an error screen (${err})`);
   const ok = rec.steps.filter((s) => s.ok && s.shot && existsSync(path.join(recDir, s.shot)));
   const shots = ok.map((s) => path.join(recDir, s.shot));
-  // Each action must change the screen (typing may change little, so it is not judged here).
+  const act = (s: (typeof ok)[number]) => (s.actShot && existsSync(path.join(recDir, s.actShot)) ? path.join(recDir, s.actShot) : path.join(recDir, s.shot));
+  // Each action must change the screen (typing may change little, so it is not judged here): the
+  // screen right after it against the screen just before it (the previous step's end).
   for (let i = 1; i < ok.length; i++) {
     const s = ok[i];
     if (!['click', 'press', 'goto', 'scroll'].includes(s.action)) continue;
-    const db = screenSimilarity(shots[i - 1], shots[i]);
+    const db = screenSimilarity(shots[i - 1], act(s));
     if (db >= SAME_SCREEN_DB) problems.push(`${s.id} ${s.action} ${s.target ?? ''} did not change the screen (${db.toFixed(0)} dB)`.replace(/\s+/g, ' '));
   }
   // Distinct screens: a screen counts once however often it comes back.

@@ -66,6 +66,12 @@ export type RecStepResult = {
   target?: string;
   /** Visible text of the screen after the step, with e-mails and private names removed (grounds the narration). */
   pageText?: string;
+  /** Pixels scrolled slowly after the step to show the page (footage for the voice). */
+  dwell?: number;
+  /** Still of the screen right after the action, before the dwell (when there was one). */
+  actShot?: string;
+  /** When the dwell scroll started (the page had loaded and settled). */
+  tDwell?: number;
 };
 
 /** How the take was made English-only (or why takes were rejected). */

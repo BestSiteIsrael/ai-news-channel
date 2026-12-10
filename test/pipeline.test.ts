@@ -149,6 +149,12 @@ test('walkthrough time map pins clicks to the words that say them', async () => 
   const fast = timeMap(0, 30, 6, []);
   assert.ok(fast.every((p) => p.rate <= 2.5));
   assert.ok(Math.abs(srcAt(fast, 5.99) - 30) < 0.1);
+  // little recording for a long voice -> slow motion first, a frozen frame only for what is left
+  const slow = timeMap(0, 4, 6, []);
+  assert.ok(slow.every((p) => p.rate === 0 || p.rate >= 0.45));
+  assert.ok(srcAt(slow, 3) > 1 && srcAt(slow, 3) < 3.9, 'still moving mid-scene');
+  const tiny = timeMap(0, 0.4, 10, []);
+  assert.ok(Math.abs(srcAt(tiny, 9.9) - 0.4) < 0.01);
 });
 
 test('camera zooms toward the clicked element and stays inside the frame', async () => {

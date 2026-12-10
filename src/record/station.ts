@@ -6,6 +6,7 @@ import { chromium, type BrowserContext, type CDPSession, type Locator, type Page
 import { z } from 'zod';
 import { chatJson } from '../lib/llm.ts';
 import { log, sleep, warn } from '../lib/util.ts';
+import { resultStepIds } from './outcome.ts';
 import type { Box, RecPlan, RecStep, RecStepResult, Recording } from './types.ts';
 import { applyRoutes, routedUrl, LanguageGateError, pageLanguage, switchToEnglish, type LangCheck } from '../lang/switch.ts';
 import { describeForeign, scrubText } from '../lang/text.ts';
@@ -231,6 +232,38 @@ export async function dismissPopups(page: Page): Promise<string[]> {
   return marked;
 }
 
+/** Seconds of slow scrolling after a step (and over the final result). */
+export const DWELL_STEP_S = 5;
+export const DWELL_RESULT_S = 12;
+
+/**
+ * Dwell after this step? Only just before the walkthrough leaves the page (next step opens another
+ * page) or at the very end: then the scroll shows the rest of what the viewer is looking at and
+ * nothing the next step needs is scrolled away or shown twice.
+ */
+export function dwellAfter(steps: RecStep[], i: number): boolean {
+  const s = steps[i];
+  const next = steps[i + 1];
+  if (!['goto', 'look', 'scroll', 'click', 'press'].includes(s.action)) return false;
+  return !next || next.action === 'goto' || next.action === 'wait';
+}
+
+/** Scroll slowly down the page for up to `seconds`; stops at the bottom or when the page cannot scroll. Returns pixels moved. */
+export async function dwell(page: Page, seconds: number): Promise<number> {
+  const start = await page.evaluate('window.scrollY') as number;
+  const until = Date.now() + seconds * 1000;
+  let last = start;
+  let stuck = 0;
+  while (Date.now() < until && stuck < 6) {
+    await page.evaluate('window.scrollBy(0, 28)');
+    await page.waitForTimeout(110);
+    const y = await page.evaluate('window.scrollY') as number;
+    stuck = y > last ? 0 : stuck + 1;
+    last = y;
+  }
+  return Math.round(last - start);
+}
+
 /** The recording browser: English (US) session, privacy shield, learned language routes. */
 async function launch(opts: RecordOptions): Promise<{ ctx: BrowserContext; closeAll: () => Promise<void> }> {
   let ctx: BrowserContext;
@@ -311,6 +344,7 @@ export async function record(plan: RecPlan, opts: RecordOptions): Promise<Record
   const results: RecStepResult[] = [];
   let stopped = false;
 
+  const resultIds = new Set(resultStepIds(plan.steps));
   for (const [i, step] of plan.steps.entries()) {
     const shot = `step-${String(i + 1).padStart(2, '0')}.jpg`;
     const r: RecStepResult = { id: step.id, action: step.action, note: step.note, target: step.target ? scrubText(fillVars(step.target)) : undefined, ok: false, tStart: now(), tAction: now(), tEnd: now(), url: '', title: '', shot, text: step.text };
@@ -341,6 +375,16 @@ export async function record(plan: RecPlan, opts: RecordOptions): Promise<Record
       throw new TakeRejected(step.id, lc, sw.route);
     }
     if (lc) r.pageText = scrubText(lc.textSample ?? '').slice(0, 1500);
+    // Show the page the viewer is looking at: a slow scroll through it gives the voice real footage
+    // to talk over instead of a frozen screen (longer over the final result).
+    if (r.ok && dwellAfter(plan.steps, i)) {
+      // The screen the action produced (the quality check compares these), before the dwell scrolls on.
+      r.actShot = shot.replace('.jpg', '-a.jpg');
+      await page.screenshot({ path: join(opts.outDir, r.actShot), type: 'jpeg', quality: 88 }).catch(() => (r.actShot = undefined));
+      r.tDwell = now();
+      const moved = await dwell(page, resultIds.has(step.id) ? DWELL_RESULT_S : DWELL_STEP_S).catch(() => 0);
+      if (moved) r.dwell = moved;
+    }
     r.tEnd = now();
     r.url = page.url();
     r.title = scrubText(await page.title().catch(() => ''));

@@ -42,7 +42,9 @@ export function clipFor(visual: { steps: string[]; cues?: Record<string, string>
   if (!steps.length) return undefined;
   // Start on the loaded page, not on the blank screen while it loads.
   const first = steps[0];
-  const from = first.action === 'goto' ? Math.max(first.tStart, first.tEnd - 0.4) : first.tStart;
+  // (a page shown with a dwell scroll starts where the loaded page begins to scroll).
+  const loaded = first.tDwell ?? first.tEnd;
+  const from = first.action === 'goto' ? Math.max(first.tStart, loaded - 0.4) : first.tStart;
   return {
     video: 'recording.mp4',
     from: Math.max(0, from),

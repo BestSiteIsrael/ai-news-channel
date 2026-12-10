@@ -131,11 +131,25 @@ export function lintNarration(text: string): { text: string; removed: string[] }
   return { text: t.replace(/\s+([,.!?])/g, '$1').replace(/\s+/g, ' ').replace(/^[,\s]+/, '').trim(), removed: removed.map((x) => x.trim()) };
 }
 
+/** Words of narration per second of recorded video a scene can carry before the picture freezes (2.5 words/s at 0.45x). */
+export const WORDS_PER_VIDEO_S = 5.5;
+
+/** Total narration for this much footage: a 3-5 minute tutorial when the recording allows it, shorter rather than frozen. */
+export function wordTarget(footageSeconds: number): { lo: number; hi: number } {
+  const hi = Math.max(260, Math.min(720, Math.round(footageSeconds * 5)));
+  const lo = Math.max(220, Math.min(540, Math.round(footageSeconds * 4)));
+  return { lo: Math.min(lo, hi - 40), hi };
+}
+
 export async function writeWalkScript(story: Story, rec: Recording, recDir: string, meta: { topic: string; episodeTitle: string; description: string; tags: string[]; thumbnailText: string }): Promise<Script> {
   const ch = loadChannel();
   const okSteps = rec.steps.filter((s) => s.ok);
   if (okSteps.length < 2) throw new Error(`recording has only ${okSteps.length} successful steps`);
   const research = (story.pages ?? []).map((p) => `### ${p.title} (${p.url})\n${p.text.slice(0, 2500)}`).join('\n\n').slice(0, 14000);
+  // Pacing: the voice can only stretch the footage so far (slow motion down to 0.45x) before the
+  // screen freezes, so the narration is sized to the video that was actually recorded.
+  const footage = okSteps.reduce((a, x) => a + Math.max(0, x.tEnd - x.tStart), 0);
+  const { lo, hi } = wordTarget(footage);
 
   const system = [
     `You write the voice-over for "${ch.name}", a YouTube channel of practical AI how-to videos for ${ch.audience}. Everything is in English.`,
@@ -147,12 +161,13 @@ export async function writeWalkScript(story: Story, rec: Recording, recDir: stri
     `1. hook (20-35 words): open on the viewer's outcome, the thing they will have at the end, as shown in the result step, in this episode's own words (pattern: "<what the viewer gets> — here's how."; never reuse another tool's example). visual: the recording steps that show the result (usually the last steps).`,
     `2. intro (20-40 words): who it's for and what you need before you start (account, plan) — then straight into the first action. visual: the first recording steps (opening the page). The first click must come right after this scene.`,
     `3. step scenes: cover the remaining successful recording steps IN ORDER, 1-3 steps per scene, each step used once. title = the action (max 5 words), label = "Step 1", "Step 2"… Narration 40-80 words each: the clicks plus a useful detail from the research (what an option means, what permission you are granting and why, a good choice to make). A step done by a person (manual) is narrated like any other ("choose your account and click Allow").`,
-    `4. result (60-110 words): show it working — read the prompt that was typed, then describe what came back, quoting the exact words shown on screen, and why it's useful. visual: those steps.`,
+    `4. result (40-80 words): show it working — read the prompt that was typed, then describe what came back, quoting the exact words shown on screen, and why it's useful. visual: those steps.`,
     `5. tips (1-2 scenes, 35-70 words each): another thing to try, a limitation, privacy/permissions, how to undo it — only facts from the research. visual: the recording steps the tip is about (usually the result or the setting it refers to). Never a card.`,
     `6. outro (12-20 words): one-line recap and "follow for a new AI how-to every day". visual: card {"kind":"card","text":"<4-word recap>"}.`,
     `Recording visuals: {"kind":"rec","steps":["r3","r4"],"cues":{"r3":"your profile picture","r4":"open Settings"}} — cues are 2-6 words copied EXACTLY from that scene's narration, said at the moment that step's click/typing happens. Give a cue for every click/type/press step in the scene.`,
     ``,
-    `The main video must run 3.2-5 minutes: total narration 540-720 words. Never pad; add genuinely useful, grounded detail instead.`,
+    `Length: total narration ${lo}-${hi} words (there are ${footage.toFixed(0)} seconds of recorded video). Never pad; add genuinely useful, grounded detail instead.`,
+    `Pacing: a scene's narration may have at most ${WORDS_PER_VIDEO_S} words per second of video of its visual steps (the seconds are in the step list; add up the scene's steps). More words than that freezes the picture while the voice keeps talking. The hook and the result share the result steps' video, so keep both short; a tip uses the steps it is about.`,
     ``,
     `Also define exactly 2 shorts. A short is NOT new narration: it is a list of your scene numbers (1 = first scene) played back to back, so each scene's narration must make sense when heard on its own. Each short must stand alone and be at most 80 seconds (about 190 words of the chosen scenes' narration):`,
     `- short 1 DEMONSTRATES THE OUTCOME: the hook and the result scene (optionally the outro). No setup steps.`,
@@ -182,11 +197,11 @@ export async function writeWalkScript(story: Story, rec: Recording, recDir: stri
   }
   // Too short for a 3-6 minute tutorial: one more round asking for a fuller version (logged as a retry).
   const words = wordCount(out.scenes.map((x) => x.narration).join(' '));
-  if (words < 540) {
+  if (words < lo) {
     log(`walk script: only ${words} words, asking for a fuller version`);
     try {
       const fuller = await chatJson(
-        [...ask(false), { role: 'assistant', content: JSON.stringify(out) }, { role: 'user', content: `That narration is ${words} words; the video must run 3.2-5 minutes (540-720 words). Rewrite it with more genuinely useful, grounded detail per step scene (what each option means, what you are granting, what else to try, limits) — keep the hook and intro short. Same JSON format and the same rules.` }],
+        [...ask(false), { role: 'assistant', content: JSON.stringify(out) }, { role: 'user', content: `That narration is ${words} words; it must be ${lo}-${hi} words, and each scene at most ${WORDS_PER_VIDEO_S} words per second of its steps' video. Rewrite it with more genuinely useful, grounded detail per step scene (what each option means, what you are granting, what else to try, limits) — keep the hook and intro short. Same JSON format and the same rules.` }],
         WScript,
         12000,
       );
