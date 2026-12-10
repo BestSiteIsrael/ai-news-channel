@@ -39,16 +39,22 @@ function getWorker(): Promise<Worker> {
   return worker;
 }
 
+/** English-only reader: the second opinion on a word the bilingual reader called foreign. */
+let engWorker: Promise<Worker> | undefined;
+function getEngWorker(): Promise<Worker> {
+  engWorker ??= createWorker('eng', 1, { langPath: tessdataDir(), cacheMethod: 'none', gzip: true });
+  return engWorker;
+}
+
 export async function closeOcr() {
-  if (!worker) return;
-  const w = await worker;
+  for (const p of [worker, engWorker]) if (p) await (await p).terminate();
   worker = undefined;
-  await w.terminate();
+  engWorker = undefined;
 }
 
 /** Words on an image, with confidence and box (image pixels). */
-export async function ocrWords(image: string): Promise<OcrWord[]> {
-  const w = await getWorker();
+export async function ocrWords(image: string, english = false): Promise<OcrWord[]> {
+  const w = await (english ? getEngWorker() : getWorker());
   const { data } = await w.recognize(image, {}, { blocks: true, text: false });
   const out: OcrWord[] = [];
   for (const b of data.blocks ?? [])
@@ -90,6 +96,8 @@ function foreignCandidates(words: OcrWord[], keep: (w: OcrWord) => boolean = () 
  */
 /** Confidence a flagged word must reach again on its own enlarged crop. */
 const CONFIRM_CONF = 80;
+/** Confidence at which the English-only reader overrules a foreign reading of the same crop. */
+const ENGLISH_CONF = 70;
 
 /** Mean grey level of a strip of the image (0-255), or undefined when it falls outside. */
 function stripMean(image: string, x: number, y: number, w: number, h: number): number | undefined {
@@ -134,6 +142,10 @@ async function confirmForeign(image: string, cands: { w: OcrWord; f: ForeignWord
       const out = path.join(dir, `c${i}.png`);
       execFileSync(FF, ['-y', '-v', 'error', '-i', image, '-vf', `crop='min(${cw},iw-${x0})':'min(${ch},ih-${y0})':${x0}:${y0},scale=iw*3:ih*3:flags=lanczos`, '-frames:v', '1', out]);
       if (!existsSync(out)) return true; // cannot check: keep the finding
+      // English text the bilingual reader misread (cut by an overlay, a dropdown or the screen edge)
+      // reads as a confident Latin word with the English-only reader; real Hebrew does not.
+      const eng = (await ocrWords(out, true)).filter((x) => x.conf >= ENGLISH_CONF && (x.text.match(/[A-Za-z]/g) ?? []).length >= 3);
+      if (eng.length) continue;
       const again = (await ocrWords(out)).filter((x) => x.conf >= CONFIRM_CONF);
       if (again.some((x) => [...(foreignWords(x.text.replace(BIDI, ''))[0]?.word ?? '')].filter((c) => /\p{L}/u.test(c)).length >= 2)) return true;
     }

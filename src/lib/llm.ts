@@ -190,6 +190,10 @@ async function chatRound(
           exhausted.add(id);
           warn(`LLM: ${id} has used its free daily quota; skipping it for the rest of this run`);
         }
+        if (status === 404) {
+          exhausted.add(id);
+          warn(`LLM: ${id} is not available (404); skipping it for the rest of this run`);
+        }
         warn(msg.slice(0, 240));
         if (status === 400 && extra && /reasoning|unknown|unrecognized|invalid/i.test(msg)) {
           extra = false;

@@ -233,19 +233,21 @@ export async function dismissPopups(page: Page): Promise<string[]> {
 }
 
 /** Seconds of slow scrolling after a step (and over the final result). */
-export const DWELL_STEP_S = 5;
+export const DWELL_STEP_S = 8;
 export const DWELL_RESULT_S = 12;
 
 /**
- * Dwell after this step? Only just before the walkthrough leaves the page (next step opens another
- * page) or at the very end: then the scroll shows the rest of what the viewer is looking at and
+ * Dwell after this step? Just before the walkthrough leaves the page (next step opens another
+ * page), after reading a section it scrolled to, or at the very end: then the scroll shows the rest of what the viewer is looking at and
  * nothing the next step needs is scrolled away or shown twice.
  */
 export function dwellAfter(steps: RecStep[], i: number): boolean {
   const s = steps[i];
   const next = steps[i + 1];
   if (!['goto', 'look', 'scroll', 'click', 'press'].includes(s.action)) return false;
-  return !next || next.action === 'goto' || next.action === 'wait';
+  if (!next || next.action === 'goto' || next.action === 'wait') return true;
+  // A section scrolled to on the page, before a click on a page-level control (a tab, a link).
+  return s.action === 'scroll' && next.action === 'click';
 }
 
 /** Scroll slowly down the page for up to `seconds`; stops at the bottom or when the page cannot scroll. Returns pixels moved. */

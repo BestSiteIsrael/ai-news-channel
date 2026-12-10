@@ -17,16 +17,20 @@ export class QualityRejected extends Error {}
 
 const INTERACTIONS = new Set(['click', 'type', 'press']);
 export const MIN_STEPS = 5;
+const SITE_NAV = /^(<>\s*)?(code|readme(\.md)?|issues|pull requests|actions|wiki|security|insights|star|fork|watch|releases|tags|branches)$/i;
 export const MIN_INTERACTIONS = 2;
 /** Distinct screens a short tutorial needs so nothing is shown twice. */
 export const MIN_DISTINCT_SCREENS = 4;
+/** Seconds of footage a tutorial needs (less is a thin topic: the voice would talk over frozen screens). */
+export const MIN_FOOTAGE_S = 45;
 
 export function planQuality(plan: RecPlan): string[] {
   const steps = plan.steps;
   const problems: string[] = [];
   const required = steps.filter((s) => !s.optional);
   if (steps.length < MIN_STEPS) problems.push(`only ${steps.length} steps (need ${MIN_STEPS})`);
-  const acts = required.filter((s) => INTERACTIONS.has(s.action));
+  // Moving around a code host (its Code tab, the README, Issues, Star) is navigation, not the tutorial's action.
+  const acts = required.filter((s) => INTERACTIONS.has(s.action) && !(s.action === 'click' && SITE_NAV.test((s.target ?? '').trim())));
   if (acts.length < MIN_INTERACTIONS) problems.push(`only ${acts.length} required actions that change the screen (click/type/press; need ${MIN_INTERACTIONS}) — a page read aloud is not a tutorial`);
   const urls = steps.filter((s) => s.action === 'goto').map((s) => normUrl(s.url ?? ''));
   const dupUrl = urls.filter((u, i) => urls.indexOf(u) !== i);
@@ -73,6 +77,8 @@ export function recordingQuality(rec: Recording, recDir: string, plan: RecPlan):
   const optional = new Set(plan.steps.filter((s) => s.optional).map((s) => s.id));
   const failed = rec.steps.filter((s) => !s.ok && !optional.has(s.id));
   if (failed.length) problems.push(`required step(s) failed: ${failed.map((s) => `${s.id} ${s.error ?? ''}`.trim()).join('; ')}`);
+  const footage = rec.steps.filter((s) => s.ok).reduce((a, s) => a + Math.max(0, s.tEnd - s.tStart), 0);
+  if (footage < MIN_FOOTAGE_S) problems.push(`only ${footage.toFixed(0)} s of footage (need ${MIN_FOOTAGE_S})`);
   const err = outcomeError(rec);
   if (err) problems.push(`outcome is an error screen (${err})`);
   const ok = rec.steps.filter((s) => s.ok && s.shot && existsSync(path.join(recDir, s.shot)));

@@ -112,7 +112,8 @@ export function zoomFor(box: Box, view = { w: SRC_W, h: SRC_H }, kind?: CamEvent
     return Math.max(view.w < SRC_W * 0.75 ? 1.3 : 1.0, Math.min(1.8, z));
   }
   const z = Math.min((view.w * 0.42) / Math.max(box.w, 40), (view.h * 0.42) / Math.max(box.h, 24));
-  return Math.max(1.35, Math.min(2.0, z));
+  // A narrow (vertical) view needs more zoom for labels and headings to be readable on a phone.
+  return Math.max(view.w < SRC_W * 0.75 ? 1.6 : 1.35, Math.min(2.0, z));
 }
 
 /**
