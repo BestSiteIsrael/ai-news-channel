@@ -1,3 +1,4 @@
+import { pageControls } from './controls.ts';
 import { z } from 'zod';
 import { chatJson } from '../lib/llm.ts';
 import { loadChannel } from '../lib/config.ts';
@@ -26,6 +27,14 @@ export function whereFor(plan: RecPlan): 'station' | 'cloud' {
 export async function planRecording(story: Story, rejected: string[] = []): Promise<PlannedEpisode> {
   const ch = loadChannel();
   const pages = (story.pages ?? []).map((p) => `### ${p.id} (${p.kind}) ${p.title}\nURL: ${p.url}\n${p.text}`).join('\n\n');
+  // Public screens only: read the controls that really exist on the topic's pages (non-repo pages first:
+  // a live app or demo is where a viewer can do something).
+  let controls = '';
+  if (process.env.RECORD_WHERE === 'cloud') {
+    const urls = [...new Set((story.pages ?? []).map((p) => p.url))].sort((a, b) => Number(/github\.com/.test(a)) - Number(/github\.com/.test(b))).slice(0, 3);
+    const found = await pageControls(urls).catch(() => []);
+    if (found.length) controls = `\n\nCONTROLS ACTUALLY ON THESE PAGES (role: visible label). Click/type ONLY labels from this list, written exactly as here:\n${found.map((f) => `URL ${f.url}\n${f.controls.join('\n')}`).join('\n\n')}`;
+  }
   const out = await chatJson(
     [
       {
@@ -54,7 +63,7 @@ export async function planRecording(story: Story, rejected: string[] = []): Prom
           `Respond with JSON: {"topic","episodeTitle","description","tags":[],"thumbnailText","steps":[{"id":"r1","action","url"?,"target"?,"text"?,"key"?,"note","optional"?,"waitAfter"?}]}`,
         ].join('\n'),
       },
-      { role: 'user', content: `Topic: ${story.title}\nWhy it was picked: ${story.reason ?? ''}${rejected.length ? `\n\nAn earlier plan for this topic was rejected: ${rejected.join('; ')}. Write a real walkthrough this time: at least 2 clicks/typing steps on controls named in the research (a demo, a playground, a tab, a Copy button, a search box...), ending with a look/scroll at the result.` : ''}\n\nResearch:\n${pages}`.slice(0, 30000) },
+      { role: 'user', content: `Topic: ${story.title}\nWhy it was picked: ${story.reason ?? ''}${rejected.length ? `\n\nAn earlier plan for this topic was rejected: ${rejected.join('; ')}. Write a real walkthrough this time: at least 2 clicks/typing steps on controls named in the research (a demo, a playground, a tab, a Copy button, a search box...), ending with a look/scroll at the result.` : ''}\n\nResearch:\n${pages.slice(0, 22000)}${controls}`.slice(0, 34000) },
     ],
     PlanOut,
     6000,
