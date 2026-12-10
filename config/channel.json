@@ -41,6 +41,9 @@
           "^gemini-.*pro$"
         ],
         "avoid": "lite|image|tts|embed|live|audio|thinking-exp",
+        "lastResort": [
+          "gemini-3.5-flash-lite"
+        ],
         "extraBody": {
           "reasoning_effort": "low"
         },

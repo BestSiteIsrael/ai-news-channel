@@ -54,6 +54,8 @@ export type LlmProvider = {
   /** Regexes used to pick a model from the provider's /models list when the configured ids are gone. */
   prefer?: string[];
   avoid?: string;
+  /** Tried only after every other model failed (e.g. a free lite model with its own daily quota). */
+  lastResort?: string[];
   /** Extra request fields, e.g. { reasoning_effort: 'low' } (dropped automatically if rejected). */
   extraBody?: Record<string, unknown>;
   /** Set false for endpoints that reject response_format. */

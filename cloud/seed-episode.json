@@ -1,0 +1,67 @@
+{
+  "id": "cloud-seed",
+  "date": "2026-12-10",
+  "recordWhere": "station",
+  "status": "awaiting_recording",
+  "format": "walkthrough",
+  "factCheck": [],
+  "stories": [
+    {
+      "id": "seed",
+      "title": "Connect Google Calendar to Claude (needs a signed-in account)",
+      "url": "https://support.claude.com/en/articles/connectors",
+      "source": "seed",
+      "publishedAt": "2026-12-10T00:00:00Z",
+      "relatedUrls": [],
+      "sourceText": "Ineligible on purpose: every screen needs the signed-in recording station.",
+      "lowConfidence": false,
+      "pages": []
+    }
+  ],
+  "plan": {
+    "requiresLogin": [
+      "claude.ai"
+    ],
+    "steps": [
+      {
+        "id": "r1",
+        "action": "goto",
+        "url": "https://claude.ai/new",
+        "note": "Open Claude"
+      },
+      {
+        "id": "r2",
+        "action": "click",
+        "target": "Settings",
+        "note": "Open Settings"
+      },
+      {
+        "id": "r3",
+        "action": "click",
+        "target": "Connectors",
+        "note": "Open Connectors"
+      },
+      {
+        "id": "r4",
+        "action": "click",
+        "target": "Google Calendar",
+        "note": "Pick Google Calendar"
+      },
+      {
+        "id": "r5",
+        "action": "look",
+        "target": "Connected",
+        "note": "The connector is on"
+      }
+    ]
+  },
+  "script": {
+    "topic": "Claude Google Calendar connector",
+    "episodeTitle": "How to Connect Google Calendar to Claude",
+    "description": "Seed topic that needs the signed-in station.",
+    "tags": [],
+    "thumbnailText": "Calendar in Claude",
+    "scenes": [],
+    "shorts": []
+  }
+}

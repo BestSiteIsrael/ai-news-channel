@@ -1,0 +1,42 @@
+{
+  "id": "test-public-walk",
+  "date": "2026-12-09",
+  "status": "awaiting_recording",
+  "createdAt": "2026-12-09T00:00:00.000Z",
+  "updatedAt": "2026-12-09T00:00:00.000Z",
+  "format": "walkthrough",
+  "recordWhere": "cloud",
+  "stories": [{ "id": "t", "title": "Playwright docs", "url": "https://playwright.dev/", "source": "test", "publishedAt": "2026-12-09T00:00:00.000Z", "relatedUrls": [], "sourceText": "", "lowConfidence": false, "pages": [] }],
+  "plan": {
+    "requiresLogin": [],
+    "steps": [
+      { "id": "r1", "action": "goto", "url": "https://playwright.dev/", "note": "Open the Playwright site" },
+      { "id": "r2", "action": "click", "target": "Get started", "note": "Open the getting started guide" },
+      { "id": "r3", "action": "look", "target": "Installation", "note": "The installation page", "timeout": 20 },
+      { "id": "r4", "action": "scroll", "note": "Scroll through the install commands", "optional": true },
+      { "id": "r5", "action": "click", "target": "Search", "note": "Open search", "optional": true },
+      { "id": "r6", "action": "type", "target": "Search docs", "text": "trace viewer", "note": "Search for the trace viewer", "optional": true },
+      { "id": "r7", "action": "look", "target": "Trace viewer", "note": "The search results", "optional": true, "timeout": 15 }
+    ]
+  },
+  "script": {
+    "topic": "Playwright",
+    "episodeTitle": "Pipeline test: Playwright docs walkthrough",
+    "description": "Engineering test of the walkthrough pipeline on a public page.",
+    "tags": ["test"],
+    "thumbnailText": "Pipeline test",
+    "scenes": [
+      { "id": "s1", "role": "hook", "title": "Test the pipeline", "narration": "This is an engineering test of the walkthrough pipeline. We open a public documentation site, click through it, and check that every output keeps the same timing.", "visual": { "kind": "rec", "steps": ["r1"], "cues": {} } },
+      { "id": "s2", "role": "step", "title": "Open the guide", "label": "Step 1", "narration": "First, click Get started at the top of the page. It opens the getting started guide, which is where the installation steps live.", "visual": { "kind": "rec", "steps": ["r2"], "cues": { "r2": "click Get started" } } },
+      { "id": "s3", "role": "step", "title": "Read the install steps", "label": "Step 2", "narration": "The installation section explains what you need. Scroll down and you will see the commands to install the test runner and the browsers.", "visual": { "kind": "rec", "steps": ["r3", "r4"], "cues": { "r3": "installation section", "r4": "Scroll down" } } },
+      { "id": "s4", "role": "step", "title": "Search the docs", "label": "Step 3", "narration": "Now open search in the top bar, and type trace viewer to find the page about recording and replaying test runs.", "visual": { "kind": "rec", "steps": ["r5", "r6"], "cues": { "r5": "open search", "r6": "type trace viewer" } } },
+      { "id": "s5", "role": "result", "title": "The result", "narration": "And there it is: the trace viewer result appears right away. That is the end of the clicks, so this scene simply holds on the result while the voice finishes.", "visual": { "kind": "rec", "steps": ["r7"], "cues": {} } },
+      { "id": "s6", "role": "outro", "title": "Done", "narration": "That completes the test. Every output is cut from this one recording and this one voice track.", "visual": { "kind": "card", "text": "Pipeline test done" } }
+    ],
+    "shorts": [
+      { "id": "t1", "title": "Test short: the result", "hook": "Find any doc page in seconds", "purpose": "Shows the outcome", "narration": "", "visual": { "kind": "card", "text": "x" }, "tips": [], "sceneIds": ["s1", "s5", "s6"] },
+      { "id": "t2", "title": "Test short: the steps", "hook": "Three clicks to the right page", "purpose": "Teaches the steps", "narration": "", "visual": { "kind": "card", "text": "x" }, "tips": [], "sceneIds": ["s2", "s3", "s4"] }
+    ]
+  },
+  "factCheck": []
+}

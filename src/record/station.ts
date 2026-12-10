@@ -7,6 +7,9 @@ import { z } from 'zod';
 import { chatJson } from '../lib/llm.ts';
 import { log, sleep, warn } from '../lib/util.ts';
 import type { Box, RecPlan, RecStep, RecStepResult, Recording } from './types.ts';
+import { applyRoutes, routedUrl, LanguageGateError, pageLanguage, switchToEnglish, type LangCheck } from '../lang/switch.ts';
+import { describeForeign, scrubText } from '../lang/text.ts';
+import { installShield } from './shield.ts';
 
 /**
  * The recorder: executes a recording plan in a real browser and films it.
@@ -37,7 +40,27 @@ export type RecordOptions = {
   profileDir?: string;
   /** Station only: 'chrome' to use the installed Google Chrome. */
   channel?: string;
+  /** Session language routes learned earlier (e.g. 'google-hl'), applied to every page from the start. */
+  routes?: string[];
 };
+
+/** A take that showed a non-English screen: unusable, never passed on. */
+export class TakeRejected extends Error {
+  constructor(
+    public stepId: string,
+    public check: LangCheck,
+    /** The supported route that verifiably turned that screen English (to apply from the start of the next take). */
+    public route: string | undefined,
+  ) {
+    super(`take rejected at ${stepId}: ${check.host} showed ${describeForeign(check.foreign)} (lang=${check.lang || '-'})`);
+  }
+}
+
+export type PreflightResult = { url: string; check: LangCheck; route?: string };
+
+/** Values that live only in station.env (e.g. the demo account to pick in an account chooser). */
+const fillVars = (s: string) => fill(s) ?? s;
+const fill = (s: string | undefined) => s?.replace(/\{\{([A-Z0-9_]+)\}\}/g, (_, k: string) => process.env[k] ?? '');
 
 type Frame = { file: string; ts: number };
 
@@ -168,10 +191,48 @@ async function rejectCookies(page: Page) {
   }
 }
 
-export async function record(plan: RecPlan, opts: RecordOptions): Promise<Recording> {
-  const framesDir = resolve(opts.outDir, 'frames');
-  mkdirSync(framesDir, { recursive: true });
+/**
+ * Close promotional pop-ups and banners (sale bars, newsletter modals, "try the app" prompts) with the
+ * page's own close control, so they are not filmed. Only controls labelled as close/dismiss inside a
+ * dialog or a fixed/sticky overlay are used; nothing else on the page is touched.
+ */
+export async function dismissPopups(page: Page): Promise<string[]> {
+  const marked = await page
+    .evaluate<string[]>(`(() => {
+      const CLOSE = /^((close|dismiss|hide)( (this|the))?( (offer|banner|dialog|modal|popup|pop-up|announcement|notice|promo|promotion|message|ad|sale))?|no,? thanks|not now|maybe later|×|✕|x)$/i;
+      const overlay = function (el) {
+        for (var e = el; e && e !== document.body; e = e.parentElement) {
+          const cs = getComputedStyle(e);
+          if (e.getAttribute('role') === 'dialog' || e.getAttribute('aria-modal') === 'true' || e.tagName === 'DIALOG') return e;
+          if ((cs.position === 'fixed' || cs.position === 'sticky') && e.getBoundingClientRect().height < innerHeight * 0.9) return e;
+          if (/announcement|promo|banner|popup|modal|newsletter|sale/i.test(\`\${e.id} \${typeof e.className === 'string' ? e.className : ''}\`)) return e;
+        }
+        return null;
+      };
+      const out = [];
+      let i = 0;
+      for (const b of Array.from(document.querySelectorAll('button, [role="button"], a[aria-label]'))) {
+        const label = (b.getAttribute('aria-label') || (b).innerText || b.getAttribute('title') || '').trim();
+        if (!label || label.length > 40 || !CLOSE.test(label)) continue;
+        const r = b.getBoundingClientRect();
+        if (!r.width || !r.height || r.bottom < 0 || r.top > innerHeight) continue;
+        const o = overlay(b);
+        if (!o) continue;
+        b.setAttribute('data-signal-dismiss', String(i++));
+        out.push(\`\${label} (\${(o.textContent || '').trim().replace(/\\s+/g, ' ').slice(0, 50)})\`);
+      }
+      return out;
+    })()`)
+    .catch(() => [] as string[]);
+  for (let i = 0; i < marked.length; i++) {
+    await page.locator(`[data-signal-dismiss="${i}"]`).first().click({ timeout: 1500 }).catch(() => {});
+    await page.waitForTimeout(300);
+  }
+  return marked;
+}
 
+/** The recording browser: English (US) session, privacy shield, learned language routes. */
+async function launch(opts: RecordOptions): Promise<{ ctx: BrowserContext; closeAll: () => Promise<void> }> {
   let ctx: BrowserContext;
   let closeAll: () => Promise<void>;
   if (opts.where === 'station') {
@@ -182,14 +243,48 @@ export async function record(plan: RecPlan, opts: RecordOptions): Promise<Record
       viewport: { width: CSS_W, height: CSS_H },
       deviceScaleFactor: DPR,
       locale: 'en-US',
+      // English (US) for this browser session: UI, Accept-Language and navigator.languages.
+      args: ['--lang=en-US', '--accept-lang=en-US,en'],
+      extraHTTPHeaders: { 'Accept-Language': 'en-US,en;q=0.9' },
     });
     closeAll = () => ctx.close();
   } else {
     const browser = await chromium.launch();
-    ctx = await browser.newContext({ viewport: { width: CSS_W, height: CSS_H }, deviceScaleFactor: DPR, locale: 'en-US', colorScheme: 'light' });
+    ctx = await browser.newContext({ viewport: { width: CSS_W, height: CSS_H }, deviceScaleFactor: DPR, locale: 'en-US', colorScheme: 'light', extraHTTPHeaders: { 'Accept-Language': 'en-US,en;q=0.9' } });
     closeAll = () => browser.close();
   }
   await ctx.addInitScript('globalThis.__name = globalThis.__name || ((fn) => fn);');
+  await installShield(ctx);
+  await applyRoutes(ctx, opts.routes ?? []);
+  return { ctx, closeAll };
+}
+
+/**
+ * Before filming: open the first page, read its actual rendered language and fix it through a
+ * supported route. Throws LanguageGateError when it cannot be made English. Nothing is filmed.
+ */
+export async function preflight(plan: RecPlan, opts: RecordOptions): Promise<PreflightResult> {
+  const first = plan.steps.find((s) => s.action === 'goto');
+  if (!first?.url) throw new Error('plan has no goto step');
+  const { ctx, closeAll } = await launch(opts);
+  try {
+    const page0 = ctx.pages()[0] ?? (await ctx.newPage());
+    await page0.goto(await routedUrl(ctx, fill(first.url)!), { waitUntil: 'domcontentloaded', timeout: 45000 });
+    await page0.waitForLoadState('networkidle', { timeout: 8000 }).catch(() => {});
+    await page0.waitForTimeout(2500);
+    await rejectCookies(page0);
+    const sw = await switchToEnglish(page0);
+    if (!sw.ok) throw new LanguageGateError('unswitchable', sw.after.host, `${describeForeign(sw.after.foreign)} lang=${sw.after.lang || '-'}${sw.route ? ` (still after ${sw.route})` : ' (no supported route)'}`);
+    return { url: sw.after.url, check: sw.after, route: sw.route };
+  } finally {
+    await closeAll();
+  }
+}
+
+export async function record(plan: RecPlan, opts: RecordOptions): Promise<Recording> {
+  const framesDir = resolve(opts.outDir, 'frames');
+  mkdirSync(framesDir, { recursive: true });
+  const { ctx, closeAll } = await launch(opts);
 
   const cast = new Screencast(ctx, framesDir);
   screen = cast;
@@ -218,7 +313,7 @@ export async function record(plan: RecPlan, opts: RecordOptions): Promise<Record
 
   for (const [i, step] of plan.steps.entries()) {
     const shot = `step-${String(i + 1).padStart(2, '0')}.jpg`;
-    const r: RecStepResult = { id: step.id, action: step.action, note: step.note, ok: false, tStart: now(), tAction: now(), tEnd: now(), url: '', title: '', shot, text: step.text };
+    const r: RecStepResult = { id: step.id, action: step.action, note: step.note, target: step.target ? scrubText(fillVars(step.target)) : undefined, ok: false, tStart: now(), tAction: now(), tEnd: now(), url: '', title: '', shot, text: step.text };
     if (stopped) {
       r.error = 'skipped (an earlier required step failed)';
       results.push(r);
@@ -233,9 +328,22 @@ export async function record(plan: RecPlan, opts: RecordOptions): Promise<Record
       if (!step.optional) stopped = true;
     }
     await settle(page, (step.waitAfter ?? 0) * 1000).catch(() => {});
+    // Language of what is on screen now (page, frames, accessible names). A foreign screen makes the
+    // take unusable: confirm a supported route fixes it, then stop so a clean take can be filmed.
+    const lc = await pageLanguage(page).catch(() => undefined);
+    if (lc && !lc.ok) {
+      warn(`record ${step.id}: non-English screen on ${lc.host} (${describeForeign(lc.foreign)}, lang=${lc.lang || '-'})`);
+      const sw = await switchToEnglish(page).catch(() => undefined);
+      await cast.detach();
+      await closeAll();
+      rmSync(framesDir, { recursive: true, force: true });
+      if (!sw?.ok) throw new LanguageGateError('unswitchable', lc.host, `${describeForeign(sw?.after.foreign ?? lc.foreign)} lang=${sw?.after.lang ?? lc.lang}${sw?.route ? ` (still after ${sw.route})` : ' (no supported route)'}`);
+      throw new TakeRejected(step.id, lc, sw.route);
+    }
+    if (lc) r.pageText = scrubText(lc.textSample ?? '').slice(0, 1500);
     r.tEnd = now();
     r.url = page.url();
-    r.title = await page.title().catch(() => '');
+    r.title = scrubText(await page.title().catch(() => ''));
     await page.screenshot({ path: join(opts.outDir, shot), type: 'jpeg', quality: 88 }).catch(() => {});
     results.push(r);
     log(`record ${step.id}: ${r.ok ? 'ok' : 'FAILED'} ${step.action} ${step.target ?? step.url ?? step.key ?? ''}${r.via ? ` via ${r.via}` : ''} (${r.tStart.toFixed(1)}–${r.tEnd.toFixed(1)}s)`);
@@ -269,7 +377,8 @@ export async function record(plan: RecPlan, opts: RecordOptions): Promise<Record
   return rec;
 }
 
-async function runStep(page: Page, step: RecStep, r: RecStepResult, current: () => Page, now: () => number) {
+async function runStep(page: Page, rawStep: RecStep, r: RecStepResult, current: () => Page, now: () => number) {
+  const step = { ...rawStep, url: fill(rawStep.url), target: fill(rawStep.target), text: fill(rawStep.text) };
   const target = step.target?.trim();
   if (target && FORBIDDEN.test(target)) throw new Error(`refusing to touch "${target}" (payment/upgrade/deletion control)`);
 
@@ -294,9 +403,10 @@ async function runStep(page: Page, step: RecStep, r: RecStepResult, current: () 
     case 'goto': {
       if (!step.url) throw new Error('goto without url');
       r.tAction = now();
-      await page.goto(step.url, { waitUntil: 'domcontentloaded', timeout: 45000 });
+      await page.goto(await routedUrl(page.context(), step.url), { waitUntil: 'domcontentloaded', timeout: 45000 });
       await settle(page);
       await rejectCookies(page);
+      for (const d of await dismissPopups(page)) log(`record: ${step.id} closed a pop-up: ${d}`);
       return;
     }
     case 'click':
@@ -355,6 +465,44 @@ async function runStep(page: Page, step: RecStep, r: RecStepResult, current: () 
       await current().waitForTimeout((step.waitAfter ?? 2) * 1000);
       return;
     }
+    case 'look': {
+      // Wait for the text (e.g. an AI answer streaming in), then record where it is so the edit can frame it.
+      if (!target) throw new Error('look without target');
+      const until = Date.now() + (step.timeout ?? 60) * 1000;
+      let loc: Locator | null = null;
+      while (Date.now() < until && !(loc = await locate(current(), target))) await current().waitForTimeout(700);
+      if (!loc) throw new Error(`"${target}" did not appear within ${step.timeout ?? 60}s`);
+      await loc.scrollIntoViewIfNeeded({ timeout: 3000 }).catch(() => {});
+      await current().waitForTimeout(400);
+      const b = await loc.boundingBox();
+      if (b) {
+        r.box = toVideo({ x: b.x, y: b.y, w: b.width, h: b.height });
+        r.via = 'locator';
+      }
+      r.tAction = now();
+      return;
+    }
+    case 'manual': {
+      // A person makes this step (e.g. the Google consent click) in the recorded window. Never automated.
+      const started = now();
+      r.tAction = started;
+      log(`\n>>> OPERATOR STEP (${step.id}): ${step.note}\n>>> Waiting up to ${step.timeout ?? 600}s${target ? ` for "${target}" to appear` : ''}…\n`);
+      const until = Date.now() + (step.timeout ?? 600) * 1000;
+      let done = false;
+      while (Date.now() < until) {
+        await sleep(1000);
+        const p = current();
+        if (p.isClosed() || !target) continue;
+        if (await locate(p, target)) {
+          done = true;
+          break;
+        }
+      }
+      r.waited = now() - started;
+      if (!done && target) throw new Error(`operator step not completed within ${step.timeout ?? 600}s ("${target}" never appeared)`);
+      log(`>>> operator step ${step.id} done after ${r.waited.toFixed(1)}s`);
+      return;
+    }
   }
 }
 
@@ -365,10 +513,14 @@ function assemble(frames: Frame[], t0: number, tEnd: number, outFile: string, di
   const base = Math.min(frames[0].ts, t0);
   const lines: string[] = [];
   let total = 0;
+  // Each frame lasts until the next one: real durations, even when the page paints faster than the
+  // video's frame rate (the fps filter then picks frames by time). Padding short frames to 1/FPS made
+  // animated pages play slower than real time and the video drift seconds behind the step times.
+  frames = frames.filter((f, i) => i === 0 || f.ts > frames[i - 1].ts + 0.0005);
   for (let i = 0; i < frames.length; i++) {
     const start = Math.max(0, frames[i].ts - base);
     const next = i + 1 < frames.length ? frames[i + 1].ts - base : Math.max(start + 1 / FPS, tEnd + (t0 - base));
-    const d = Math.max(next - start, 1 / FPS);
+    const d = Math.max(next - start, 0.001);
     total += d;
     lines.push(`file '${frames[i].file.replace(/\\/g, '/').replace(/'/g, "'\\''")}'`, `duration ${d.toFixed(4)}`);
   }

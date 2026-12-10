@@ -28,7 +28,7 @@ const WScene = z.object({
   narration: z.string().min(8),
   visual: WVisual,
 });
-const WShort = z.object({ title: z.string(), hook: z.string(), narration: z.string().min(40), visual: RecVisual });
+const WShort = z.object({ title: z.string(), hook: z.string().max(90), purpose: z.string(), scenes: z.array(z.number().int().min(1)).min(1) });
 const WScript = z.object({
   topic: z.string(),
   episodeTitle: z.string().max(100),
@@ -49,14 +49,86 @@ function smallJpegBase64(file: string): string | undefined {
   }
 }
 
-function stepList(rec: Recording): string {
+/** What the recording actually shows, step by step: actions, the exact control labels and the screen text after each step. */
+export function stepList(rec: Recording, withText = true): string {
   return rec.steps
     .map((s) => {
-      const what = s.action === 'goto' ? `open ${s.url}` : s.action === 'type' ? `type "${s.text ?? ''}"` : `${s.action}${s.box ? '' : ''}`;
+      const what =
+        s.action === 'goto'
+          ? `open ${s.url}`
+          : s.action === 'type'
+            ? `type "${s.text ?? ''}"${s.target ? ` into "${s.target}"` : ''}`
+            : s.action === 'manual'
+              ? 'done by hand on camera (not the bot)'
+              : s.action === 'look'
+                ? `the result appears on screen${s.target ? ` ("${s.target}")` : ''}`
+                : `${s.action}${s.target ? ` "${s.target}"` : ''}`;
       const status = s.ok ? 'OK' : `FAILED (${s.error ?? 'unknown'}) — do not show or mention`;
-      return `${s.id}: ${what} — ${s.note} [${status}] (screen after: "${s.title}" ${s.url}; ${(s.tEnd - s.tStart).toFixed(1)}s of video)`;
+      const text = withText && s.ok && s.pageText ? `\n    screen text after: ${s.pageText.slice(0, 600)}` : '';
+      return `${s.id}: ${what} — ${s.note} [${status}] (screen after: "${s.title}" ${s.url}; ${(s.tEnd - s.tStart).toFixed(1)}s of video)${text}`;
     })
     .join('\n');
+}
+
+/** Novelty / time-sensitive claims and blanket promises the narration must not make (no evidence on screen). */
+export const RISKY_PHRASES: RegExp[] = [
+  /\bfrom today\b/i,
+  /\b(as of )?today\b/i,
+  /\bjust (launched|released|announced|rolled out|dropped)\b/i,
+  /\b(brand[- ]new|all[- ]new)\b/i,
+  /\bnow (available|live|lets|supports|has|can)\b/i,
+  /\b(newly|recently) (added|launched|released)\b/i,
+  /\bthe latest\b/i,
+  /\bfor the first time\b/i,
+  /\bguarantee(d|s)?\b/i,
+  /\b(always|never) (works?|fails?|miss(es)?|forgets?|makes? mistakes?)\b/i,
+  /\bevery (response|answer|time|single)\b/i,
+  /\b(instantly|immediately|in seconds)\b/i,
+  /\b(100%|completely|perfectly|fully) (secure|safe|private|accurate|automatic)\b/i,
+  /\bgame[- ]changer\b/i,
+  /\bthe best\b/i,
+];
+
+/**
+ * Drop sentences that make a risky claim (deterministic, no model call). If a scene would become
+ * too short, only the phrase is removed. Returns what was removed for the fact-check report.
+ */
+export { resultStepIds } from '../record/outcome.ts';
+import { resultStepIds } from '../record/outcome.ts';
+
+const STOP = new Set(['the', 'and', 'your', 'you', 'button', 'icon', 'tab', 'menu', 'link', 'option', 'field', 'box', 'top', 'right', 'left', 'corner', 'then', 'this', 'that', 'for', 'with', 'from']);
+const keyWords = (t: string) => t.toLowerCase().replace(/[^a-z0-9+ ]/g, ' ').split(/\s+/).filter((w) => w.length > 2 && !STOP.has(w));
+
+/**
+ * Grounding check for on-screen instructions: a sentence that tells the viewer to click / select /
+ * press / choose something must match an action captured in that scene (its target or note). An
+ * instruction the footage does not show ("click Get code" over a settings panel) is removed.
+ */
+export function groundActions(text: string, steps: { action: string; target?: string; note?: string; text?: string }[]): { text: string; removed: string[] } {
+  const ground = new Set(steps.flatMap((s) => keyWords(`${s.target ?? ''} ${s.note ?? ''} ${s.text ?? ''} ${s.action}`)));
+  const sentences = text.match(/[^.!?]+[.!?]+["')\]]*\s*|[^.!?]+$/g) ?? [text];
+  const keep: string[] = [];
+  const removed: string[] = [];
+  for (const sn of sentences) {
+    const m = sn.match(/\b(?:click|tap|select|press|choose|hit)\s+(?:on\s+)?(?:the\s+)?(.{2,60}?)(?=\s+(?:in|at|on|to|from|and|so|which|under|inside)\b|[,.;:!?]|$)/i);
+    const want = m ? keyWords(m[1]) : [];
+    const ok = !want.length || want.filter((w) => ground.has(w)).length >= Math.ceil(want.length / 2);
+    (ok ? keep : removed).push(sn);
+  }
+  if (!removed.length || wordCount(keep.join(' ')) < 6) return { text, removed: [] };
+  return { text: keep.join('').replace(/\s+/g, ' ').trim(), removed: removed.map((x) => x.trim()) };
+}
+
+export function lintNarration(text: string): { text: string; removed: string[] } {
+  const sentences = text.match(/[^.!?]+[.!?]+["')\]]*\s*|[^.!?]+$/g) ?? [text];
+  const keep: string[] = [];
+  const removed: string[] = [];
+  for (const sn of sentences) (RISKY_PHRASES.some((r) => r.test(sn)) ? removed : keep).push(sn);
+  if (!removed.length) return { text, removed };
+  if (wordCount(keep.join(' ')) >= 8) return { text: keep.join('').replace(/\s+/g, ' ').trim(), removed: removed.map((x) => x.trim()) };
+  let t = text;
+  for (const r of RISKY_PHRASES) t = t.replace(new RegExp(r.source, 'gi'), '');
+  return { text: t.replace(/\s+([,.!?])/g, '$1').replace(/\s+/g, ' ').replace(/^[,\s]+/, '').trim(), removed: removed.map((x) => x.trim()) };
 }
 
 export async function writeWalkScript(story: Story, rec: Recording, recDir: string, meta: { topic: string; episodeTitle: string; description: string; tags: string[]; thumbnailText: string }): Promise<Script> {
@@ -66,22 +138,27 @@ export async function writeWalkScript(story: Story, rec: Recording, recDir: stri
   const research = (story.pages ?? []).map((p) => `### ${p.title} (${p.url})\n${p.text.slice(0, 2500)}`).join('\n\n').slice(0, 14000);
 
   const system = [
-    `You write the voice-over for "${ch.name}", a YouTube channel of practical AI how-to videos for ${ch.audience}.`,
+    `You write the voice-over for "${ch.name}", a YouTube channel of practical AI how-to videos for ${ch.audience}. Everything is in English.`,
     `The video is a real screen recording of the steps below. You narrate it like a friendly expert sitting next to the viewer: natural, warm, second person, contractions, short sentences, no hype words, no "in this video".`,
-    `Say what to click as it happens ("Click your profile picture, then Settings."), and say WHY it matters. Never mention failed steps or anything not on screen.`,
+    `Say what to click as it happens, using the control's label EXACTLY as it appears in the step list / screen text ("Click Run."). Never name a page, menu or button that is not in the step list or screen text. Say WHY it matters. Never mention failed steps or anything not on screen.`,
+    `Grounding: every claim comes from the screen text or the research below. No time-sensitive novelty claims ("today", "now available", "new", "just launched", "latest"), no blanket promises ("always", "never", "instantly", "every response", "guaranteed", "completely secure"). If you are not sure a detail is on screen or in the research, leave it out.`,
     ``,
     `Scenes, in order:`,
-    `1. hook (25-40 words): the payoff first — "From today, Claude can …" / "This free GitHub skill lets ChatGPT …" — then "here's how to set it up in two minutes". visual: the recording steps that show the most impressive moment (usually the result at the end).`,
-    `2. intro (optional, 30-60 words): what it is and who it's for. visual: the first recording steps (opening the page).`,
-    `3. step scenes: cover the remaining successful recording steps IN ORDER, 1-3 steps per scene, each step used once. title = the action (max 5 words), label = "Step 1", "Step 2"… Narration 25-70 words each: the clicks plus a useful detail from the research (what an option means, a good choice to make).`,
-    `4. result (40-80 words): show it working — read the prompt that was typed, describe what came back and why it's useful. visual: those steps.`,
-    `5. tip (optional, 25-50 words): one pro tip or limitation from the research. visual: a card {"kind":"card","text":"short tip title"} or recording steps.`,
-    `6. outro (15-25 words): one-line recap and "follow for a new AI how-to every day". visual: card {"kind":"card","text":"<4-word recap>"}.`,
+    `1. hook (20-35 words): open on the viewer's outcome, the thing they will have at the end, as shown in the result step, in this episode's own words (pattern: "<what the viewer gets> — here's how."; never reuse another tool's example). visual: the recording steps that show the result (usually the last steps).`,
+    `2. intro (20-40 words): who it's for and what you need before you start (account, plan) — then straight into the first action. visual: the first recording steps (opening the page). The first click must come right after this scene.`,
+    `3. step scenes: cover the remaining successful recording steps IN ORDER, 1-3 steps per scene, each step used once. title = the action (max 5 words), label = "Step 1", "Step 2"… Narration 40-80 words each: the clicks plus a useful detail from the research (what an option means, what permission you are granting and why, a good choice to make). A step done by a person (manual) is narrated like any other ("choose your account and click Allow").`,
+    `4. result (60-110 words): show it working — read the prompt that was typed, then describe what came back, quoting the exact words shown on screen, and why it's useful. visual: those steps.`,
+    `5. tips (1-2 scenes, 35-70 words each): another thing to try, a limitation, privacy/permissions, how to undo it — only facts from the research. visual: the recording steps the tip is about (usually the result or the setting it refers to). Never a card.`,
+    `6. outro (12-20 words): one-line recap and "follow for a new AI how-to every day". visual: card {"kind":"card","text":"<4-word recap>"}.`,
     `Recording visuals: {"kind":"rec","steps":["r3","r4"],"cues":{"r3":"your profile picture","r4":"open Settings"}} — cues are 2-6 words copied EXACTLY from that scene's narration, said at the moment that step's click/typing happens. Give a cue for every click/type/press step in the scene.`,
     ``,
-    `Also write ${ch.shortsPerEpisode} shorts (vertical, 70-110 words each, 30-45 seconds): hook line + the 2-4 key steps + the result, each with its own rec visual (any steps, in order) and cues. Different angle per short.`,
-    `Keep total narration of the main video between 250 and 650 words, proportional to the number of steps.`,
-    `Respond with JSON: {"topic","episodeTitle","description","tags":[],"thumbnailText","scenes":[{"role","title","label"?,"narration","visual"}],"shorts":[{"title","hook","narration","visual"}]}`,
+    `The main video must run 3.2-5 minutes: total narration 540-720 words. Never pad; add genuinely useful, grounded detail instead.`,
+    ``,
+    `Also define exactly 2 shorts. A short is NOT new narration: it is a list of your scene numbers (1 = first scene) played back to back, so each scene's narration must make sense when heard on its own. Each short must stand alone and be at most 80 seconds (about 190 words of the chosen scenes' narration):`,
+    `- short 1 DEMONSTRATES THE OUTCOME: the hook and the result scene (optionally the outro). No setup steps.`,
+    `- short 2 TEACHES ONE CONCRETE ACTION: a run of consecutive step scenes with the clicks of the single most important action. It must not reuse any scene of short 1.`,
+    `For each short: title (max 60 chars), hook (headline on screen, max 8 words), purpose (one sentence), scenes ([numbers]).`,
+    `Respond with JSON: {"topic","episodeTitle","description","tags":[],"thumbnailText","scenes":[{"role","title","label"?,"narration","visual"}],"shorts":[{"title","hook","purpose","scenes":[1,7]}]}`,
   ].join('\n');
 
   const textPart = `Topic: ${meta.topic}\nWorking title: ${meta.episodeTitle}\nDescription: ${meta.description}\n\nRECORDING STEPS:\n${stepList(rec)}\n\nRESEARCH (facts you may use):\n${research}`;
@@ -103,6 +180,21 @@ export async function writeWalkScript(story: Story, rec: Recording, recDir: stri
     warn(`walk script with screenshots failed (${(e as Error).message.slice(0, 160)}); writing from the step list only`);
     out = await chatJson(ask(false), WScript, 12000);
   }
+  // Too short for a 3-6 minute tutorial: one more round asking for a fuller version (logged as a retry).
+  const words = wordCount(out.scenes.map((x) => x.narration).join(' '));
+  if (words < 540) {
+    log(`walk script: only ${words} words, asking for a fuller version`);
+    try {
+      const fuller = await chatJson(
+        [...ask(false), { role: 'assistant', content: JSON.stringify(out) }, { role: 'user', content: `That narration is ${words} words; the video must run 3.2-5 minutes (540-720 words). Rewrite it with more genuinely useful, grounded detail per step scene (what each option means, what you are granting, what else to try, limits) — keep the hook and intro short. Same JSON format and the same rules.` }],
+        WScript,
+        12000,
+      );
+      if (wordCount(fuller.scenes.map((x) => x.narration).join(' ')) > words) out = fuller;
+    } catch (e) {
+      warn(`fuller rewrite failed: ${(e as Error).message.slice(0, 160)}`);
+    }
+  }
   return normalize(out, rec, meta);
 }
 
@@ -117,19 +209,40 @@ export function normalize(out: z.infer<typeof WScript>, rec: Recording, meta: { 
     return { steps, cues };
   };
   let stepNo = 0;
+  // The result on screen: what the hook opens on and what tips show instead of a static card.
+  const okSteps = rec.steps.filter((s) => s.ok && s.action !== 'goto');
+  const resultSteps = resultStepIds(okSteps);
   const scenes: Scene[] = out.scenes.map((sc, i) => {
     let visual: Scene['visual'];
     if (sc.visual.kind === 'rec') {
       const r = fixRec(sc.visual);
       visual = r.steps.length ? { kind: 'rec', steps: r.steps, cues: r.cues } : { kind: 'card', text: sc.title };
     } else visual = { kind: 'card', text: sc.visual.text || sc.title };
+    // Editorial rules: open on the outcome; only the outro may be a static card.
+    // The hook shows exactly the outcome (not a step the action short will also show).
+    const isResult = visual.kind === 'rec' && visual.steps.length === resultSteps.length && visual.steps.every((id) => resultSteps.includes(id));
+    if (resultSteps.length && ((sc.role === 'hook' && !isResult) || (sc.role !== 'outro' && visual.kind === 'card'))) visual = { kind: 'rec', steps: resultSteps, cues: {} };
     const label = sc.role === 'step' ? `Step ${++stepNo}` : undefined;
     return { id: `s${i + 1}`, role: sc.role, title: sc.title, label, narration: sc.narration, visual };
   });
-  const shorts: ShortScript[] = out.shorts.slice(0, 3).flatMap((sh, i) => {
-    const r = fixRec(sh.visual);
-    if (!r.steps.length) return [];
-    return [{ id: `t${i + 1}`, title: sh.title, hook: sh.hook, narration: sh.narration, visual: { kind: 'rec', steps: r.steps, cues: r.cues }, tips: [] }];
+  // Shorts are cuts of the tutorial with two different jobs:
+  //   t1 demonstrates the outcome (hook + result), t2 teaches one concrete action (step scenes), no shared scenes.
+  const raw = out.shorts.slice(0, 2).map((sh) => [...new Set(sh.scenes.filter((n) => n >= 1 && n <= scenes.length))].sort((a, b) => a - b).map((n) => scenes[n - 1].id));
+  const role = (id: string) => scenes.find((x) => x.id === id)?.role;
+  const outcome = new Set(raw[0] ?? []);
+  for (const sc of scenes) if (sc.role === 'hook' || sc.role === 'result') outcome.add(sc.id);
+  for (const id of [...outcome]) if (role(id) === 'step' || role(id) === 'intro' || role(id) === 'tip') outcome.delete(id);
+  let action = (raw[1] ?? []).filter((id) => role(id) === 'step' && !outcome.has(id));
+  if (!action.length) {
+    const steps = scenes.filter((x) => x.role === 'step' && x.visual.kind === 'rec');
+    action = steps.slice(0, Math.min(3, steps.length)).map((x) => x.id);
+  }
+  const shortIds = [[...outcome].sort((a, b) => scenes.findIndex((x) => x.id === a) - scenes.findIndex((x) => x.id === b)), action];
+  const shorts: ShortScript[] = out.shorts.slice(0, 2).flatMap((sh, i) => {
+    const ids = shortIds[i];
+    if (!ids?.length) return [];
+    const purpose = i === 0 ? `Demonstrates the outcome: ${sh.purpose}` : `Teaches one concrete action: ${sh.purpose}`;
+    return [{ id: `t${i + 1}`, title: sh.title, hook: sh.hook, purpose, narration: '', visual: { kind: 'card', text: sh.hook }, tips: [], sceneIds: ids }];
   });
   const words = wordCount(scenes.map((s) => s.narration).join(' '));
   log(`walk script: "${out.episodeTitle}" — ${scenes.length} scenes, ~${words} words (~${(words / 150).toFixed(1)} min), ${shorts.length} shorts`);

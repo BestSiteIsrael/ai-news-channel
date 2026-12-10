@@ -79,7 +79,8 @@ jobs:
     # Without approval: render and publish right away.
     # With approval: render a preview so you can watch it before ticking "Approved".
     # Episodes that need signed-in accounts are recorded on the station (the owner's PC), which starts production itself.
-    if: needs.write.outputs.episode_id != '' && needs.write.outputs.record_where != 'station'
+    # POC: every episode is recorded and produced privately on the station (CLOUD_PRODUCE unset).
+    if: needs.write.outputs.episode_id != '' && needs.write.outputs.record_where != 'station' && vars.CLOUD_PRODUCE == 'true'
     uses: ./.github/workflows/produce.yml
     with:
       episode_id: ${{ needs.write.outputs.episode_id }}

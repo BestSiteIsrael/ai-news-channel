@@ -77,7 +77,7 @@ export function outAt(pieces: Piece[], src: number): number | undefined {
   return undefined;
 }
 
-export type CamEvent = { t: number; box: Box; kind: 'click' | 'type' | 'hover' | 'scroll'; hold?: number };
+export type CamEvent = { t: number; box: Box; kind: 'click' | 'type' | 'hover' | 'scroll' | 'look'; hold?: number };
 
 const smooth = (x: number) => {
   const c = Math.max(0, Math.min(1, x));
@@ -87,7 +87,8 @@ const smooth = (x: number) => {
 /** How strongly the camera is pulled to event e at time t (0..1). */
 function pull(e: CamEvent, t: number): number {
   const rise = 0.8;
-  const hold = e.hold ?? (e.kind === 'type' ? 2.6 : e.kind === 'scroll' ? 2.4 : 1.6);
+  // 'look' frames a result (e.g. an AI answer) and stays on it until the next action takes over.
+  const hold = e.hold ?? (e.kind === 'look' ? 30 : e.kind === 'type' ? 2.6 : e.kind === 'scroll' ? 2.4 : 1.6);
   const fall = 0.8;
   const start = e.t - 1.0;
   if (t < start || t > e.t + hold + fall) return 0;
@@ -96,9 +97,29 @@ function pull(e: CamEvent, t: number): number {
   return 1 - smooth((t - e.t - hold) / fall);
 }
 
-export function zoomFor(box: Box): number {
-  const z = Math.min((SRC_W * 0.42) / Math.max(box.w, 40), (SRC_H * 0.42) / Math.max(box.h, 24));
+/** Zoom that makes the element a comfortable size inside the visible view (the full frame or a vertical crop). */
+export function zoomFor(box: Box, view = { w: SRC_W, h: SRC_H }, kind?: CamEvent['kind']): number {
+  if (kind === 'look') {
+    // Fit the whole area (an answer, a result) with a margin rather than zooming into a corner of it.
+    const z = Math.min((view.w * 0.92) / Math.max(box.w, 40), (view.h * 0.8) / Math.max(box.h, 24));
+    // A narrow (vertical) view needs more zoom for text to stay readable on a phone.
+    return Math.max(view.w < SRC_W * 0.75 ? 1.3 : 1.0, Math.min(1.8, z));
+  }
+  const z = Math.min((view.w * 0.42) / Math.max(box.w, 40), (view.h * 0.42) / Math.max(box.h, 24));
   return Math.max(1.35, Math.min(2.0, z));
+}
+
+/**
+ * Where the camera looks for an event. Results ('look') are read left to right, so when the text is
+ * narrower than the visible width it is framed from its left edge (with a margin) instead of centered,
+ * which would cut off the start of a heading or answer in a narrow vertical crop.
+ */
+function focus(e: CamEvent, view: { w: number; h: number }, zoomBoost: number): { x: number; y: number } {
+  const cy = e.box.y + e.box.h / 2;
+  if (e.kind !== 'look') return { x: e.box.x + e.box.w / 2, y: cy };
+  const visibleW = view.w / Math.min(2.4, zoomFor(e.box, view, e.kind) * zoomBoost);
+  if (e.box.w >= visibleW - 60) return { x: e.box.x + e.box.w / 2, y: cy };
+  return { x: Math.max(0, e.box.x - 30) + visibleW / 2, y: cy };
 }
 
 /**
@@ -116,11 +137,12 @@ export function cameraAt(events: CamEvent[], t: number, view = { w: SRC_W, h: SR
     const w = pull(e, t);
     if (w <= 0) continue;
     wsum += w;
-    cx += w * (e.box.x + e.box.w / 2);
-    cy += w * (e.box.y + e.box.h / 2);
+    const f = focus(e, view, zoomBoost);
+    cx += w * f.x;
+    cy += w * f.y;
     if (w > wmax) {
       wmax = w;
-      z = Math.min(2.4, zoomFor(e.box) * zoomBoost);
+      z = Math.min(2.4, zoomFor(e.box, view, e.kind) * zoomBoost);
     }
   }
   const prev = [...events].reverse().find((e) => e.t <= t) ?? events[0];
@@ -132,7 +154,7 @@ export function cameraAt(events: CamEvent[], t: number, view = { w: SRC_W, h: SR
     cx /= wsum;
     cy /= wsum;
     const k = Math.min(1, wmax);
-    scale = rest + (Math.max(z, rest) - rest) * k;
+    scale = rest + (z - rest) * k; // clicks zoom in past the rest zoom; a large 'look' area may zoom out to fit
     cx = home.x + (cx - home.x) * k;
     cy = home.y + (cy - home.y) * k;
   } else {
@@ -148,7 +170,7 @@ export function cameraAt(events: CamEvent[], t: number, view = { w: SRC_W, h: SR
 
 /** Cursor position (recording pixels) at scene time t: it glides to each target and lands just before the click. */
 export function cursorAt(events: CamEvent[], t: number, rest = { x: SRC_W * 0.72, y: SRC_H * 0.7 }): { x: number; y: number; clickAge: number } {
-  const targets = events.filter((e) => e.kind !== 'scroll');
+  const targets = events.filter((e) => e.kind !== 'scroll' && e.kind !== 'look');
   let from = rest;
   let clickAge = Infinity;
   for (const e of targets) {
@@ -166,4 +188,69 @@ export function cursorAt(events: CamEvent[], t: number, rest = { x: SRC_W * 0.72
     from = to;
   }
   return { ...from, clickAge };
+}
+
+/**
+ * The time map and camera events of a recording clip shown for `duration` seconds: each action is
+ * pinned to the moment its cue word is spoken (0.35 s before, so the click lands on the word).
+ * Shared by the renderer and by the verification tools.
+ */
+export function planClip(
+  clip: { from: number; to: number; events: { src: number; kind: CamEvent['kind']; box?: Box; cue?: number }[]; blank?: [number, number][] },
+  duration: number,
+): { pieces: Piece[]; events: CamEvent[] } {
+  const anchors = clip.events.filter((e) => e.cue !== undefined).map((e) => ({ out: Math.max(0.3, (e.cue as number) - 0.35), src: e.src }));
+  const pieces = stepOverBlank(timeMap(clip.from, clip.to, duration, anchors), clip.blank ?? [], clip.from, clip.to);
+  const events: CamEvent[] = clip.events
+    .filter((e) => e.box)
+    .map((e) => ({ t: outAt(pieces, e.src) ?? -10, box: e.box!, kind: e.kind }))
+    .filter((e) => e.t >= 0);
+  return { pieces, events };
+}
+
+/**
+ * Loading / white screens teach nothing: wherever the time map would hold on, or play through, a
+ * near-blank stretch of the recording, show the first real frame after it instead (or the last one
+ * before it at the end of the clip). Timing of every action is unchanged.
+ */
+export function stepOverBlank(pieces: Piece[], blank: [number, number][], from: number, to: number): Piece[] {
+  if (!blank.length) return pieces;
+  const pad = 0.05;
+  const inBlank = (t: number) => blank.find(([a, b]) => t >= a && t < b);
+  const solid = (t: number): number => {
+    const bl = inBlank(t);
+    if (!bl) return t;
+    if (bl[1] + pad <= to) return bl[1] + pad;
+    return Math.max(from, bl[0] - pad);
+  };
+  const out: Piece[] = [];
+  for (const p of pieces) {
+    if (p.rate === 0) {
+      out.push({ ...p, srcStart: solid(p.srcStart) });
+      continue;
+    }
+    // Walk the piece in recording time, cutting out the blank parts as holds on the next solid frame.
+    let o = p.outStart;
+    let s = p.srcStart;
+    const sEnd = p.srcStart + (p.outEnd - p.outStart) * p.rate;
+    while (o < p.outEnd - 1e-6) {
+      const bl = inBlank(s);
+      if (bl) {
+        const until = Math.min(bl[1], sEnd);
+        const oNext = Math.min(p.outEnd, o + (until - s) / p.rate);
+        out.push({ outStart: o, outEnd: oNext, srcStart: solid(s), rate: 0 });
+        o = oNext;
+        s = until;
+        continue;
+      }
+      const next = blank.filter(([a]) => a > s && a < sEnd).sort((x, y) => x[0] - y[0])[0];
+      const until = next ? next[0] : sEnd;
+      const oNext = Math.min(p.outEnd, o + (until - s) / p.rate);
+      if (oNext > o) out.push({ outStart: o, outEnd: oNext, srcStart: s, rate: p.rate });
+      o = oNext;
+      s = until;
+      if (!next) break;
+    }
+  }
+  return out;
 }

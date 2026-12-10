@@ -66,7 +66,9 @@ export type RecClip = {
   from: number;
   to: number;
   /** Actions inside the clip (recording seconds), with the element box in recording pixels. */
-  events: { src: number; kind: 'click' | 'type' | 'hover' | 'scroll'; box?: Box; cue?: number }[];
+  events: { src: number; kind: 'click' | 'type' | 'hover' | 'scroll' | 'look'; box?: Box; cue?: number; label?: string }[];
+  /** Near-blank stretches of the recording (seconds) the time map steps over. */
+  blank?: [number, number][];
 };
 
 export type WalkVisual =
@@ -86,11 +88,28 @@ export type WalkScene = {
   visual: WalkVisual;
 };
 
+/** A finished video clip placed before or after the walkthrough (e.g. a presenter intro/outro). */
+export type Segment = {
+  video: string;
+  durationInFrames: number;
+};
+
 export type WalkthroughProps = {
   channelName: string;
   brand: Brand;
   topic: string;
   scenes: WalkScene[];
+  /** Optional presenter clips. The walkthrough itself is unchanged: it only starts later. */
+  opening?: Segment;
+  closing?: Segment;
+};
+
+/** Vertical cut (1080x1920): the full tutorial, or a short made of a subset of its scenes. */
+export type VerticalProps = WalkthroughProps & {
+  /** Shorts: a headline shown above the screen for the whole clip. */
+  headline?: string;
+  /** Shorts: closing call to action shown over the last seconds. */
+  endCard?: string;
 };
 
 export type WalkShortProps = {

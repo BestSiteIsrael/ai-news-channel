@@ -69,6 +69,10 @@ export type ShortScript = {
   narration: string;
   visual: Visual;
   tips: string[];
+  /** Walkthrough shorts: the tutorial scenes it is cut from (no narration of its own). */
+  sceneIds?: string[];
+  /** What the short is for on its own (e.g. "shows the result", "teaches the connect step"). */
+  purpose?: string;
 };
 
 export type Script = {
@@ -89,7 +93,9 @@ export type EpisodeStatus =
   | 'rendering'
   | 'published'
   | 'rejected'
-  | 'failed';
+  | 'failed'
+  /** The topic could not be recorded cleanly in English (or the station was unavailable); a fallback episode replaced it. */
+  | 'skipped';
 
 export type Episode = {
   id: string;
@@ -109,6 +115,12 @@ export type Episode = {
   recordWhere?: 'station' | 'cloud';
   /** Set once the recording exists. */
   recordedAt?: string;
+  /** The next-ranked candidate topics, kept so a public-screen fallback needs no new ranking. */
+  backups?: import('./rank/select.ts').Cluster[];
+  /** Why this topic was skipped and which episode replaced it. */
+  skipped?: { at: string; kind: string; host?: string; reason: string; fallbackId?: string };
+  /** This episode is the automatic public-screen fallback for another one. */
+  fallbackFor?: string;
   outputs?: {
     longVideo?: string;
     shorts?: string[];

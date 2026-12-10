@@ -5,7 +5,9 @@ import { TipShort } from './TipShort';
 import { Tutorial } from './Tutorial';
 import { Walkthrough } from './Walkthrough';
 import { WalkShort } from './WalkShort';
-import { FPS, type ThumbnailProps, type TipShortProps, type TutorialProps, type WalkthroughProps, type WalkShortProps } from './types';
+import { WalkVertical } from './WalkVertical';
+import { totalFrames } from './segments';
+import { FPS, type ThumbnailProps, type TipShortProps, type TutorialProps, type VerticalProps, type WalkthroughProps, type WalkShortProps } from './types';
 
 const brand = {
   background: '#060912',
@@ -52,7 +54,17 @@ export const Root: React.FC = () => (
       fps={FPS}
       durationInFrames={300}
       defaultProps={walkDefaults}
-      calculateMetadata={({ props }) => ({ durationInFrames: Math.max(30, props.scenes.reduce((a, s) => a + s.durationInFrames, 0)) })}
+      calculateMetadata={({ props }) => ({ durationInFrames: Math.max(30, totalFrames(props)) })}
+    />
+    <Composition
+      id="WalkVertical"
+      component={WalkVertical}
+      width={1080}
+      height={1920}
+      fps={FPS}
+      durationInFrames={300}
+      defaultProps={walkDefaults as VerticalProps}
+      calculateMetadata={({ props }) => ({ durationInFrames: Math.max(30, totalFrames(props)) })}
     />
     <Composition
       id="WalkShort"

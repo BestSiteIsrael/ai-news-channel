@@ -1,12 +1,23 @@
-import { readFileSync, rmSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import ffmpegPath from 'ffmpeg-static';
 import path from 'node:path';
-import { ROOT } from './lib/config.ts';
+import { paths, ROOT } from './lib/config.ts';
 import { log } from './lib/util.ts';
-import { approvedEpisodes, produce, rewriteEpisode, runDaily } from './pipeline.ts';
+import { approvedEpisodes, produce, renderFromSaved, rewriteEpisode, runDaily, savedNarration } from './pipeline.ts';
+import { readUsage, summarizeUsage, usageLogFile } from './lib/usage.ts';
+import { loadStationEnv } from './station/env.ts';
+import { buildEdit, loadEdit, saveEdit, type EditData } from './render/walk.ts';
+import { actionMoments, audioLag, captionTiming, frameDiff, grabFrame, probe } from './verify.ts';
+import type { Recording } from './record/types.ts';
+import { readableText } from './content/extract.ts';
+import { fetchText } from './lib/util.ts';
 import { localStore } from './store/local.ts';
 import { mirrorToWix } from './store/wix.ts';
 import type { Episode } from './types.ts';
+void copyFileSync;
 
+loadStationEnv(); // station.env (gitignored) when running on the recording station
 const [cmd, ...args] = process.argv.slice(2);
 
 function loadDemo(): Episode {
@@ -43,7 +54,167 @@ async function main() {
         break;
       }
       // One episode per run keeps CI jobs short; the next run picks up the rest.
-      await produce(ep, { upload: !flag('no-upload'), preview: flag('preview') });
+      await produce(ep, { upload: !flag('no-upload'), preview: flag('preview'), only: opt('only')?.split(','), force: flag('force') });
+      break;
+    }
+    case 'new-episode': {
+      // Create an episode from a hand-checked file: { id, date, story, plan, recordWhere, script: {topic, episodeTitle, …} }.
+      const file = opt('file');
+      if (!file) throw new Error('--file <episode.json> is required');
+      const ep = JSON.parse(readFileSync(file, 'utf8')) as Episode;
+      const now = new Date().toISOString();
+      ep.createdAt ??= now;
+      ep.status = 'awaiting_recording';
+      ep.format = 'walkthrough';
+      ep.factCheck ??= [];
+      // Research pages listed without text are fetched now (plain fetch + Readability, no model calls).
+      for (const pg of ep.stories[0]?.pages ?? []) {
+        if (pg.text) continue;
+        const html = await fetchText(pg.url);
+        pg.text = readableText(html, pg.url).slice(0, 12000);
+        log(`research page ${pg.id}: ${pg.text.length} chars from ${pg.url}`);
+      }
+      localStore.save(ep);
+      log(`episode ${ep.id} saved to ${localStore.file(ep.id)}`);
+      break;
+    }
+    case 'run-episode': {
+      // Private end-to-end run of one saved episode: clean English take (or automatic public-screen
+      // fallback), then script, voice, edit, four renders and the export gate. Nothing is published.
+      const { recordOrFallback } = await import('./record/fallback.ts');
+      const first = localStore.get(opt('id')!);
+      if (!first) throw new Error(`no episode ${opt('id')}`);
+      const before = readUsage().length;
+      const { ep } = await recordOrFallback(first);
+      await produce(ep, { upload: false, preview: true });
+      ep.status = 'pending_approval';
+      localStore.save(ep);
+      const used = readUsage().slice(before);
+      log(`run-episode: produced ${ep.id}${ep.fallbackFor ? ` (fallback for ${ep.fallbackFor})` : ''}; model requests: ${used.length}`);
+      break;
+    }
+    case 'render': {
+      // Re-render outputs from the saved edit only (no script, no voice, no model calls).
+      const id = opt('id')!;
+      const before = readUsage().length;
+      const r = await renderFromSaved(id, path.join(paths.work, id), path.join(paths.out, id), { only: opt('only')?.split(','), force: flag('force'), editName: opt('edit') });
+      const after = readUsage().length;
+      log(`render: ${r.outputs.map((o) => `${o.name}${o.skipped ? ' (kept)' : ` ${o.renderSeconds}s`}`).join(', ')}`);
+      log(`render: model requests during this command: ${after - before} (ledger ${usageLogFile()})`);
+      break;
+    }
+    case 'usage': {
+      const all = readUsage();
+      const since = opt('since');
+      const ep = opt('id');
+      const rows = summarizeUsage(all.filter((e) => (!since || e.ts >= since) && (!ep || e.episode === ep)));
+      console.table(rows);
+      break;
+    }
+    case 'verify': {
+      const id = opt('id')!;
+      const workDir = path.join(paths.work, id);
+      const outDir = path.join(paths.out, id);
+      const editName = opt('edit') ?? 'edit.json';
+      const edit: EditData = loadEdit(workDir, editName);
+      const reviewDir = path.join(outDir, 'review');
+      mkdirSync(reviewDir, { recursive: true });
+      const report: Record<string, unknown>[] = [];
+      for (const o of edit.outputs) {
+        if (opt('only') && !opt('only')!.split(',').includes(o.name)) continue;
+        const file = path.join(outDir, o.file);
+        if (!existsSync(file)) {
+          report.push({ name: o.name, missing: true });
+          continue;
+        }
+        const pr = probe(file);
+        const p = o.props as { opening?: { durationInFrames: number }; closing?: { durationInFrames: number } };
+        const expected = o.seconds + ((p.opening?.durationInFrames ?? 0) + (p.closing?.durationInFrames ?? 0)) / 30;
+        const cap = flag('no-captions') ? undefined : captionTiming(file, o, path.join(workDir, 'verify'));
+        const moments = actionMoments(o);
+        if (o.height > o.width) {
+          moments.forEach((m, i) => grabFrame(file, m.t, path.join(reviewDir, `${o.name}-${String(i + 1).padStart(2, '0')}-${m.kind}.jpg`)));
+        }
+        const row = {
+          name: o.name,
+          file,
+          size: `${pr.width}x${pr.height}`,
+          sizeOk: pr.width === o.width && pr.height === o.height,
+          seconds: Math.round(pr.duration * 10) / 10,
+          durationOk: Math.abs(pr.duration - expected) < 0.5 && (o.name.startsWith('short') ? pr.duration <= 90 : pr.duration >= 180 && pr.duration <= 360),
+          fps: pr.fps,
+          audio: pr.audio ? `${pr.audioCodec} ${pr.sampleRate}Hz mean ${pr.meanDb}dB max ${pr.maxDb}dB, silent ${pr.silentSeconds}s` : 'NONE',
+          audioOk: pr.audio && pr.meanDb! > -35 && pr.maxDb! <= 0,
+          captions: cap,
+          captionsOk: cap ? cap.matchedRatio > 0.8 && cap.p95 <= 0.3 : undefined,
+          actions: moments.length,
+          purpose: o.purpose,
+        };
+        report.push(row);
+        log(`verify ${o.name}: ${row.size} ${row.seconds}s audio:${row.audioOk ? 'ok' : 'CHECK'} captions p95 ${cap?.p95 ?? '-'}s match ${cap?.matchedRatio ?? '-'}`);
+      }
+      writeFileSync(path.join(outDir, editName.replace(/\.json$/, '') + '.verify.json'), JSON.stringify(report, null, 2));
+      console.log(JSON.stringify(report, null, 2));
+      break;
+    }
+    case 'presenter-test': {
+      // Proves presenter clips can be added later: temporary clips around the same edit, then compare timing.
+      const id = opt('id')!;
+      const workDir = path.join(paths.work, id);
+      const outDir = path.join(paths.out, id, 'presenter-test');
+      const ep = localStore.get(id)!;
+      const rec = JSON.parse(readFileSync(path.join(workDir, 'rec', 'recording.json'), 'utf8')) as Recording;
+      const narr = savedNarration(workDir, ep);
+      if (!narr) throw new Error('no saved narration for this script');
+      const FF = ffmpegPath as unknown as string;
+      const clip = (name: string, w: number, h: number, secs: number, freq: number) => {
+        const f = path.join(workDir, name);
+        execFileSync(FF, ['-y', '-v', 'error', '-f', 'lavfi', '-i', `testsrc2=size=${w}x${h}:rate=30:duration=${secs}`, '-f', 'lavfi', '-i', `sine=frequency=${freq}:sample_rate=48000:duration=${secs}`, '-shortest', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-c:a', 'aac', f]);
+        return { video: name, durationInFrames: secs * 30 };
+      };
+      const OPEN = 4;
+      const CLOSE = 3;
+      const presenter = {
+        landscape: { opening: clip('tmp-presenter-open-landscape.mp4', 1920, 1080, OPEN, 440), closing: clip('tmp-presenter-close-landscape.mp4', 1920, 1080, CLOSE, 660) },
+        portrait: { opening: clip('tmp-presenter-open-portrait.mp4', 1080, 1920, OPEN, 440), closing: clip('tmp-presenter-close-portrait.mp4', 1080, 1920, CLOSE, 660) },
+      };
+      const edit = buildEdit(ep, narr, rec, { presenter, suffix: '-presenter-test' });
+      edit.outputs = edit.outputs.filter((o) => o.name.startsWith('tutorial'));
+      saveEdit(workDir, edit, 'edit-presenter-test.json');
+      const normal = loadEdit(workDir);
+      const r = await renderFromSaved(id, workDir, outDir, { editName: 'edit-presenter-test.json', force: flag('force'), only: ['tutorial-landscape', 'tutorial-portrait'], gate: false });
+      const results: Record<string, unknown>[] = [];
+      for (const o of edit.outputs) {
+        const test = r.outputs.find((x) => x.name === o.name)!.file;
+        const base = path.join(paths.out, id, normal.outputs.find((x) => x.name === o.name)!.file);
+        const pr = probe(test);
+        const prBase = probe(base);
+        // Same moments in both files: every action, plus evenly spaced points through the walkthrough.
+        const baseOut = normal.outputs.find((x) => x.name === o.name)!;
+        const ts = [...actionMoments(baseOut).map((m) => m.t), ...Array.from({ length: 12 }, (_, i) => 2 + (i * (baseOut.seconds - 4)) / 11)];
+        const diffs = ts.map((t) => frameDiff(base, t, test, t + OPEN));
+        const lag = audioLag(base, test, OPEN);
+        const cap = captionTiming(test, o, path.join(workDir, 'verify-presenter'));
+        grabFrame(test, OPEN / 2, path.join(outDir, `${o.name}-opening.jpg`), o.width > o.height ? 960 : 540);
+        grabFrame(test, pr.duration - CLOSE / 2, path.join(outDir, `${o.name}-closing.jpg`), o.width > o.height ? 960 : 540);
+        const row = {
+          name: o.name,
+          file: test,
+          seconds: pr.duration,
+          expected: prBase.duration + OPEN + CLOSE,
+          lengthOk: Math.abs(pr.duration - (prBase.duration + OPEN + CLOSE)) < 0.1,
+          framesCompared: ts.length,
+          maxFrameDiff: Math.round(Math.max(...diffs) * 100) / 100,
+          meanFrameDiff: Math.round((diffs.reduce((a, b) => a + b, 0) / diffs.length) * 100) / 100,
+          audioShift: Math.round(lag * 1000) / 1000,
+          audioShiftOk: Math.abs(lag - OPEN) < 0.02,
+          captions: cap,
+        };
+        results.push(row);
+        log(`presenter ${o.name}: +${OPEN}s/+${CLOSE}s, ${row.seconds}s vs expected ${row.expected}s, frame diff max ${row.maxFrameDiff}, audio shift ${row.audioShift}s, captions p95 ${cap.p95}s`);
+      }
+      writeFileSync(path.join(outDir, 'presenter-test.json'), JSON.stringify(results, null, 2));
+      console.log(JSON.stringify(results, null, 2));
       break;
     }
     case 'set-release': {

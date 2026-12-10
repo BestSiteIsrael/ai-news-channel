@@ -61,7 +61,7 @@ def envelope(wav, fps=30):
 
 
 def main():
-    job = json.load(open(sys.argv[1]))
+    job = json.load(open(sys.argv[1], encoding="utf8"))
     model_dir = os.environ.get("KOKORO_MODEL_DIR", "models")
     kokoro = Kokoro(os.path.join(model_dir, "kokoro-v1.0.onnx"), os.path.join(model_dir, "voices-v1.0.bin"))
     voice = job.get("voice", "af_heart")

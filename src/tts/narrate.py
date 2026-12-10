@@ -31,6 +31,31 @@ def log(*a):
     print(*a, file=sys.stderr, flush=True)
 
 
+def record_usage(model, kind, status, ok, attempt, ms, usage=None, error=None):
+    """Append one line to the shared usage ledger (see src/lib/usage.ts)."""
+    path = os.environ.get("USAGE_LOG")
+    if not path:
+        return
+    u = usage or {}
+    entry = {
+        "ts": time.strftime("%Y-%m-%dT%H:%M:%S", time.gmtime()) + "Z",
+        "episode": os.environ.get("PIPELINE_EPISODE"),
+        "stage": os.environ.get("PIPELINE_STAGE", "voice"),
+        "provider": "gemini", "model": model, "kind": kind, "status": status, "ok": ok, "attempt": attempt, "ms": ms,
+        "promptTokens": u.get("promptTokenCount"), "outputTokens": u.get("candidatesTokenCount"),
+        "thoughtTokens": u.get("thoughtsTokenCount"), "totalTokens": u.get("totalTokenCount"),
+        "error": error[:300] if error else None,
+    }
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "a", encoding="utf8") as f:
+        f.write(json.dumps({k: v for k, v in entry.items() if v is not None}) + "\n")
+
+
+def gemini_allowed():
+    if os.environ.get("GEMINI_FORBIDDEN") == "1":
+        raise RuntimeError("Gemini call blocked: this command must run from saved assets only")
+
+
 def sentences(text):
     text = re.sub(r"\s+", " ", text).strip()
     return [s.strip() for s in re.split(r"(?<=[.!?])\s+(?=[A-Z0-9\"'“])", text) if s.strip()]
@@ -79,7 +104,10 @@ class Gemini:
 
     def _models(self, preferred):
         try:
+            gemini_allowed()
+            t0 = time.time()
             data = json.load(urllib.request.urlopen(f"{self.base}/models?key={self.key}&pageSize=300", timeout=30))
+            record_usage("-", "list-models", 200, True, 0, int((time.time() - t0) * 1000))
             avail = [m["name"].split("/")[-1] for m in data.get("models", []) if "tts" in m["name"]]
         except Exception as e:
             log(f"gemini list models failed: {e}")
@@ -104,21 +132,31 @@ class Gemini:
             styled = self.style and not model.startswith("gemini-3.8")
             body["contents"][0]["parts"][0]["text"] = f"{self.style}: {text}" if styled else text
             for attempt in range(3):
+                t0 = time.time()
                 try:
+                    gemini_allowed()
                     req = urllib.request.Request(f"{self.base}/models/{model}:generateContent?key={self.key}",
                                                  data=json.dumps(body).encode(), headers={"content-type": "application/json"})
                     res = json.load(urllib.request.urlopen(req, timeout=300))
+                    record_usage(model, "tts", 200, True, attempt, int((time.time() - t0) * 1000), res.get("usageMetadata"))
                     part = next(p for p in res["candidates"][0]["content"]["parts"] if "inlineData" in p)["inlineData"]
                     return decode_audio(base64.b64decode(part["data"]), part.get("mimeType", ""))
                 except urllib.error.HTTPError as e:
-                    msg = e.read().decode()[:300]
+                    full = e.read().decode()
+                    msg = full[:300]
+                    # The quota that was hit (per minute / per day) is deep in the error details.
+                    qid = re.findall(r'"quotaId":\s*"([^"]+)"', full)
+                    record_usage(model, "tts", e.code, False, attempt, int((time.time() - t0) * 1000), error=(f"{','.join(qid)} " if qid else "") + msg)
+                    if qid:
+                        msg = f"[{','.join(qid)}] " + msg
                     last = f"{model} HTTP {e.code}: {msg}"
                     log(f"gemini {last}")
-                    if e.code == 429 and "per day" not in msg.lower() and attempt < 2:
+                    daily = "perday" in msg.lower().replace(" ", "")
+                    if e.code == 429 and not daily and attempt < 2:
                         time.sleep(35)
                         continue
                     if e.code in (429, 404, 400):
-                        if model in self.models and (e.code != 429 or "per day" in msg.lower() or attempt == 2):
+                        if model in self.models and (e.code != 429 or daily or attempt == 2):
                             self.models.remove(model)  # quota gone or model unusable today
                         break
                     if e.code >= 500 and attempt < 2:
@@ -126,6 +164,9 @@ class Gemini:
                         continue
                     break
                 except Exception as e:
+                    if "Gemini call blocked" in str(e):
+                        raise
+                    record_usage(model, "tts", 0, False, attempt, int((time.time() - t0) * 1000), error=str(e))
                     last = f"{model}: {e}"
                     log(f"gemini {last}")
                     if attempt < 2:
@@ -315,7 +356,7 @@ def trim_silence(wav, thresh=0.01):
 def main():
     # Libraries (e.g. resemble-perth) print to stdout; keep stdout clean for the JSON result.
     result_out, sys.stdout = sys.stdout, sys.stderr
-    job = json.load(open(sys.argv[1]))
+    job = json.load(open(sys.argv[1], encoding="utf8"))
     cfg = job.get("voice", {})
     order = job.get("engines", ["gemini", "chatterbox", "kokoro"])
     loaded, failed = {}, set()

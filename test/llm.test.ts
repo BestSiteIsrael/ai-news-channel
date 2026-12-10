@@ -11,6 +11,8 @@ test('LLM client falls back across models, drops response_format, repairs JSON',
     let body = '';
     req.on('data', (d) => (body += d));
     req.on('end', () => {
+      // Only chat requests count (the client may first list the provider's models).
+      if (req.method !== 'POST') return void res.writeHead(404).end('{}');
       const b = JSON.parse(body || '{}');
       calls.push(`${b.model}${b.response_format ? '+json' : ''}`);
       if (b.model === 'gone-model') {

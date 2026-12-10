@@ -6,7 +6,7 @@ import { z } from 'zod';
  */
 export const RecStepSchema = z.object({
   id: z.string(),
-  action: z.enum(['goto', 'click', 'type', 'press', 'scroll', 'hover', 'wait']),
+  action: z.enum(['goto', 'click', 'type', 'press', 'scroll', 'hover', 'wait', 'look', 'manual']),
   /** goto: the URL. */
   url: z.string().optional(),
   /** click/type/hover/scroll: the visible label of the element, as a person would describe it. */
@@ -21,6 +21,13 @@ export const RecStepSchema = z.object({
   optional: z.boolean().optional(),
   /** Seconds to wait after the action (e.g. for an AI answer to stream in). */
   waitAfter: z.number().optional(),
+  /**
+   * look: wait (up to `timeout` s) until the text `target` is on screen and record its box, without
+   *       clicking, so the editor frames it (e.g. the event title inside Claude's answer).
+   * manual: a person does this step in the recorded window (e.g. a sign-in consent click the bot must
+   *       not make). The recorder waits until `target` is visible again on the main page, up to `timeout` s.
+   */
+  timeout: z.number().optional(),
 });
 export type RecStep = z.infer<typeof RecStepSchema>;
 
@@ -46,6 +53,8 @@ export type RecStepResult = {
   tEnd: number;
   /** Element box in video pixels (null when the action has no target or it was not found). */
   box?: Box;
+  /** manual steps: how long the person took (the editor compresses this wait). */
+  waited?: number;
   /** How the element was found. */
   via?: 'locator' | 'vision';
   url: string;
@@ -53,6 +62,18 @@ export type RecStepResult = {
   /** Still of the screen after the step (video pixels). */
   shot: string;
   text?: string;
+  /** The control's visible label (click/type/hover/look), e-mails removed. */
+  target?: string;
+  /** Visible text of the screen after the step, with e-mails and private names removed (grounds the narration). */
+  pageText?: string;
+};
+
+/** How the take was made English-only (or why takes were rejected). */
+export type LanguageReport = {
+  preflight?: { host: string; lang: string; route?: string; ok: boolean };
+  /** Session routes applied from the start of the accepted take (e.g. google-hl). */
+  routes: string[];
+  takes: { n: number; result: 'accepted' | 'rejected'; reason?: string; step?: string; host?: string; route?: string; ocrFrames?: number }[];
 };
 
 export type Recording = {
@@ -66,4 +87,7 @@ export type Recording = {
   video: string;
   duration: number;
   steps: RecStepResult[];
+  /** Near-blank stretches (loading / white screens) the editor never holds on or plays through. */
+  blank?: [number, number][];
+  language?: LanguageReport;
 };

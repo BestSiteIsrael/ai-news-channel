@@ -1,9 +1,10 @@
 import React, { useMemo } from 'react';
 import { AbsoluteFill, Freeze, Html5Audio, Img, interpolate, OffthreadVideo, Sequence, Series, staticFile, useCurrentFrame } from 'remotion';
+import { withSegments } from './segments';
 import { Background, Captions, Pill, ProgressBar, SANS, useEnter } from './components';
 import type { Brand, RecClip, WalkScene, WalkthroughProps } from './types';
 import { FPS } from './types';
-import { cameraAt, cursorAt, SRC_H, SRC_W, timeMap, outAt, type CamEvent, type Piece } from './walk';
+import { cameraAt, cursorAt, planClip, SRC_H, SRC_W } from './walk';
 
 // The "screen" sits on the channel background like a Screen Studio recording.
 const SCREEN_S = 0.86;
@@ -19,27 +20,20 @@ const Cursor: React.FC<{ size: number }> = ({ size }) => (
 );
 
 /** Plays the recording through the time map, with auto-zoom, a cursor and click ripples. */
-export const RecView: React.FC<{ clip: RecClip; duration: number; brand: Brand; outW?: number; view?: { w: number; h: number }; zoomBoost?: number }> = ({
+export const RecView: React.FC<{ clip: RecClip; duration: number; brand: Brand; outW?: number; view?: { w: number; h: number }; zoomBoost?: number; restZoom?: number }> = ({
   clip,
   duration,
   brand,
   outW = SCREEN_W,
   view = { w: SRC_W, h: SRC_H },
   zoomBoost = 1,
+  restZoom = 1.3,
 }) => {
   const frame = useCurrentFrame();
   const t = frame / FPS;
-  const { pieces, events } = useMemo(() => {
-    const anchors = clip.events.filter((e) => e.cue !== undefined).map((e) => ({ out: Math.max(0.3, (e.cue as number) - 0.35), src: e.src }));
-    const pieces: Piece[] = timeMap(clip.from, clip.to, duration, anchors);
-    const events: CamEvent[] = clip.events
-      .filter((e) => e.box)
-      .map((e) => ({ t: outAt(pieces, e.src) ?? -10, box: e.box!, kind: e.kind }))
-      .filter((e) => e.t >= 0);
-    return { pieces, events };
-  }, [clip, duration]);
+  const { pieces, events } = useMemo(() => planClip(clip, duration), [clip, duration]);
 
-  const cam = cameraAt(events, t, view, zoomBoost);
+  const cam = cameraAt(events, t, view, zoomBoost, restZoom);
   const cur = cursorAt(events, t);
   const S = (outW / view.w) * cam.scale;
   const tx = -(cam.cx - view.w / 2 / cam.scale);
@@ -58,8 +52,11 @@ export const RecView: React.FC<{ clip: RecClip; duration: number; brand: Brand; 
             <Sequence key={i} from={from} durationInFrames={dur} layout="none">
               <div style={{ position: 'absolute', inset: 0 }}>
                 {p.rate === 0 ? (
-                  <Freeze frame={Math.max(0, Math.round(p.srcStart * FPS))}>
-                    <OffthreadVideo src={src} muted style={{ width: SRC_W, height: SRC_H }} />
+                  // Seek with the video's own startFrom and freeze at 0: a Freeze frame is a
+                  // composition frame and is clamped to the composition's length, so a short
+                  // (shorter than the recording) showed footage from the wrong part of the take.
+                  <Freeze frame={0}>
+                    <OffthreadVideo src={src} muted startFrom={Math.max(0, Math.round(p.srcStart * FPS))} style={{ width: SRC_W, height: SRC_H }} />
                   </Freeze>
                 ) : (
                   <OffthreadVideo src={src} muted startFrom={Math.round(p.srcStart * FPS)} playbackRate={p.rate} style={{ width: SRC_W, height: SRC_H }} />
@@ -71,7 +68,7 @@ export const RecView: React.FC<{ clip: RecClip; duration: number; brand: Brand; 
         {/* soft highlight around the element being used */}
         {events.map((e, i) => {
           const a = interpolate(t, [e.t - 0.7, e.t - 0.2, e.t + 0.9, e.t + 1.4], [0, 1, 1, 0], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
-          if (a <= 0 || e.kind === 'scroll') return null;
+          if (a <= 0 || e.kind === 'scroll' || e.kind === 'look') return null;
           const pad = 8;
           return (
             <div
@@ -176,7 +173,8 @@ const SceneView: React.FC<{ scene: WalkScene; p: WalkthroughProps; offset: numbe
   );
 };
 
-export const Walkthrough: React.FC<WalkthroughProps> = (p) => {
+/** The tutorial itself: scenes back to back, each with its own narration track. */
+const WalkBody: React.FC<WalkthroughProps> = (p) => {
   const total = p.scenes.reduce((a, s) => a + s.durationInFrames, 0);
   let offset = 0;
   return (
@@ -197,3 +195,6 @@ export const Walkthrough: React.FC<WalkthroughProps> = (p) => {
     </AbsoluteFill>
   );
 };
+
+/** Landscape tutorial, with optional presenter clips before and after it. */
+export const Walkthrough: React.FC<WalkthroughProps> = (p) => withSegments(p, <WalkBody {...p} />);

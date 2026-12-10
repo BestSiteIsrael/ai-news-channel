@@ -1,0 +1,53 @@
+{
+  "id": "2026-12-09-cal",
+  "date": "2026-12-09",
+  "status": "awaiting_recording",
+  "createdAt": "2026-12-09T14:30:00.000Z",
+  "updatedAt": "2026-12-09T14:30:00.000Z",
+  "format": "walkthrough",
+  "recordWhere": "station",
+  "stories": [
+    {
+      "id": "cal",
+      "title": "Connect Google Calendar to Claude",
+      "url": "https://support.claude.com/en/articles/10166901-use-google-workspace-connectors",
+      "source": "Anthropic Help Center",
+      "publishedAt": "2026-12-09T00:00:00.000Z",
+      "relatedUrls": [],
+      "sourceText": "",
+      "lowConfidence": false,
+      "reason": "POC: real signed-in walkthrough of a connector everyday users can set up in minutes.",
+      "pages": [
+        { "id": "P1", "kind": "docs", "title": "Use Google Workspace connectors", "url": "https://support.claude.com/en/articles/10166901-use-google-workspace-connectors", "text": "" },
+        { "id": "P2", "kind": "docs", "title": "Use connectors to extend Claude's capabilities", "url": "https://support.claude.com/en/articles/11176164-use-connectors-to-extend-claude-s-capabilities", "text": "" }
+      ]
+    }
+  ],
+  "plan": {
+    "requiresLogin": ["claude.ai", "accounts.google.com"],
+    "steps": [
+      { "id": "r1", "action": "goto", "url": "https://claude.ai/new", "note": "Open Claude" },
+      { "id": "r2", "action": "click", "target": "Customize", "note": "Open Customize from the sidebar" },
+      { "id": "r3", "action": "click", "target": "Connectors", "note": "Open the Connectors page" },
+      { "id": "r4", "action": "click", "target": "Google Calendar", "note": "Pick the Google Calendar connector" },
+      { "id": "r5", "action": "click", "target": "Connect", "note": "Start connecting Google Calendar" },
+      { "id": "r6", "action": "manual", "note": "Choose the Google account and allow Claude to access the calendar (done by hand)" },
+      { "id": "r7", "action": "look", "target": "Connected", "note": "Google Calendar shows as connected" },
+      { "id": "r8", "action": "click", "target": "New chat", "note": "Start a new chat" },
+      { "id": "r9", "action": "click", "target": "+", "note": "Open the + menu to check the connector is on" },
+      { "id": "r10", "action": "type", "target": "Message Claude", "text": "What's on my calendar on Thursday, December 17?", "note": "Ask a read-only question about a known day" },
+      { "id": "r11", "action": "press", "key": "Enter", "note": "Send the question" },
+      { "id": "r12", "action": "look", "target": "AI Signal Demo: Product Launch Review", "note": "Claude answers with the demo event, its time and room" }
+    ]
+  },
+  "script": {
+    "topic": "Google Calendar connector for Claude",
+    "episodeTitle": "How to Connect Google Calendar to Claude (and Ask About Your Day)",
+    "description": "Connect your Google Calendar to Claude in a couple of minutes, then ask it what's on your schedule. A real walkthrough on a demo account.",
+    "tags": ["claude", "google calendar", "claude connectors", "ai assistant", "productivity", "anthropic", "how to", "ai tools"],
+    "thumbnailText": "Claude + Calendar",
+    "scenes": [],
+    "shorts": []
+  },
+  "factCheck": []
+}

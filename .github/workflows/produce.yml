@@ -107,8 +107,10 @@ jobs:
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           WIX_API_KEY: ${{ secrets.WIX_API_KEY }}
           WIX_SITE_ID: ${{ vars.WIX_SITE_ID }}
+      # The repo is public, so release assets are public. Off unless the PUBLIC_RELEASES variable is
+      # set to true (it must stay off during the POC: review files stay on the recording station).
       - name: Attach the videos to a GitHub release (for TikTok / Reels / manual upload)
-        if: steps.produce.outputs.produced_id != ''
+        if: steps.produce.outputs.produced_id != '' && vars.PUBLIC_RELEASES == 'true'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           WIX_API_KEY: ${{ secrets.WIX_API_KEY }}

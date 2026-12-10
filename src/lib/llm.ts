@@ -1,6 +1,7 @@
 import type { z } from 'zod';
 import { loadChannel, type LlmProvider } from './config.ts';
 import { log, sleep, warn } from './util.ts';
+import { assertGeminiAllowed, recordUsage } from './usage.ts';
 
 /**
  * OpenAI-compatible chat client with a chain of free providers.
@@ -37,7 +38,10 @@ async function discoverModels(p: LlmProvider, key: string): Promise<string[]> {
   if (discovered.has(p.name)) return discovered.get(p.name)!;
   let ids: string[] = [];
   try {
+    if (p.name === 'gemini') assertGeminiAllowed('list models');
+    const t0 = Date.now();
     const res = await fetch(`${p.baseUrl.replace(/\/$/, '')}/models`, { headers: { authorization: `Bearer ${key}` } });
+    recordUsage({ provider: p.name, model: '-', kind: 'list-models', status: res.status, ok: res.ok, attempt: 0, ms: Date.now() - t0 });
     if (res.ok) {
       const data = (await res.json()) as { data?: { id: string }[] };
       const all = (data.data ?? []).map((m) => m.id.replace(/^models\//, ''));
@@ -58,7 +62,9 @@ async function discoverModels(p: LlmProvider, key: string): Promise<string[]> {
 
 const LLM_TIMEOUT_MS = Number(process.env.LLM_TIMEOUT_MS ?? 240_000);
 
-async function chatOnce(t: Target, messages: ChatMessage[], json: boolean, maxTokens: number, extra: boolean): Promise<string> {
+async function chatOnce(t: Target, messages: ChatMessage[], json: boolean, maxTokens: number, extra: boolean, attempt = 0): Promise<string> {
+  if (t.provider.name === 'gemini') assertGeminiAllowed(`chat ${t.model}`);
+  const t0 = Date.now();
   const body: Record<string, unknown> = { model: t.model, messages, temperature: 0.4, max_tokens: maxTokens, ...(extra ? t.provider.extraBody : {}) };
   if (json && t.provider.jsonMode !== false) body.response_format = { type: 'json_object' };
   const res = await fetch(`${t.provider.baseUrl.replace(/\/$/, '')}/chat/completions`, {
@@ -66,9 +72,36 @@ async function chatOnce(t: Target, messages: ChatMessage[], json: boolean, maxTo
     headers: { 'content-type': 'application/json', authorization: `Bearer ${t.key}` },
     body: JSON.stringify(body),
     signal: AbortSignal.timeout(LLM_TIMEOUT_MS),
+  }).catch((e) => {
+    recordUsage({ provider: t.provider.name, model: t.model, kind: 'chat', status: 0, ok: false, attempt, ms: Date.now() - t0, error: String(e).slice(0, 200) });
+    throw e;
   });
   const text = await res.text();
-  if (!res.ok) throw new LlmError(`${t.provider.name}/${t.model} HTTP ${res.status}: ${text.slice(0, 300)}`, res.status);
+  let usage: { prompt_tokens?: number; completion_tokens?: number; total_tokens?: number; completion_tokens_details?: { reasoning_tokens?: number } } | undefined;
+  try {
+    usage = res.ok ? JSON.parse(text).usage : undefined;
+  } catch {
+    /* recorded below without tokens */
+  }
+  recordUsage({
+    provider: t.provider.name,
+    model: t.model,
+    kind: 'chat',
+    status: res.status,
+    ok: res.ok,
+    attempt,
+    ms: Date.now() - t0,
+    promptTokens: usage?.prompt_tokens,
+    outputTokens: usage?.completion_tokens,
+    thoughtTokens: usage?.completion_tokens_details?.reasoning_tokens,
+    totalTokens: usage?.total_tokens,
+    error: res.ok ? undefined : `${(text.match(/"quotaId":\s*"[^"]+"/g) ?? []).join(' ')} ${text.slice(0, 300)}`.trim(),
+  });
+  if (!res.ok) {
+    // Keep the quota id (e.g. GenerateRequestsPerDayPerProjectPerModel-FreeTier): it says whether waiting helps.
+    const quota = [...new Set(text.match(/"quotaId":\s*"([^"]+)"/g)?.map((q) => q.replace(/.*"([^"]+)"$/, '$1')) ?? [])].join(',');
+    throw new LlmError(`${t.provider.name}/${t.model} HTTP ${res.status}${quota ? ` [${quota}]` : ''}: ${text.slice(0, 300)}`, res.status);
+  }
   let data: { choices?: { message?: { content?: string | null }; finish_reason?: string }[] };
   try {
     data = JSON.parse(text);
@@ -82,21 +115,55 @@ async function chatOnce(t: Target, messages: ChatMessage[], json: boolean, maxTo
 
 let preferred: Target | undefined;
 
+/** Models whose free daily quota ran out during this run: not asked again until tomorrow's run. */
+const exhausted = new Set<string>();
+
 async function* targets(): AsyncGenerator<Target> {
-  if (preferred) yield preferred;
+  const fresh = (t: Target) => !exhausted.has(`${t.provider.name}/${t.model}`);
+  if (preferred && fresh(preferred)) yield preferred;
   for (const { provider, key } of activeProviders()) {
-    for (const model of provider.models) yield { provider, key, model };
-    for (const model of await discoverModels(provider, key)) {
-      if (!provider.models.includes(model)) yield { provider, key, model };
+    const seen = new Set<string>();
+    const all = [...provider.models, ...(await discoverModels(provider, key)), ...(provider.lastResort ?? [])];
+    for (const model of all) {
+      if (seen.has(model)) continue;
+      seen.add(model);
+      const t = { provider, key, model };
+      if (fresh(t)) yield t;
     }
   }
 }
 
 export async function chat(messages: ChatMessage[], opts: { json?: boolean; maxTokens?: number; vision?: boolean } = {}): Promise<string> {
+  // Render-only commands must never reach any model (and must not fall through to another provider).
+  assertGeminiAllowed('chat');
   if (activeProviders().length === 0) {
     throw new Error('No LLM API key found. Set GEMINI_API_KEY (free at aistudio.google.com/apikey) or another provider key from config/channel.json.');
   }
+  // A daily run must not need rescuing because every free model is briefly overloaded: when a whole
+  // round failed only on transient errors (5xx / per-minute 429), wait and go round again.
   let lastErr: unknown;
+  for (let round = 0; ; round++) {
+    const r = await chatRound(messages, opts);
+    if (r.ok) return r.out;
+    lastErr = r.err;
+    if (!r.transientOnly || round >= 3) break;
+    const wait = 60000 * 2 ** round;
+    warn(`LLM: every model is temporarily unavailable; trying again in ${wait / 1000}s (round ${round + 2} of 4)`);
+    await sleep(wait);
+  }
+  throw lastErr instanceof Error ? lastErr : new Error('All LLM providers failed');
+}
+
+/** A per-day free-tier limit (waiting minutes will not help); per-minute 429s say "quota" too. */
+const DAILY_LIMIT = /PerDay|per day|daily/i;
+
+async function chatRound(
+  messages: ChatMessage[],
+  opts: { json?: boolean; maxTokens?: number; vision?: boolean },
+): Promise<{ ok: true; out: string } | { ok: false; err: unknown; transientOnly: boolean }> {
+  let lastErr: unknown;
+  let transientOnly = true;
+  let any = false;
   const tried = new Set<string>();
   for await (const t of targets()) {
     const id = `${t.provider.name}/${t.model}`;
@@ -107,14 +174,22 @@ export async function chat(messages: ChatMessage[], opts: { json?: boolean; maxT
     let extra = Boolean(t.provider.extraBody);
     for (let attempt = 0; attempt < 3; attempt++) {
       try {
-        const out = await chatOnce(t, messages, json, opts.maxTokens ?? 8000, extra);
+        const out = await chatOnce(t, messages, json, opts.maxTokens ?? 8000, extra, attempt);
         if (preferred?.model !== t.model || preferred?.provider.name !== t.provider.name) log(`LLM using ${id}`);
         preferred = t;
-        return out;
+        return { ok: true, out };
       } catch (e) {
         lastErr = e;
         const status = (e as LlmError).status ?? 0;
         const msg = String((e as Error).message);
+        if (attempt === 0) any = true;
+        const transient = status >= 500 || (status === 429 && !DAILY_LIMIT.test(msg));
+        // A model that does not exist (404) is not a reason to give up waiting for the others.
+        if (!transient && status !== 404) transientOnly = false;
+        if (status === 429 && DAILY_LIMIT.test(msg)) {
+          exhausted.add(id);
+          warn(`LLM: ${id} has used its free daily quota; skipping it for the rest of this run`);
+        }
         warn(msg.slice(0, 240));
         if (status === 400 && extra && /reasoning|unknown|unrecognized|invalid/i.test(msg)) {
           extra = false;
@@ -125,7 +200,7 @@ export async function chat(messages: ChatMessage[], opts: { json?: boolean; maxT
           json = false;
           continue;
         }
-        if ((status === 429 || status >= 500) && attempt < 2 && !/quota|exhausted|per day|daily/i.test(msg)) {
+        if ((status === 429 || status >= 500) && attempt < 2 && !DAILY_LIMIT.test(msg)) {
           await sleep(status === 429 ? 20000 : 4000);
           continue;
         }
@@ -134,7 +209,7 @@ export async function chat(messages: ChatMessage[], opts: { json?: boolean; maxT
     }
     if (preferred && `${preferred.provider.name}/${preferred.model}` === id) preferred = undefined;
   }
-  throw lastErr instanceof Error ? lastErr : new Error('All LLM providers failed');
+  return { ok: false, err: lastErr, transientOnly: any && transientOnly };
 }
 
 export function extractJson(text: string): unknown {

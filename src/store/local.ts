@@ -3,27 +3,42 @@ import path from 'node:path';
 import { paths } from '../lib/config.ts';
 import type { Episode, EpisodeStatus } from '../types.ts';
 
-/** Episodes live as JSON files in the repo, so git history is the audit log. */
+/**
+ * Episodes live as JSON files in the repo, so git history is the audit log.
+ * EPISODE_STATE_DIR (set on the recording station) keeps local changes out of the checkout: episodes
+ * are read from there first, then from the repo, and saved only there. The station can then produce
+ * privately without touching tracked files, and `git pull` keeps working.
+ */
+const overlay = () => process.env.EPISODE_STATE_DIR || '';
+
 export const localStore = {
-  file: (id: string) => path.join(paths.episodes, `${id}.json`),
+  file: (id: string) => path.join(overlay() || paths.episodes, `${id}.json`),
 
   save(ep: Episode) {
-    mkdirSync(paths.episodes, { recursive: true });
+    const dir = overlay() || paths.episodes;
+    mkdirSync(dir, { recursive: true });
     ep.updatedAt = new Date().toISOString();
-    writeFileSync(this.file(ep.id), JSON.stringify(ep, null, 2) + '\n');
+    writeFileSync(path.join(dir, `${ep.id}.json`), JSON.stringify(ep, null, 2) + '\n');
   },
 
   get(id: string): Episode | undefined {
-    const f = this.file(id);
-    return existsSync(f) ? (JSON.parse(readFileSync(f, 'utf8')) as Episode) : undefined;
+    for (const dir of [overlay(), paths.episodes].filter(Boolean)) {
+      const f = path.join(dir, `${id}.json`);
+      if (existsSync(f)) return JSON.parse(readFileSync(f, 'utf8')) as Episode;
+    }
+    return undefined;
   },
 
   list(): Episode[] {
-    if (!existsSync(paths.episodes)) return [];
-    return readdirSync(paths.episodes)
-      .filter((f) => f.endsWith('.json'))
-      .map((f) => JSON.parse(readFileSync(path.join(paths.episodes, f), 'utf8')) as Episode)
-      .sort((a, b) => a.id.localeCompare(b.id));
+    const byId = new Map<string, Episode>();
+    for (const dir of [paths.episodes, overlay()].filter(Boolean)) {
+      if (!existsSync(dir)) continue;
+      for (const f of readdirSync(dir).filter((x) => x.endsWith('.json'))) {
+        const ep = JSON.parse(readFileSync(path.join(dir, f), 'utf8')) as Episode;
+        byId.set(ep.id, ep); // the station's local copy wins
+      }
+    }
+    return [...byId.values()].sort((a, b) => a.id.localeCompare(b.id));
   },
 
   byStatus(status: EpisodeStatus): Episode[] {

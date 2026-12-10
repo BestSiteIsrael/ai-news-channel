@@ -18,18 +18,22 @@ const CheckSchema = z.object({
  * Independent second pass over the whole script: every claim, step, command and number
  * is compared with the research pages; unsupported parts are rewritten out.
  */
-export async function factCheck(script: Script, story: Story): Promise<Episode['factCheck']> {
-  const first = await factCheckOnce(script, story);
+export async function factCheck(script: Script, story: Story, screen?: string): Promise<Episode['factCheck']> {
+  const first = await factCheckOnce(script, story, screen);
   if (first[0]?.segmentIndex !== -1) return first;
   log('fact-check: retrying once');
-  return factCheckOnce(script, story);
+  return factCheckOnce(script, story, screen);
 }
 
-async function factCheckOnce(script: Script, story: Story): Promise<Episode['factCheck']> {
-  const pages = (story.pages ?? []).map((p) => `<page id="${p.id}" url="${p.url}">\n${p.text}\n</page>`).join('\n\n');
+async function factCheckOnce(script: Script, story: Story, screen?: string): Promise<Episode['factCheck']> {
+  const pages =
+    (story.pages ?? []).map((p) => `<page id="${p.id}" url="${p.url}">\n${p.text}\n</page>`).join('\n\n') +
+    // What the recording shows (step actions, exact labels, scrubbed screen text): narration of on-screen steps is checked against it.
+    (screen ? `\n\n<page id="screen" url="the screen recording">\n${screen}\n</page>` : '');
   const items = [
     ...script.scenes.map((s) => ({ id: s.id, narration: s.narration, code: s.visual.kind === 'code' ? s.visual.code : undefined, bullets: s.bullets })),
-    ...script.shorts.map((s) => ({ id: s.id, narration: s.narration, code: undefined, bullets: s.tips })),
+    // Walkthrough shorts are cuts of the scenes above and have no narration of their own.
+    ...script.shorts.filter((s) => s.narration).map((s) => ({ id: s.id, narration: s.narration, code: undefined, bullets: s.tips })),
   ];
   try {
     const r = await chatJson(
@@ -37,7 +41,7 @@ async function factCheckOnce(script: Script, story: Story): Promise<Episode['fac
         {
           role: 'system',
           content: `You are a strict fact-checker for a tutorial video. Compare every item's narration, code and bullets with the SOURCE PAGES.
-Flag anything the pages do not clearly support: features, steps, menu or button names, commands, API names, prices, limits, availability, numbers, quotes.
+Flag anything the pages do not clearly support: features, steps, menu or button names, commands, API names, prices, limits, availability, numbers, quotes. The page with id "screen" is the recording itself: menu/button names and results must match it exactly. Also flag time-sensitive novelty claims (\"today\", \"now available\", \"new\", \"just launched\") and blanket promises (\"always\", \"never\", \"every\", \"instantly\", \"guaranteed\") unless a page states them.
 Opinions clearly framed as opinions ("this is handy if…") are fine. Attributed company claims are fine if the pages contain them.
 Return ONLY the items that need a fix, with the narration rewritten so unsupported parts are removed or softened (same length, tone and flow).
 If code contains anything not in the pages, return revisedCode copied from the pages, or an empty string to drop the code.

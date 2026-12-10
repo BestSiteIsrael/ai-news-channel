@@ -10,3 +10,4 @@ test/still-check.ts
 episodes/demo-local.json
 station.env
 station.log
+.venv/

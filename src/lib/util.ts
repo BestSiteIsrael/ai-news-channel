@@ -18,7 +18,7 @@ export async function fetchText(url: string, timeoutMs = 15000, extraHeaders: Re
     const res = await fetch(url, {
       signal: ctrl.signal,
       redirect: 'follow',
-      headers: { 'user-agent': UA, accept: 'text/html,application/xhtml+xml,application/xml,application/rss+xml,*/*', ...extraHeaders },
+      headers: { 'user-agent': UA, accept: 'text/html,application/xhtml+xml,application/xml,application/rss+xml,*/*', 'accept-language': 'en-US,en;q=0.9', ...extraHeaders },
     });
     if (!res.ok) throw new Error(`HTTP ${res.status} for ${url}`);
     return await res.text();

@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { chatJson } from '../lib/llm.ts';
 import { loadChannel } from '../lib/config.ts';
-import { domainOf, log } from '../lib/util.ts';
+import { domainOf, log, warn } from '../lib/util.ts';
 import type { Story } from '../types.ts';
 import { RecStepSchema, type RecPlan } from './types.ts';
 
@@ -47,6 +47,7 @@ export async function planRecording(story: Story): Promise<PlannedEpisode> {
           `Every step has a short "note" describing what it shows ("Open Settings from the profile menu"). Mark steps that may not exist for every account as optional.`,
           ``,
           `Structure: open the place where the feature lives -> the setup clicks from the docs -> USE the feature once with a realistic, impressive example prompt -> wait for the result. For a GitHub project: open the repo, show what it does (scroll to the key sections), show the install/usage section; if it can be used inside claude.ai or chatgpt.com through the UI (e.g. uploading a skill, adding a connector/app), continue there.`,
+          `A tutorial shows a person DOING something: at least 2 clicks/typing steps that visibly change the screen (open a tab, run a demo, switch a setting, search, copy a command…). Never open the same page twice, never repeat a step, at most 3 scrolls in a row, and the last steps show the visible result of the actions.`,
           `Only use what the research pages support. If the docs give a navigation path (e.g. "Settings > Connectors"), follow it click by click.`,
           ``,
           `Also write: topic (the feature/tool name), episodeTitle (YouTube title, "How to …"/benefit-first, max 70 chars), description (2 sentences), tags (8-12), thumbnailText (max 4 words).`,
@@ -58,8 +59,11 @@ export async function planRecording(story: Story): Promise<PlannedEpisode> {
     PlanOut,
     6000,
   );
-  const steps = out.steps.map((s, i) => ({ ...s, id: `r${i + 1}` }));
+  const guarded = guardPlan({ requiresLogin: [], steps: out.steps.map((s, i) => ({ ...s, id: `r${i + 1}` })) });
+  if (guarded.dropped.length) warn(`plan: dropped sign-in / credential steps: ${guarded.dropped.join('; ')}`);
+  const steps = guarded.plan.steps;
   if (steps[0]?.action !== 'goto') throw new Error('recording plan must start with goto');
+  if (steps.length < 3) throw new Error('recording plan has fewer than 3 safe steps');
   const plan: RecPlan = { requiresLogin: [], steps };
   const where = whereFor(plan);
   if (process.env.RECORD_WHERE === 'cloud' && where === 'station') throw new Error('plan needs signed-in sites but only public pages are allowed today');
@@ -69,4 +73,29 @@ export async function planRecording(story: Story): Promise<PlannedEpisode> {
   const { steps: _omit, ...meta } = out;
   void _omit;
   return { ...meta, plan, where };
+}
+
+/** Credential / sign-in steps the bot must never perform, whatever the planner wrote. */
+const SIGN_IN_TARGET = /\b(e-?mail|phone|password|passcode|username|sign[ -]?in|log[ -]?in|verification code|one-time code|card number)\b/i;
+const EMAIL_TEXT = /[\w.+-]+@[\w-]+(\.[\w-]+)+/;
+
+/**
+ * Deterministic safety pass over a recording plan: a step that types into a sign-in / credential
+ * field, types an e-mail address, or clicks a sign-in button ends the plan there (the steps after it
+ * would depend on it). Placeholders like {{DEMO_GOOGLE_ACCOUNT}} on a click (choosing an approved,
+ * already signed-in demo account) are allowed.
+ */
+export function guardPlan(plan: RecPlan): { plan: RecPlan; dropped: string[] } {
+  const keep: RecPlan['steps'] = [];
+  const dropped: string[] = [];
+  for (const [i, st] of plan.steps.entries()) {
+    const typesCredential = st.action === 'type' && (SIGN_IN_TARGET.test(st.target ?? '') || EMAIL_TEXT.test(st.text ?? '') || /\{\{/.test(st.text ?? ''));
+    const clicksSignIn = (st.action === 'click' || st.action === 'press') && /^(sign[ -]?in|log[ -]?in|next)$/i.test((st.target ?? '').trim()) && plan.steps.slice(0, i).some((p) => p.action === 'type' && SIGN_IN_TARGET.test(p.target ?? ''));
+    if (typesCredential || clicksSignIn) {
+      dropped.push(...plan.steps.slice(i).map((x) => `${x.id} ${x.action} ${x.target ?? x.url ?? ''}`));
+      break;
+    }
+    keep.push(st);
+  }
+  return { plan: { ...plan, steps: keep }, dropped };
 }

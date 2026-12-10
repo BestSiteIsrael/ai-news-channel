@@ -12,37 +12,47 @@ import { factCheck } from './script/factcheck.ts';
 import { writeScript, youtubeDescription } from './script/write.ts';
 import { localStore } from './store/local.ts';
 import { mirrorToWix, wixEnabled, wixStore } from './store/wix.ts';
-import { narrate } from './tts/index.ts';
+import { narrate, type Narration } from './tts/index.ts';
 import type { Episode, Story } from './types.ts';
 import { capturePages } from './visuals/capture.ts';
 import { planRecording } from './record/plan.ts';
-import { record } from './record/station.ts';
+import { recordClean } from './record/clean.ts';
 import type { Recording } from './record/types.ts';
 import { downloadReleaseAsset, githubEnabled, tarCreate, tarExtract, uploadReleaseAsset } from './lib/github.ts';
-import { renderWalkEpisode } from './render/walk.ts';
-import { writeWalkScript } from './script/walk.ts';
+import { buildEdit, loadEdit, renderEdit, saveEdit, stageAssets, type EditData, type Presenter } from './render/walk.ts';
+import { setStage } from './lib/usage.ts';
+import { createHash } from 'node:crypto';
+import { groundActions, lintNarration, stepList, writeWalkScript } from './script/walk.ts';
+import { exportGate } from './lang/export-gate.ts';
+import { probe } from './verify.ts';
 
 /** Stage 1 (every morning): pick today's tool, research it, write and fact-check the tutorial. */
 export async function runDaily(): Promise<Episode | undefined> {
   const ch = loadChannel();
   const date = todayIn(ch.timezone);
+  setStage('ingest');
   const items = await ingest();
   if (items.length === 0) throw new Error('No news items fetched — every source failed or nothing was published in the window.');
 
+  setStage('select');
   const candidates = await selectStories(items);
   // Research topics in rank order and plan the screen recording of the first one with enough
   // first-hand material (official docs / repo). The narration is written later, from the recording.
   let story: Story | undefined;
   let planned: Awaited<ReturnType<typeof planRecording>> | undefined;
-  for (const c of candidates) {
+  let backups: typeof candidates = [];
+  for (const [i, c] of candidates.entries()) {
+    setStage('research');
     const s = await researchTopic(c);
     if (!s || !researchedEnough(s)) {
       log(`research: not enough first-hand material for "${c.lead.title.slice(0, 60)}", trying the next topic`);
       continue;
     }
     try {
+      setStage('plan');
       planned = await planRecording(s);
       story = s;
+      backups = candidates.slice(i + 1, i + 6);
       break;
     } catch (e) {
       warn(`plan failed for "${s.title.slice(0, 60)}": ${(e as Error).message.slice(0, 200)}`);
@@ -67,6 +77,7 @@ export async function runDaily(): Promise<Episode | undefined> {
     // Title and description from the plan; scenes are written after the recording.
     script: { topic: planned.topic, episodeTitle: planned.episodeTitle, description: planned.description, tags: planned.tags, thumbnailText: planned.thumbnailText, scenes: [], shorts: [] },
     factCheck: [],
+    backups,
   };
   localStore.save(ep);
   recordCovered([{ url: story.url, title: story.title }, ...story.relatedUrls.map((u) => ({ url: u, title: story!.title }))], date);
@@ -128,7 +139,7 @@ export async function approvedEpisodes(forceId?: string): Promise<Episode[]> {
 }
 
 /** Stage 2: film the pages, narrate, render, publish. */
-export async function produce(ep: Episode, opts: { upload: boolean; preview?: boolean }) {
+export async function produce(ep: Episode, opts: { upload: boolean; preview?: boolean; only?: string[]; force?: boolean; presenter?: Presenter }) {
   const ch = loadChannel();
   const workDir = path.join(paths.work, ep.id);
   const outDir = path.join(paths.out, ep.id);
@@ -142,7 +153,7 @@ export async function produce(ep: Episode, opts: { upload: boolean; preview?: bo
   try {
     if (ep.format === 'walkthrough') {
       await produceWalkthrough(ep, workDir, outDir, opts);
-      if (opts.preview) ep.status = 'pending_approval';
+      if (opts.preview || isPrivateMode()) ep.status = 'pending_approval';
       else ep.status = 'published';
       ep.error = undefined;
       return ep;
@@ -228,7 +239,9 @@ export async function ensureRecording(ep: Episode, recDir: string): Promise<Reco
   if (existsSync(file)) return JSON.parse(readFileSync(file, 'utf8')) as Recording;
   const tag = `rec-${ep.id}`;
   const archive = path.join(path.dirname(recDir), 'rec.tgz');
-  if (githubEnabled() && (await downloadReleaseAsset(tag, 'rec.tgz', archive))) {
+  // Private mode: recordings never go to (or come from) GitHub releases of the public repo.
+  const privateMode = isPrivateMode();
+  if (!privateMode && githubEnabled() && (await downloadReleaseAsset(tag, 'rec.tgz', archive))) {
     tarExtract(archive, recDir);
     log(`record: using the recording from release ${tag}`);
     return JSON.parse(readFileSync(file, 'utf8')) as Recording;
@@ -236,22 +249,58 @@ export async function ensureRecording(ep: Episode, recDir: string): Promise<Reco
   if (!ep.plan) throw new Error(`Episode ${ep.id} has no recording plan`);
   if (ep.recordWhere === 'station') throw new Error(`Episode ${ep.id} must be recorded on the recording station (signed-in accounts); no recording found yet.`);
   log(`record: filming ${ep.plan.steps.length} steps in the cloud`);
-  const rec = await record(ep.plan, { episodeId: ep.id, outDir: recDir, where: 'cloud' });
+  const rec = await recordClean(ep.plan, { episodeId: ep.id, outDir: recDir, where: 'cloud' });
   // Keep it, so approval re-renders exactly what was previewed.
-  if (githubEnabled()) {
+  if (!privateMode && githubEnabled()) {
     tarCreate(archive, recDir, ['.']);
     await uploadReleaseAsset(tag, archive, { title: `Recording ${ep.id}`, notes: 'Screen recording used to produce this episode.' }).catch((e) => warn(`could not store the recording: ${(e as Error).message}`));
   }
   return rec;
 }
 
-async function produceWalkthrough(ep: Episode, workDir: string, outDir: string, opts: { upload: boolean; preview?: boolean }) {
+/** Station / POC mode: everything stays on this computer (no releases, no uploads, no publishing). */
+export const isPrivateMode = () => ['1', 'true', 'yes'].includes((process.env.PIPELINE_LOCAL ?? '').toLowerCase());
+
+const hashOf = (x: unknown) => createHash('sha256').update(JSON.stringify(x)).digest('hex').slice(0, 16);
+
+/** Saved per-scene audio whose narration text is unchanged (narration.json keeps the voiced texts). */
+function unchangedNarration(workDir: string, scenes: { id: string; narration: string }[]): Map<string, Narration> {
+  const file = path.join(workDir, 'narration.json');
+  const out = new Map<string, Narration>();
+  if (!existsSync(file)) return out;
+  const saved = JSON.parse(readFileSync(file, 'utf8')) as { texts?: Record<string, string>; items: Narration[] };
+  for (const sc of scenes) {
+    const n = saved.items.find((x) => x.id === sc.id);
+    const f = n && path.join(workDir, path.basename(n.out));
+    if (n && f && saved.texts?.[sc.id] === sc.narration && existsSync(f)) out.set(sc.id, { ...n, out: f });
+  }
+  return out;
+}
+
+/** Saved narration (voice audio + word timings) for the current script, or undefined when it must be generated. */
+export function savedNarration(workDir: string, ep: Episode): Narration[] | undefined {
+  const file = path.join(workDir, 'narration.json');
+  if (!existsSync(file)) return undefined;
+  const saved = JSON.parse(readFileSync(file, 'utf8')) as { scriptHash: string; items: Narration[] };
+  if (saved.scriptHash !== hashOf(ep.script.scenes.map((s) => [s.id, s.narration]))) return undefined;
+  if (!saved.items.every((n) => existsSync(path.join(workDir, path.basename(n.out))))) return undefined;
+  return saved.items.map((n) => ({ ...n, out: path.join(workDir, path.basename(n.out)) }));
+}
+
+/**
+ * Walkthrough production in saved stages. Each stage writes its result into workDir and is skipped
+ * when that result already exists, so the recording, the approved narration text, the voice audio,
+ * the word timings and the edit are made once and shared by all four outputs. Rendering (and any
+ * retry of a single output) runs with model calls blocked.
+ */
+async function produceWalkthrough(ep: Episode, workDir: string, outDir: string, opts: { upload: boolean; preview?: boolean; only?: string[]; force?: boolean; presenter?: Presenter }) {
   const ch = loadChannel();
   const story = ep.stories[0];
   const recDir = path.join(workDir, 'rec');
   mkdirSync(recDir, { recursive: true });
 
   // 1. The screen recording.
+  setStage('record', ep.id);
   const rec = await ensureRecording(ep, recDir);
   const ok = rec.steps.filter((x) => x.ok).length;
   log(`record: ${ok}/${rec.steps.length} steps recorded (${rec.duration.toFixed(1)}s, ${rec.where})`);
@@ -260,32 +309,107 @@ async function produceWalkthrough(ep: Episode, workDir: string, outDir: string, 
 
   // 2. Narration written from what was actually recorded (once; approval re-renders the same script).
   if (!ep.script.scenes.length) {
+    setStage('script', ep.id);
     const meta = ep.script;
     ep.script = await writeWalkScript(story, rec, recDir, meta);
-    ep.factCheck = await factCheck(ep.script, story);
+    setStage('factcheck', ep.id);
+    ep.factCheck = await factCheck(ep.script, story, stepList(rec));
+    // Deterministic last pass: no novelty or blanket claims survive, whatever the model wrote.
+    for (const sc of ep.script.scenes) {
+      const l = lintNarration(sc.narration);
+      const removed = l.removed.map((x) => `lint: ${x}`);
+      sc.narration = l.text;
+      // Instructions must match what this scene's footage actually shows.
+      if (sc.visual.kind === 'rec') {
+        const ids = sc.visual.steps;
+        const g = groundActions(sc.narration, rec.steps.filter((s) => ids.includes(s.id)));
+        if (g.removed.length) sc.narration = g.text;
+        removed.push(...g.removed.map((x) => `not in footage: ${x}`));
+      }
+      if (removed.length) ep.factCheck.push({ segmentIndex: ep.script.scenes.indexOf(sc), removedClaims: removed });
+    }
     localStore.save(ep);
   }
   const s = ep.script;
+  writeFileSync(path.join(workDir, 'script.json'), JSON.stringify(s, null, 2));
 
-  // 3. Voice.
-  const narrations = await narrate([...s.scenes.map((x) => ({ id: x.id, text: x.narration })), ...s.shorts.map((x) => ({ id: x.id, text: x.narration }))], workDir);
-  log(`voice engines used: ${[...new Set(narrations.map((n) => n.engine))].join(', ')}`);
+  // 3. Voice: once per approved script. Shorts are cut from these scenes, so they need no voice of their own.
+  let narrations = savedNarration(workDir, ep);
+  if (narrations) log(`voice: reusing saved narration (${narrations.length} scenes)`);
+  else {
+    setStage('voice', ep.id);
+    // Scenes whose text did not change keep their audio; only changed scenes are voiced again, and
+    // only when the new audio comes from the same voice engine (one voice per episode).
+    const prev = unchangedNarration(workDir, s.scenes);
+    const todo = s.scenes.filter((x) => !prev.has(x.id));
+    let fresh = todo.length ? await narrate(todo.map((x) => ({ id: x.id, text: x.narration })), workDir) : [];
+    const prevEngines = new Set([...prev.values()].map((n) => n.engine));
+    if (prev.size && fresh.some((n) => !prevEngines.has(n.engine))) {
+      warn('voice: the changed scenes came from a different voice engine; voicing the whole episode again');
+      prev.clear();
+      fresh = await narrate(s.scenes.map((x) => ({ id: x.id, text: x.narration })), workDir);
+    } else if (prev.size) log(`voice: reused ${prev.size} unchanged scenes, voiced ${todo.length}`);
+    narrations = s.scenes.map((x) => prev.get(x.id) ?? fresh.find((n) => n.id === x.id)!);
+    const texts = Object.fromEntries(s.scenes.map((x) => [x.id, x.narration]));
+    writeFileSync(path.join(workDir, 'narration.json'), JSON.stringify({ scriptHash: hashOf(s.scenes.map((x) => [x.id, x.narration])), createdAt: new Date().toISOString(), texts, items: narrations }, null, 2));
+    log(`voice engines used: ${[...new Set(narrations.map((n) => n.engine))].join(', ')}`);
+  }
 
-  // 4. Video.
-  const files = await renderWalkEpisode(ep, narrations, rec, recDir, workDir, outDir);
-  ep.outputs = { longVideo: files.longVideo, shorts: files.shorts, thumbnail: files.thumbnail };
-  const description = youtubeDescription(s, story, ch.name, files.chapters);
+  // 4. Edit data for all outputs (deterministic, no model calls).
+  const edit: EditData = buildEdit(ep, narrations, rec, { presenter: opts.presenter });
+  saveEdit(workDir, edit);
+  for (const w of edit.warnings) warn(`edit: ${w}`);
+  stageAssets(rec, recDir, workDir);
+
+  // 5. Render: model calls are blocked from here on.
+  const files = await renderFromSaved(ep.id, workDir, outDir, { only: opts.only, force: opts.force, edit });
+  const description = youtubeDescription(s, story, ch.name, edit.chapters);
   mkdirSync(outDir, { recursive: true });
   writeFileSync(
     path.join(outDir, 'upload-info.txt'),
     [
-      `TUTORIAL (YouTube, landscape)\nTitle: ${s.episodeTitle}\n\n${description}\n\nTags: ${s.tags.join(', ')}`,
-      ...s.shorts.map((sh, i) => `SHORT ${i + 1} (YouTube Shorts / TikTok / Reels)\nTitle: ${sh.title} #Shorts\nCaption: ${sh.hook}\nFull tutorial on the channel. #ai #aitools #howto`),
+      `TUTORIAL (YouTube / Facebook landscape; Instagram / TikTok portrait)\nTitle: ${s.episodeTitle}\n\n${description}\n\nTags: ${s.tags.join(', ')}`,
+      ...edit.outputs.filter((o) => o.name.startsWith('short')).map((o) => `${o.name.toUpperCase()} (YouTube Shorts / Reels) — ${o.purpose ?? ''}\nTitle: ${o.title} #Shorts\nCaption: ${(o.props as { headline?: string }).headline ?? ''}\nFull tutorial on the channel. #ai #aitools #howto`),
     ].join('\n\n-----\n\n'),
   );
-  if (!opts.preview && opts.upload && ch.youtube.autoUpload && youtubeEnabled() && ch.youtube.apiProjectAudited) {
+  ep.outputs = {
+    longVideo: files.outputs.find((o) => o.name === 'tutorial-landscape')?.file,
+    shorts: files.outputs.filter((o) => o.name !== 'tutorial-landscape').map((o) => o.file),
+    thumbnail: files.thumbnail,
+  };
+  if (files.gate && !files.gate.ready) {
+    ep.status = 'failed';
+    throw new Error(`export gate: ${ep.id} is not ready (${files.gate.outputs.filter((o) => !o.ok).map((o) => o.name).join(', ')}); see out/${ep.id}/export-check.json`);
+  }
+  if (!isPrivateMode() && !opts.preview && opts.upload && ch.youtube.autoUpload && youtubeEnabled() && ch.youtube.apiProjectAudited && ep.outputs.longVideo) {
     const meta = { categoryId: ch.youtube.categoryId, privacyStatus: ch.youtube.privacyStatus, defaultLanguage: ch.youtube.defaultLanguage };
-    const longId = await uploadVideo(files.longVideo, { ...meta, title: s.episodeTitle, description, tags: s.tags }, files.thumbnail);
+    const longId = await uploadVideo(ep.outputs.longVideo, { ...meta, title: s.episodeTitle, description, tags: s.tags }, files.thumbnail);
     ep.youtube = { longVideoId: longId, shortIds: [] };
+  }
+}
+
+/** Render outputs from the saved edit only. Any model call in here throws (and none is expected). */
+export async function renderFromSaved(id: string, workDir: string, outDir: string, opts: { only?: string[]; force?: boolean; edit?: EditData; editName?: string; gate?: boolean } = {}) {
+  const prev = process.env.GEMINI_FORBIDDEN;
+  process.env.GEMINI_FORBIDDEN = '1';
+  setStage('render', id);
+  try {
+    const edit = opts.edit ?? loadEdit(workDir, opts.editName);
+    const r = await renderEdit(edit, workDir, outDir, { only: opts.only, force: opts.force });
+    if (opts.gate === false) return { ...r, gate: undefined };
+    // Export gate (local OCR, no model calls): language, e-mails, on-screen text, phone readability.
+    setStage('export-gate', id);
+    const names = r.outputs.map((o) => o.name);
+    const durations = Object.fromEntries(r.outputs.map((o) => [o.name, probe(o.file).duration]));
+    const gate = await exportGate(edit, outDir, workDir, durations, opts.only?.length ? names : undefined);
+    for (const o of gate.outputs)
+      (o.ok ? log : warn)(
+        `export gate ${o.ok ? 'PASS' : 'FAIL'} ${o.name}: ${o.framesRead} frames read, foreign-text frames ${o.foreignFrames.length}, e-mail frames ${o.emailFrames.length}, text issues ${o.textIssues.length}${o.phone ? `, phone-readable ${o.phone.readable}/${o.phone.moments}` : ''}`,
+      );
+    log(`export gate: ${gate.ready ? 'READY' : 'NOT READY'} (out/${id}/export-check.json)`);
+    return { ...r, gate };
+  } finally {
+    if (prev === undefined) delete process.env.GEMINI_FORBIDDEN;
+    else process.env.GEMINI_FORBIDDEN = prev;
   }
 }
