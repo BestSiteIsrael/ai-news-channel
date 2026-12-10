@@ -23,7 +23,7 @@ export function whereFor(plan: RecPlan): 'station' | 'cloud' {
 }
 
 /** Turn the researched topic into the clicks a person would make to show it, screen by screen. */
-export async function planRecording(story: Story): Promise<PlannedEpisode> {
+export async function planRecording(story: Story, rejected: string[] = []): Promise<PlannedEpisode> {
   const ch = loadChannel();
   const pages = (story.pages ?? []).map((p) => `### ${p.id} (${p.kind}) ${p.title}\nURL: ${p.url}\n${p.text}`).join('\n\n');
   const out = await chatJson(
@@ -54,7 +54,7 @@ export async function planRecording(story: Story): Promise<PlannedEpisode> {
           `Respond with JSON: {"topic","episodeTitle","description","tags":[],"thumbnailText","steps":[{"id":"r1","action","url"?,"target"?,"text"?,"key"?,"note","optional"?,"waitAfter"?}]}`,
         ].join('\n'),
       },
-      { role: 'user', content: `Topic: ${story.title}\nWhy it was picked: ${story.reason ?? ''}\n\nResearch:\n${pages}`.slice(0, 30000) },
+      { role: 'user', content: `Topic: ${story.title}\nWhy it was picked: ${story.reason ?? ''}${rejected.length ? `\n\nAn earlier plan for this topic was rejected: ${rejected.join('; ')}. Write a real walkthrough this time: at least 2 clicks/typing steps on controls named in the research (a demo, a playground, a tab, a Copy button, a search box...), ending with a look/scroll at the result.` : ''}\n\nResearch:\n${pages}`.slice(0, 30000) },
     ],
     PlanOut,
     6000,

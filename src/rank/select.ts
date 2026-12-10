@@ -101,9 +101,10 @@ const SelectionSchema = z.object({
 });
 
 /** Let the LLM act as the news editor: merge duplicates, drop fluff, pick the top N. */
-export async function selectStories(items: NewsItem[]): Promise<Cluster[]> {
+export async function selectStories(items: NewsItem[], opts: { picks?: number; publicOnly?: boolean; exclude?: Set<string> } = {}): Promise<Cluster[]> {
   const channel = loadChannel();
   const clusters = removeAlreadyCovered(cluster(items))
+    .filter((c) => !opts.exclude?.has(c.lead.url))
     .sort((a, b) => heuristicScore(b) - heuristicScore(a))
     .slice(0, channel.maxCandidates);
   log(`rank: ${clusters.length} candidate stories after dedupe/history`);
@@ -119,7 +120,8 @@ export async function selectStories(items: NewsItem[]): Promise<Cluster[]> {
     )
     .join('\n');
 
-  const n = 3; // ranked candidates; the pipeline uses the first one that researches well
+  const n = opts.picks ?? 3; // ranked candidates; the pipeline uses the first one that researches well
+  const publicOnly = opts.publicOnly || process.env.RECORD_WHERE === 'cloud';
   const result = await chatJson(
     [
       {
@@ -133,7 +135,7 @@ export async function selectStories(items: NewsItem[]): Promise<Cluster[]> {
           `(4) freshness: prefer items from the last day or two, but when nothing fresh is strong, a feature or project that is trending from the last weeks is better than a weak fresh one. ` +
           `Strongly prefer features of ChatGPT, Claude, Gemini, Google/Microsoft apps, and popular GitHub skills/MCP servers/plugins. ` +
           `Reject: business/finance news, funding, lawsuits, policy, research results, model benchmarks, developer-only APIs/SDKs, enterprise admin settings, hardware, opinion pieces, personal stories, minor fixes. ` +
-          (process.env.RECORD_WHERE === 'cloud' ? `TODAY ONLY: the recording bot is not signed in anywhere, so pick topics that can be fully shown on public web pages (GitHub projects, public web apps, docs) without an account. ` : '') +
+          (publicOnly ? `TODAY ONLY: the recording bot is not signed in anywhere, so pick topics that can be fully shown on public web pages without an account, where the viewer DOES something and sees a result: a public web app, playground or live demo to click through, a GitHub project with a hosted demo or a copy-paste install shown step by step. Never a page that can only be read aloud, never an enterprise/admin feature. ` : '') +
           `Different outlets reporting the same launch are ONE topic: list them in sameStoryAs. ` +
           `Respond with JSON: {"picks":[{"index":number,"sameStoryAs":number[],"reason":string}]}`,
       },

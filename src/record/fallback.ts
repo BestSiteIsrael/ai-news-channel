@@ -90,7 +90,7 @@ export async function recordOrFallback(ep: Episode, maxFallbacks = 3): Promise<{
     if (!pool.length) {
       setStage('select', ep.id);
       log('fallback: ranking fresh candidates');
-      pool = (await selectStories(await ingest())).filter((c) => !tried.has(c.lead.url));
+      pool = (await selectStories(await ingest(), { picks: 8, publicOnly: true, exclude: tried })).filter((c) => !tried.has(c.lead.url));
       if (!pool.length) break;
     }
     const c = pool.shift()!;
@@ -113,7 +113,22 @@ export async function recordOrFallback(ep: Episode, maxFallbacks = 3): Promise<{
       else process.env.RECORD_WHERE = prev;
     }
     // Before any narration or voice is paid for: a real walkthrough, not one page read aloud.
-    const weak = planQuality(planned.plan);
+    let weak = planQuality(planned.plan);
+    if (weak.length) {
+      // One more try with the reasons (one request, cheaper than researching another topic).
+      warn(`fallback: plan for "${story.title.slice(0, 60)}" rejected (${weak.join('; ')}); asking once for a real walkthrough`);
+      process.env.RECORD_WHERE = 'cloud';
+      try {
+        setStage('plan', ep.id);
+        planned = await planRecording(story, weak);
+        weak = planQuality(planned.plan);
+      } catch (err) {
+        weak = [`replan failed: ${(err as Error).message.slice(0, 120)}`];
+      } finally {
+        if (prev === undefined) delete process.env.RECORD_WHERE;
+        else process.env.RECORD_WHERE = prev;
+      }
+    }
     if (weak.length) {
       warn(`fallback: plan for "${story.title.slice(0, 60)}" rejected: ${weak.join('; ')}; trying the next candidate`);
       continue;

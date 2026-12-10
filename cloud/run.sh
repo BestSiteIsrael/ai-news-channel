@@ -13,6 +13,8 @@ echo "== evidence: runner"
 echo "run_id=${GITHUB_RUN_ID:-} run_attempt=${GITHUB_RUN_ATTEMPT:-} runner_os=${RUNNER_OS:-} runner_name=${RUNNER_NAME:-} runner_env=${RUNNER_ENVIRONMENT:-}"
 uname -a
 echo "STATION_PROFILE set: ${STATION_PROFILE:+yes}"
+echo "default station profile folder ($HOME/ai-signal-chrome) exists: $([ -d "$HOME/ai-signal-chrome" ] && echo yes || echo no)"
+echo "chrome processes: $(pgrep -c chrome || true) (Playwright Chromium only starts later, without a profile)"
 npx tsx -e "import('./src/record/fallback.ts').then(m => console.log('stationAvailable:', JSON.stringify(m.stationAvailable())))"
 
 echo "== seed (ineligible: needs the signed-in station)"
