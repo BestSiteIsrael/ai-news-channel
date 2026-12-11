@@ -35,6 +35,8 @@ export const RecPlanSchema = z.object({
   /** Sites the bot must be signed in to (empty for public pages). */
   requiresLogin: z.array(z.string()).default([]),
   steps: z.array(RecStepSchema).min(2),
+  /** 'app': a live tool whose result is on the first screen; never scroll it away (no dwell scrolling). */
+  screen: z.enum(['page', 'app']).optional(),
 });
 export type RecPlan = z.infer<typeof RecPlanSchema>;
 

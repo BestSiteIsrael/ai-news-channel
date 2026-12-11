@@ -29,7 +29,7 @@ for f in work/episodes/*.json; do
   node -e '
     const e = require(process.argv[1]);
     if (!e.id) process.exit(0);
-    console.log(JSON.stringify({ id: e.id, status: e.status, recordWhere: e.recordWhere, fallbackFor: e.fallbackFor, skipped: e.skipped && { kind: e.skipped.kind, reason: String(e.skipped.reason).slice(0, 200) } }));
+    console.log(JSON.stringify({ id: e.id, status: e.status, recordWhere: e.recordWhere, fallbackFor: e.fallbackFor, library: e.library, skipped: e.skipped && { kind: e.skipped.kind, reason: String(e.skipped.reason).slice(0, 200) } }));
   ' "$PWD/$f" || true
 done
 for r in work/*/rec/recording.json; do
@@ -37,4 +37,19 @@ for r in work/*/rec/recording.json; do
 done
 ls -la out/*/ 2>/dev/null
 echo "== usage ledger rows: $(wc -l < work/usage/usage.jsonl 2>/dev/null || echo 0)"
+echo "== usage ledger by stage / model / result (render and export-gate rows would be Gemini calls during rendering)"
+node -e '
+  const fs = require("fs");
+  const rows = fs.existsSync("work/usage/usage.jsonl") ? fs.readFileSync("work/usage/usage.jsonl", "utf8").trim().split("\n").filter(Boolean).map(JSON.parse) : [];
+  const c = {};
+  for (const r of rows) {
+    const res = r.ok ? "ok" : r.status === 429 ? (/PerDay/.test(r.error || "") ? "429-daily" : "429-minute") : String(r.status);
+    const k = [r.stage, r.kind || "chat", r.model, res].join(" | ");
+    c[k] = (c[k] || 0) + 1;
+  }
+  for (const k of Object.keys(c).sort()) console.log(c[k], k);
+  console.log("retry attempts:", rows.filter((r) => (r.attempt || 0) > 0).length);
+  console.log("rows during render/export-gate:", rows.filter((r) => r.stage === "render" || r.stage === "export-gate").length);
+'
+
 exit $status

@@ -404,7 +404,7 @@ export async function renderFromSaved(id: string, workDir: string, outDir: strin
     const gate = await exportGate(edit, outDir, workDir, durations, opts.only?.length ? names : undefined);
     for (const o of gate.outputs)
       (o.ok ? log : warn)(
-        `export gate ${o.ok ? 'PASS' : 'FAIL'} ${o.name}: ${o.framesRead} frames read, foreign-text frames ${o.foreignFrames.length}, e-mail frames ${o.emailFrames.length}, text issues ${o.textIssues.length}${o.phone ? `, phone-readable ${o.phone.readable}/${o.phone.moments}` : ''}${o.stills ? `, longest still ${o.stills.longest}s (max ${o.stills.limit}s)` : ''}`,
+        `export gate ${o.ok ? 'PASS' : 'FAIL'} ${o.name}: ${o.framesRead} frames read, foreign-text frames ${o.foreignFrames.length}, e-mail frames ${o.emailFrames.length}, text issues ${o.textIssues.length}${o.phone ? `, phone-readable ${o.phone.readable}/${o.phone.moments}` : ''}${o.stills ? `, longest still ${o.stills.longest}s (max ${o.stills.limit}s)` : ''}${o.sync ? `, actions in sync ${o.sync.cued}/${o.sync.actions}${o.sync.missing.length ? ` (not said: ${o.sync.missing.join('; ')})` : ''}` : ''}`,
       );
     log(`export gate: ${gate.ready ? 'READY' : 'NOT READY'} (out/${id}/export-check.json)`);
     return { ...r, gate };

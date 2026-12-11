@@ -89,6 +89,8 @@ export function recordingQuality(rec: Recording, recDir: string, plan: RecPlan):
   for (let i = 1; i < ok.length; i++) {
     const s = ok[i];
     if (!['click', 'press', 'goto', 'scroll'].includes(s.action)) continue;
+    // Focusing a field or selecting its text just before typing barely changes the screen; the typing does.
+    if ((s.action === 'click' || s.action === 'press') && (ok[i + 1]?.action === 'type' || (ok[i + 1]?.action === 'press' && ok[i + 2]?.action === 'type'))) continue;
     const db = screenSimilarity(shots[i - 1], act(s));
     if (db >= SAME_SCREEN_DB) problems.push(`${s.id} ${s.action} ${s.target ?? ''} did not change the screen (${db.toFixed(0)} dB)`.replace(/\s+/g, ' '));
   }

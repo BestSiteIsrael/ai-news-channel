@@ -93,6 +93,28 @@ async function main() {
       log(`run-episode: produced ${ep.id}${ep.fallbackFor ? ` (fallback for ${ep.fallbackFor})` : ''}; model requests: ${used.length}`);
       break;
     }
+    case 'verify-library': {
+      // Replay every fallback tutorial (or --id) in a fresh headless browser, as a cloud run would,
+      // and check its controls and expected result. No model calls (no vision, no script, no voice).
+      const { loadLibrary, replayEntry } = await import('./record/library.ts');
+      const before = readUsage().length;
+      const only = opt('id');
+      let bad = 0;
+      for (const e of loadLibrary().filter((x) => !only || x.id === only)) {
+        const dir = path.join(paths.work, 'library-verify', e.id, 'rec');
+        try {
+          const rec = await replayEntry(e, `library-${e.id}`, dir);
+          const footage = rec.steps.filter((s) => s.ok).reduce((a, s) => a + s.tEnd - s.tStart, 0);
+          log(`verify-library: ${e.id} OK — ${rec.steps.length} steps, ${footage.toFixed(1)} s footage, result: ${Object.keys(e.expect).map((id) => `${id} "${(rec.steps.find((s) => s.id === id)?.pageText ?? '').slice(0, 160)}"`).join(' | ')}`);
+        } catch (err) {
+          bad++;
+          log(`verify-library: ${e.id} FAILED — ${(err as Error).message.slice(0, 400)}`);
+        }
+      }
+      log(`verify-library: model requests ${readUsage().length - before}`);
+      if (bad) process.exitCode = 1;
+      break;
+    }
     case 'render': {
       // Re-render outputs from the saved edit only (no script, no voice, no model calls).
       const id = opt('id')!;

@@ -217,11 +217,9 @@ export async function writeWalkScript(story: Story, rec: Recording, recDir: stri
 export function normalize(out: z.infer<typeof WScript>, rec: Recording, meta: { topic: string }): Script {
   const ok = new Set(rec.steps.filter((s) => s.ok).map((s) => s.id));
   const order = new Map(rec.steps.map((s, i) => [s.id, i]));
-  const fixRec = (v: z.infer<typeof RecVisual>) => {
+  const fixRec = (v: z.infer<typeof RecVisual>, narration: string) => {
     const steps = [...new Set(v.steps.filter((id) => ok.has(id)))].sort((a, b) => (order.get(a) ?? 0) - (order.get(b) ?? 0));
-    const cues: Record<string, string> = {};
-    for (const id of steps) if (v.cues?.[id]) cues[id] = v.cues[id];
-    return { steps, cues };
+    return { steps, cues: syncCues(steps, v.cues ?? {}, narration, rec) };
   };
   let stepNo = 0;
   // The result on screen: what the hook opens on and what tips show instead of a static card.
@@ -230,13 +228,13 @@ export function normalize(out: z.infer<typeof WScript>, rec: Recording, meta: { 
   const scenes: Scene[] = out.scenes.map((sc, i) => {
     let visual: Scene['visual'];
     if (sc.visual.kind === 'rec') {
-      const r = fixRec(sc.visual);
+      const r = fixRec(sc.visual, sc.narration);
       visual = r.steps.length ? { kind: 'rec', steps: r.steps, cues: r.cues } : { kind: 'card', text: sc.title };
     } else visual = { kind: 'card', text: sc.visual.text || sc.title };
     // Editorial rules: open on the outcome; only the outro may be a static card.
     // The hook shows exactly the outcome (not a step the action short will also show).
     const isResult = visual.kind === 'rec' && visual.steps.length === resultSteps.length && visual.steps.every((id) => resultSteps.includes(id));
-    if (resultSteps.length && ((sc.role === 'hook' && !isResult) || (sc.role !== 'outro' && visual.kind === 'card'))) visual = { kind: 'rec', steps: resultSteps, cues: {} };
+    if (resultSteps.length && ((sc.role === 'hook' && !isResult) || (sc.role !== 'outro' && visual.kind === 'card'))) visual = { kind: 'rec', steps: resultSteps, cues: syncCues(resultSteps, {}, sc.narration, rec) };
     const label = sc.role === 'step' ? `Step ${++stepNo}` : undefined;
     return { id: `s${i + 1}`, role: sc.role, title: sc.title, label, narration: sc.narration, visual };
   });
@@ -270,4 +268,52 @@ export function normalize(out: z.infer<typeof WScript>, rec: Recording, meta: { 
     scenes,
     shorts,
   };
+}
+
+const normW = (x: string) => x.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+const ACTION_VERB = /^(click|clicking|clicked|press|pressing|type|typing|typed|pick|picking|choose|choosing|select|selecting|open|opening|switch|switching|hit|tap|enter|search|searching|turn|turning|paste|drop|run|start|jump)$/;
+
+/** Is the cue (fuzzily, like the editor's cue timing) in the narration's words? */
+function cueSaid(words: string[], cue: string): boolean {
+  const c = normW(cue).split(' ').filter(Boolean);
+  if (!c.length) return false;
+  for (let i = 0; i < words.length; i++) {
+    let score = 0;
+    for (let k = 0; k < c.length && i + k < words.length; k++) if (words[i + k] === c[k] || (c[k].length > 3 && words[i + k].startsWith(c[k].slice(0, 4)))) score++;
+    if (score >= Math.max(1, Math.ceil(c.length * 0.6))) return true;
+  }
+  return false;
+}
+
+/**
+ * Cues the editor can find: each click/typing step must play when the voice says it. A cue that is not
+ * in the scene's narration (models often copy the step note) is replaced, without a model call, by the
+ * words where the narration names the control (or the typed text), else the first action verb. Steps
+ * the narration never mentions keep no cue (the export gate reports them).
+ */
+export function syncCues(steps: string[], given: Record<string, string>, narration: string, rec: Recording): Record<string, string> {
+  const raw = narration.split(/\s+/).filter(Boolean);
+  const words = raw.map(normW);
+  const used = new Set<number>();
+  const at = (i: number) => {
+    used.add(i);
+    return raw.slice(i, i + 3).join(' ');
+  };
+  const cues: Record<string, string> = {};
+  for (const id of steps) {
+    const st = rec.steps.find((x) => x.id === id);
+    if (!st || !['click', 'type', 'press'].includes(st.action)) {
+      if (given[id]) cues[id] = given[id];
+      continue;
+    }
+    if (given[id] && cueSaid(words, given[id])) {
+      cues[id] = given[id];
+      continue;
+    }
+    const label = normW(st.action === 'type' ? `${st.target ?? ''} ${st.text ?? ''}` : st.target ?? '').split(' ').filter((w) => w.length > 2);
+    let i = words.findIndex((w, j) => !used.has(j) && label.includes(w));
+    if (i < 0) i = words.findIndex((w, j) => !used.has(j) && ACTION_VERB.test(w));
+    if (i >= 0) cues[id] = at(i);
+  }
+  return cues;
 }

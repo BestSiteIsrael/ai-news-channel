@@ -116,6 +116,8 @@ async function locateIn(page: Page | Locator, target: string): Promise<Locator |
     page.getByPlaceholder(target, { exact: true }),
     page.getByLabel(target, { exact: true }),
     page.getByText(target, { exact: true }),
+    page.getByTitle(target, { exact: true }),
+    page.getByAltText(target, { exact: true }),
     ...roles.map((r) => page.getByRole(r, { name: target })),
     page.getByPlaceholder(target),
     page.getByLabel(target),
@@ -379,7 +381,7 @@ export async function record(plan: RecPlan, opts: RecordOptions): Promise<Record
     if (lc) r.pageText = scrubText(lc.textSample ?? '').slice(0, 1500);
     // Show the page the viewer is looking at: a slow scroll through it gives the voice real footage
     // to talk over instead of a frozen screen (longer over the final result).
-    if (r.ok && dwellAfter(plan.steps, i)) {
+    if (r.ok && plan.screen !== 'app' && dwellAfter(plan.steps, i)) {
       // The screen the action produced (the quality check compares these), before the dwell scrolls on.
       r.actShot = shot.replace('.jpg', '-a.jpg');
       await page.screenshot({ path: join(opts.outDir, r.actShot), type: 'jpeg', quality: 88 }).catch(() => (r.actShot = undefined));
@@ -440,6 +442,8 @@ async function runStep(page: Page, rawStep: RecStep, r: RecStepResult, current: 
         return { loc, box: { x: b.x, y: b.y, w: b.width, h: b.height } };
       }
     }
+    // A verified library walkthrough must find its real controls; no model guesses where they are.
+    if (process.env.RECORD_NO_VISION === '1') return { loc: null, box: null };
     const vb = await locateByVision(current(), target);
     if (vb) r.via = 'vision';
     return { loc: null, box: vb };

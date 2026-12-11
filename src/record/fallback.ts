@@ -11,6 +11,7 @@ import { selectStories, type Cluster } from '../rank/select.ts';
 import { localStore } from '../store/local.ts';
 import type { Episode } from '../types.ts';
 import { recordClean } from './clean.ts';
+import { libraryStory, loadLibrary, replayEntry } from './library.ts';
 import { OutcomeFailed } from './outcome.ts';
 import { guardPlan, planRecording } from './plan.ts';
 import { planQuality, QualityRejected } from './quality.ts';
@@ -79,6 +80,10 @@ export async function recordOrFallback(ep: Episode, maxFallbacks = 3): Promise<{
     ep.skipped = { at: new Date().toISOString(), kind, host: e instanceof LanguageGateError ? e.host : undefined, reason: (e as Error).message.slice(0, 500) };
     localStore.save(ep);
   }
+
+  // Verified walkthroughs first: replay saved steps on public tools (no model invents browser steps).
+  const lib = loadLibrary().filter((e) => e.verified);
+  if (lib.length) return replayLibrary(ep, lib);
 
   // Candidates: the ones ranked with this topic, else a fresh ranking (already-covered topics excluded).
   let pool: Cluster[] = [...(ep.backups ?? [])];
@@ -168,4 +173,50 @@ export async function recordOrFallback(ep: Episode, maxFallbacks = 3): Promise<{
     }
   }
   throw new Error(`fallback: no public-screen topic could be recorded cleanly for ${ep.date}`);
+}
+
+/**
+ * Replay the verified library walkthroughs, starting from a different entry each day, until one still
+ * has its controls and its expected result. Each entry is checked before any narration or voice.
+ */
+async function replayLibrary(ep: Episode, lib: ReturnType<typeof loadLibrary>): Promise<{ ep: Episode; rec: Recording }> {
+  const day = Math.floor(Date.parse(`${ep.date}T00:00:00Z`) / 86400000) || 0;
+  const order = lib.map((_, i) => lib[(day + i) % lib.length]);
+  const broke: string[] = [];
+  for (const e of order) {
+    const now = new Date().toISOString();
+    const fb: Episode = {
+      id: localStore.nextId(ep.date),
+      date: ep.date,
+      status: 'awaiting_recording',
+      createdAt: now,
+      updatedAt: now,
+      stories: [libraryStory(e)],
+      format: 'walkthrough',
+      plan: e.plan,
+      recordWhere: 'cloud',
+      script: { topic: e.topic, episodeTitle: e.episodeTitle, description: e.description, tags: e.tags, thumbnailText: e.thumbnailText, scenes: [], shorts: [] },
+      factCheck: [],
+      fallbackFor: ep.id,
+      library: e.id,
+    };
+    localStore.save(fb);
+    ep.skipped!.fallbackId = fb.id;
+    localStore.save(ep);
+    log(`fallback: ${fb.id} replays verified library walkthrough "${e.id}" (${e.episodeTitle}) for ${ep.id}, public screens, cloud mode`);
+    try {
+      setStage('record', fb.id);
+      const rec = await replayEntry(e, fb.id, path.join(paths.work, fb.id, 'rec'));
+      log(`fallback: library walkthrough "${e.id}" still works: controls ${e.controls.join(', ')} found by label; expected result on screen`);
+      return { ep: fb, rec };
+    } catch (err) {
+      const why = (err as Error).message.split('\n')[0].slice(0, 300);
+      warn(`fallback: library walkthrough "${e.id}" broke, trying the next entry: ${why}`);
+      broke.push(`${e.id}: ${why}`);
+      fb.status = 'skipped';
+      fb.skipped = { at: new Date().toISOString(), kind: 'library-broken', reason: why };
+      localStore.save(fb);
+    }
+  }
+  throw new Error(`fallback: every verified library walkthrough broke (${broke.join(' | ')})`);
 }

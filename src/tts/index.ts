@@ -1,3 +1,4 @@
+import { usageLogFile } from '../lib/usage.ts';
 import { spawn } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
@@ -31,7 +32,8 @@ export async function narrate(items: { id: string; text: string }[], workDir: st
   const python = process.env.PYTHON ?? 'python3';
   const stdout = await new Promise<string>((resolve, reject) => {
     const p = spawn(python, [path.join(ROOT, 'src/tts/narrate.py'), jobFile], {
-      env: { ...process.env, KOKORO_MODEL_DIR: paths.models },
+      // The voice requests go to the same ledger as the chat requests (on every machine).
+      env: { ...process.env, KOKORO_MODEL_DIR: paths.models, USAGE_LOG: usageLogFile() },
       stdio: ['ignore', 'pipe', 'inherit'],
     });
     let out = '';

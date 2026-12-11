@@ -121,6 +121,8 @@ export type Episode = {
   skipped?: { at: string; kind: string; host?: string; reason: string; fallbackId?: string };
   /** This episode is the automatic public-screen fallback for another one. */
   fallbackFor?: string;
+  /** Fallback made from this verified library walkthrough (library/tutorials.json). */
+  library?: string;
   outputs?: {
     longVideo?: string;
     shorts?: string[];

@@ -1,0 +1,252 @@
+[
+  {
+    "id": "tiktokenizer",
+    "url": "https://tiktokenizer.vercel.app/",
+    "topic": "Tiktokenizer",
+    "episodeTitle": "How to Count the Tokens in Your Prompt Before You Send It",
+    "description": "Paste a prompt into Tiktokenizer and see exactly how a model splits it into tokens, and how the count changes between tokenizers.",
+    "tags": [
+      "tokens",
+      "prompting",
+      "LLM",
+      "tokenizer"
+    ],
+    "thumbnailText": "Count your tokens",
+    "task": "Learn to check how many tokens a prompt uses before sending it to a model: type a real prompt into Tiktokenizer, see it split into tokens, then switch tokenizers and compare the counts.",
+    "result": "The Token count box shows the prompt's token count, the text is split into colored tokens with their token IDs listed underneath, and after switching from the GPT-4o tokenizer to GPT-3.5 Turbo's the same prompt shows a different count. (verified: 29 tokens with GPT-4o, 31 with GPT-3.5 Turbo).",
+    "facts": "Tiktokenizer (tiktokenizer.vercel.app) is a free web page that needs no account. The left side is a chat with a System message and a User message; the System box starts with the sample text 'You are a helpful assistant'. The right side shows the Token count, the whole conversation split into colored tokens (each color is one token), and the list of token IDs. The tokenizer picker in the top right starts on gpt-4o and lists many others, including gpt-4, gpt-3.5-turbo, gpt2, Llama 3 and Gemma tokenizers. The Show whitespace checkbox marks the spaces, which belong to the tokens. Different models split the same text differently, so the same prompt can cost a different number of tokens. Language models count their context limits and API usage in tokens, not words.",
+    "plan": {
+      "requiresLogin": [],
+      "screen": "app",
+      "steps": [
+        {
+          "id": "t1",
+          "action": "goto",
+          "url": "https://tiktokenizer.vercel.app/",
+          "note": "Open Tiktokenizer: a chat-style box on the left, the tokens and the token count on the right",
+          "waitAfter": 2
+        },
+        {
+          "id": "t2",
+          "action": "click",
+          "target": "Content",
+          "note": "Click the system message box, which holds a sample prompt"
+        },
+        {
+          "id": "t3",
+          "action": "press",
+          "key": "Control+A",
+          "note": "Select the sample text so your prompt replaces it"
+        },
+        {
+          "id": "t4",
+          "action": "type",
+          "text": "Summarize this meeting in three bullet points and list every action item with its owner.",
+          "note": "Type a real prompt; the token count and the colored tokens update as you type",
+          "waitAfter": 2
+        },
+        {
+          "id": "t5",
+          "action": "click",
+          "target": "Show whitespace",
+          "note": "Turn on Show whitespace: the spaces are part of the tokens",
+          "waitAfter": 2
+        },
+        {
+          "id": "t6",
+          "action": "click",
+          "target": "gpt-4o",
+          "note": "Open the tokenizer picker (it starts on GPT-4o)",
+          "waitAfter": 1
+        },
+        {
+          "id": "t7",
+          "action": "click",
+          "target": "gpt-3.5-turbo",
+          "note": "Pick the GPT-3.5 Turbo tokenizer to compare",
+          "waitAfter": 3
+        },
+        {
+          "id": "t8",
+          "action": "look",
+          "target": "Token count",
+          "note": "The same prompt now has a different token count with this tokenizer",
+          "waitAfter": 3
+        }
+      ]
+    },
+    "controls": [
+      "t2",
+      "t5",
+      "t6",
+      "t7"
+    ],
+    "expect": {
+      "t4": "Token count\\s*[1-9]\\d*",
+      "t8": "gpt-3\\.5-turbo[\\s\\S]*Token count\\s*[1-9]\\d*"
+    },
+    "verified": {
+      "at": "2026-12-11",
+      "how": "Replayed with the pipeline's own recorder (headless Chromium, en-US, fresh profile, no login, no vision guessing): every control found by its visible label, expected result matched on screen, frames checked by eye, 0 model requests",
+      "footage": 57.6
+    }
+  },
+  {
+    "id": "tf-playground",
+    "url": "https://playground.tensorflow.org/",
+    "topic": "TensorFlow Playground",
+    "episodeTitle": "How to Train a Neural Network in Your Browser",
+    "description": "Pick a dataset in TensorFlow Playground, press run and watch a small neural network learn to separate the dots.",
+    "tags": [
+      "neural networks",
+      "machine learning",
+      "TensorFlow"
+    ],
+    "thumbnailText": "Train a neural net",
+    "task": "Learn how a neural network learns from examples: pick a dataset in TensorFlow Playground, press run, and watch a small network learn to separate two colors of dots.",
+    "result": "After about twenty seconds of training the output panel colors the four corners blue and orange to match the Exclusive or data, the test loss and training loss drop to about zero, and the test points the network never trained on fall on the right colors.",
+    "facts": "TensorFlow Playground (playground.tensorflow.org) runs a small neural network in the browser with no account; its headline reads 'Tinker With a Neural Network Right Here in Your Browser'. The left panel offers four datasets: Circle, Exclusive or, Gaussian and Spiral. The default network takes two inputs, X1 and X2, and has two hidden layers with 4 and 2 neurons, learning rate 0.03 and Tanh activation. The run button starts training and an Epoch counter counts the passes. The Output panel shows the test loss and training loss and colors the background by what the network predicts, blue or orange. Show test data adds the points held back from training (half the data by default). Lines between neurons show the weights; thicker lines mean larger weights. Exclusive or is a pattern a single straight line cannot separate, which is why it needs hidden layers.",
+    "plan": {
+      "requiresLogin": [],
+      "screen": "app",
+      "steps": [
+        {
+          "id": "f1",
+          "action": "goto",
+          "url": "https://playground.tensorflow.org/",
+          "note": "Open TensorFlow Playground: the data on the left, the network in the middle, the output on the right",
+          "waitAfter": 2
+        },
+        {
+          "id": "f2",
+          "action": "click",
+          "target": "Exclusive or",
+          "note": "Choose the Exclusive or dataset: blue and orange dots in opposite corners",
+          "waitAfter": 2
+        },
+        {
+          "id": "f3",
+          "action": "click",
+          "target": "Run/Pause",
+          "note": "Press run: the network starts training and the epoch counter climbs",
+          "waitAfter": 18
+        },
+        {
+          "id": "f4",
+          "action": "look",
+          "target": "Test loss",
+          "note": "The output now colors the corners blue and orange like the data, and the test loss is close to zero",
+          "waitAfter": 3
+        },
+        {
+          "id": "f5",
+          "action": "click",
+          "target": "Show test data",
+          "note": "Turn on Show test data: points the network never trained on land on the right colors",
+          "waitAfter": 4
+        },
+        {
+          "id": "f6",
+          "action": "look",
+          "target": "Training loss",
+          "note": "Training keeps running and both losses stay near zero: the network has learned the pattern",
+          "waitAfter": 4
+        }
+      ]
+    },
+    "controls": [
+      "f2",
+      "f3",
+      "f5"
+    ],
+    "expect": {
+      "f4": "Epoch (?!000,000)\\d{3},\\d{3}[\\s\\S]*Test loss 0\\.0\\d\\d",
+      "f6": "Test loss 0\\.0\\d\\d"
+    },
+    "verified": {
+      "at": "2026-12-11",
+      "how": "Replayed with the pipeline's own recorder (headless Chromium, en-US, fresh profile, no login, no vision guessing): every control found by its visible label, expected result matched on screen, frames checked by eye, 0 model requests",
+      "footage": 77.8
+    }
+  },
+  {
+    "id": "embedding-projector",
+    "url": "https://projector.tensorflow.org/",
+    "topic": "TensorFlow Embedding Projector",
+    "episodeTitle": "How to See Which Words an AI Model Thinks Are Similar",
+    "description": "Search a word in the Embedding Projector and see the words a trained model places closest to it, with their distances.",
+    "tags": [
+      "embeddings",
+      "word2vec",
+      "machine learning",
+      "TensorFlow"
+    ],
+    "thumbnailText": "Words an AI groups",
+    "task": "Learn how a language model groups words by meaning: search a word in the Embedding Projector and read the words the model places closest to it.",
+    "result": "After clicking music, its nearest words light up in the 3D cloud and the panel on the right ranks them with their distances: musical 0.415, jazz 0.484, dance 0.507, musicians, rock, pop; clicking jazz shows the words nearest to jazz instead: blues 0.344, musicians 0.384, music 0.484.",
+    "facts": "The Embedding Projector (projector.tensorflow.org) is a free Google tool that runs in the browser without an account. It opens on the Word2Vec 10K demo: 10,000 English words, each stored by a trained Word2Vec model as a list of 200 numbers (an embedding), drawn as points in 3D with PCA. Typing in Search lists the matching words; clicking one selects it and its 100 nearest neighbors. The panel 'Nearest points in the original space' ranks those neighbors by cosine distance, where a smaller number means closer in meaning. For music the closest words are musical (0.415), jazz (0.484) and dance (0.507). Words used in similar sentences end up close together, which is how models and search tools find related words.",
+    "plan": {
+      "requiresLogin": [],
+      "screen": "app",
+      "steps": [
+        {
+          "id": "e1",
+          "action": "goto",
+          "url": "https://projector.tensorflow.org/",
+          "note": "Open the Embedding Projector: 10,000 words from a Word2Vec model, drawn as points in 3D",
+          "waitAfter": 10
+        },
+        {
+          "id": "e2",
+          "action": "type",
+          "target": "Search",
+          "text": "music",
+          "note": "Type a word into Search: the matching words are listed",
+          "waitAfter": 2
+        },
+        {
+          "id": "e3",
+          "action": "click",
+          "target": "music",
+          "note": "Click the word music: the model's closest words light up in the cloud",
+          "waitAfter": 3
+        },
+        {
+          "id": "e4",
+          "action": "look",
+          "target": "Nearest points in the original space:",
+          "note": "The list on the right ranks the nearest words, musical, jazz, dance, with their distances",
+          "waitAfter": 4
+        },
+        {
+          "id": "e5",
+          "action": "click",
+          "target": "jazz",
+          "note": "Click jazz in the list to jump to its own neighbors",
+          "waitAfter": 4
+        },
+        {
+          "id": "e6",
+          "action": "look",
+          "target": "Isolate 101 points",
+          "note": "Now the nearest words are the ones the model links to jazz",
+          "waitAfter": 4
+        }
+      ]
+    },
+    "controls": [
+      "e2",
+      "e3",
+      "e5"
+    ],
+    "expect": {
+      "e4": "Nearest points in the original space: musical",
+      "e6": "Nearest points in the original space:"
+    },
+    "verified": {
+      "at": "2026-12-11",
+      "how": "Replayed with the pipeline's own recorder (headless Chromium, en-US, fresh profile, no login, no vision guessing): every control found by its visible label, expected result matched on screen, frames checked by eye, 0 model requests",
+      "footage": 100.5
+    }
+  }
+]

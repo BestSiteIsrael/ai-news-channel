@@ -32,6 +32,8 @@ export type OutputCheck = {
   emailFrames: number[];
   /** Longest stretches where the recorded screen did not change (seconds). */
   stills?: { longest: number; limit: number; at: string[] };
+  /** Clicks and typing shown when the narration says them (their cue found in the scene's words). */
+  sync?: { actions: number; cued: number; missing: string[] };
   textIssues: string[];
   phone?: { moments: number; readable: number; unreadable: { t: number; label: string; textPx: number; found: boolean }[] };
   ok: boolean;
@@ -137,7 +139,23 @@ export async function checkOutput(o: EditOutput, file: string, workDir: string, 
   const st = stillStretches(file, o.height > o.width);
   const limit = o.name.startsWith('short') ? MAX_STILL_SECONDS.short : MAX_STILL_SECONDS.tutorial;
   const stills = { longest: Math.round((st[0]?.seconds ?? 0) * 10) / 10, limit, at: st.filter((x) => x.seconds > limit).map((x) => `${x.start.toFixed(1)}-${x.end.toFixed(1)}s`) };
-  return { name: o.name, file, framesRead: scan.frames, foreignFrames, emailFrames, textIssues: issues, phone, stills, ok: !foreignFrames.length && !emailFrames.length && !issues.length && phoneOk && stills.longest <= limit };
+  const sync = syncCheck(o);
+  return { name: o.name, file, framesRead: scan.frames, foreignFrames, emailFrames, textIssues: issues, phone, stills, sync, ok: !foreignFrames.length && !emailFrames.length && !issues.length && phoneOk && stills.longest <= limit && !sync.missing.length };
+}
+
+/** Every click and typed entry must play when the voice says it: its cue was found in the scene's narration. */
+export function syncCheck(o: EditOutput): NonNullable<OutputCheck['sync']> {
+  const missing: string[] = [];
+  let actions = 0;
+  for (const sc of (o.props as { scenes: { title: string; visual: { kind: string; clip?: { events: { kind: string; cue?: number; label?: string }[] } } }[] }).scenes) {
+    if (sc.visual.kind !== 'rec' || !sc.visual.clip) continue;
+    for (const ev of sc.visual.clip.events) {
+      if (ev.kind !== 'click' && ev.kind !== 'type') continue;
+      actions++;
+      if (ev.cue === undefined) missing.push(`${sc.title}: ${ev.kind} ${(ev.label ?? '').slice(0, 40)}`);
+    }
+  }
+  return { actions, cued: actions - missing.length, missing };
 }
 
 export type ExportGate = { checkedAt: string; ready: boolean; outputs: OutputCheck[] };
