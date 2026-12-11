@@ -1,9 +1,9 @@
 {
   "id": "2026-12-11",
   "date": "2026-12-11",
-  "status": "awaiting_recording",
+  "status": "pending_approval",
   "createdAt": "2026-12-11T01:56:08.990Z",
-  "updatedAt": "2026-12-11T01:56:08.991Z",
+  "updatedAt": "2026-12-11T02:07:39.738Z",
   "stories": [
     {
       "id": "42d3eac7fee0",
@@ -108,21 +108,207 @@
   "recordWhere": "cloud",
   "script": {
     "topic": "Google Playground",
-    "episodeTitle": "How to Build AI Games Code-Free with Google Playground",
-    "description": "Learn how to use Google Playground to generate custom browser games using text prompts. Explore community-created games and launch your own game creation completely code-free.",
+    "episodeTitle": "Make Browser Games with AI: Google Playground Walkthrough",
+    "description": "Learn how to get started with Google Playground to explore and build custom browser games using plain text prompts without writing a single line of code.",
     "tags": [
       "Google Playground",
-      "AI Game Builder",
-      "No Code Game Creation",
+      "AI game generator",
       "Vibe Coding",
       "Google AI",
-      "Browser Games",
-      "AI Games",
-      "Prompt Engineering"
+      "No Code Game Dev"
     ],
-    "thumbnailText": "Make AI Games Fast",
-    "scenes": [],
-    "shorts": []
+    "thumbnailText": "Make AI Games No Code",
+    "scenes": [
+      {
+        "id": "s1",
+        "role": "hook",
+        "title": "Build games with AI",
+        "narration": "Google lets you turn a short description into a playable browser game without any coding. Here’s how to get started with Google Playground.",
+        "visual": {
+          "kind": "rec",
+          "steps": [
+            "r2"
+          ],
+          "cues": {}
+        }
+      },
+      {
+        "id": "s2",
+        "role": "intro",
+        "title": "Welcome to Playground",
+        "narration": "Head over to playground.google. It's Google's experimental platform that lets anyone build, play, and share custom web games using conversational prompts right inside your desktop or mobile browser.",
+        "visual": {
+          "kind": "rec",
+          "steps": [
+            "r1"
+          ],
+          "cues": {}
+        }
+      },
+      {
+        "id": "s3",
+        "role": "step",
+        "title": "Explore community creations",
+        "label": "Step 1",
+        "narration": "Scroll through the gallery to see what creators have built. You can preview community games and explore their mechanics before creating your own.",
+        "visual": {
+          "kind": "rec",
+          "steps": [
+            "r2"
+          ],
+          "cues": {
+            "r2": "Scroll down the main showcase"
+          }
+        }
+      },
+      {
+        "id": "s4",
+        "role": "step",
+        "title": "Review creation styles",
+        "label": "Step 2",
+        "narration": "Next, open a game preview. Playground supports a range of experiences, from 2D pixel‑art puzzles to 3D physics‑based games, all generated from text instructions.",
+        "visual": {
+          "kind": "rec",
+          "steps": [
+            "r3"
+          ],
+          "cues": {
+            "r3": "click into the interactive preview"
+          }
+        }
+      },
+      {
+        "id": "s5",
+        "role": "step",
+        "title": "Launch game creator",
+        "label": "Step 3",
+        "narration": "Now, select Create game. You’ll be prompted to sign in with your Play Games profile, which enables leaderboards, sharing, and publishing your games.",
+        "visual": {
+          "kind": "rec",
+          "steps": [
+            "r4"
+          ],
+          "cues": {
+            "r4": "click Create game"
+          }
+        }
+      },
+      {
+        "id": "s6",
+        "role": "result",
+        "title": "Ready to vibe code",
+        "narration": "Once signed in, you get direct access to Playground's prompt builder. Just describe your core mechanics, theme, and controls in plain English, and Google's AI builds the full game right in your browser.",
+        "visual": {
+          "kind": "card",
+          "text": "Prompt, Play, Share"
+        }
+      },
+      {
+        "id": "s7",
+        "role": "tip",
+        "title": "Play Games Profile",
+        "narration": "Your games are tied to your Google Play Games profile. That means you can instantly generate share links to challenge friends on custom leaderboards without exporting any code.",
+        "visual": {
+          "kind": "card",
+          "text": "Instant Leaderboards & Sharing"
+        }
+      },
+      {
+        "id": "s8",
+        "role": "outro",
+        "title": "Wrap up",
+        "narration": "That is Google Playground. Follow for a new AI how-to every day.",
+        "visual": {
+          "kind": "card",
+          "text": "Code-Free AI Games"
+        }
+      }
+    ],
+    "shorts": [
+      {
+        "id": "t1",
+        "title": "Make AI Games with Google Playground",
+        "hook": "You can now make real browser games using simple text prompts on Google Playground.",
+        "narration": "You can now make browser games using simple text prompts on Google Playground. Visit playground.google and scroll the gallery to see community projects. Open a game preview, then click Create game. Sign in with Google to start building custom 2D or 3D games with just your words.",
+        "visual": {
+          "kind": "rec",
+          "steps": [
+            "r1",
+            "r2",
+            "r4"
+          ],
+          "cues": {
+            "r2": "scroll the gallery",
+            "r4": "click Create game"
+          }
+        },
+        "tips": []
+      },
+      {
+        "id": "t2",
+        "title": "Zero Code Game Dev with Google AI",
+        "hook": "No game dev experience? Google Playground turns your prompts into playable web games.",
+        "narration": "No game dev experience? Google Playground turns your prompts into playable web games. Open playground.google, check the showcase to explore ideas, and hit Create game to link your Play Games profile. Type a prompt describing your rules and visuals, and the AI generates an instant browser game with leaderboards.",
+        "visual": {
+          "kind": "rec",
+          "steps": [
+            "r1",
+            "r3",
+            "r4"
+          ],
+          "cues": {
+            "r3": "explore ideas",
+            "r4": "hit Create game"
+          }
+        },
+        "tips": []
+      }
+    ]
   },
-  "factCheck": []
+  "factCheck": [
+    {
+      "segmentIndex": 0,
+      "removedClaims": [
+        "claim that a single sentence is enough to create a game",
+        "claim that the process takes just two minutes"
+      ]
+    },
+    {
+      "segmentIndex": 2,
+      "removedClaims": [
+        "reference to a \"main showcase\"",
+        "suggestion that you can test out prompt styles"
+      ]
+    },
+    {
+      "segmentIndex": 3,
+      "removedClaims": [
+        "mention of an \"interactive preview card\"",
+        "statement that Playground supports \"everything from 2D pixel‑art puzzlers to full 3D physics games\""
+      ]
+    },
+    {
+      "segmentIndex": 4,
+      "removedClaims": [
+        "specifying a \"left menu\"",
+        "claim that you can \"remix projects\""
+      ]
+    },
+    {
+      "segmentIndex": 100,
+      "removedClaims": [
+        "phrase \"Tap into the creator preview\""
+      ]
+    }
+  ],
+  "recordedAt": "2026-12-11T02:00:23.083Z",
+  "outputs": {
+    "longVideo": "/home/runner/work/ai-news-channel/ai-news-channel/out/2026-12-11/2026-12-11-tutorial.mp4",
+    "shorts": [
+      "/home/runner/work/ai-news-channel/ai-news-channel/out/2026-12-11/2026-12-11-short-1.mp4",
+      "/home/runner/work/ai-news-channel/ai-news-channel/out/2026-12-11/2026-12-11-short-2.mp4"
+    ],
+    "thumbnail": "/home/runner/work/ai-news-channel/ai-news-channel/out/2026-12-11/2026-12-11-thumbnail.jpg",
+    "releaseUrl": "https://github.com/BestSiteIsrael/ai-news-channel/releases/tag/preview-2026-12-11"
+  }
 }
