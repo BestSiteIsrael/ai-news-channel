@@ -1,0 +1,160 @@
+{
+  "id": "2026-12-12",
+  "date": "2026-12-12",
+  "status": "awaiting_recording",
+  "createdAt": "2026-12-12T01:53:14.367Z",
+  "updatedAt": "2026-12-12T01:53:14.367Z",
+  "stories": [
+    {
+      "id": "a0beaac744c1",
+      "title": "Introducing GPT‑6.3 Astra",
+      "url": "https://openai.com/index/introducing-gpt-6-3-astra",
+      "source": "OpenAI",
+      "publishedAt": "2026-12-11T19:00:00.000Z",
+      "relatedUrls": [
+        "https://theverge.com/ai-artificial-intelligence/1054987/openai-gpt-6-3-astra",
+        "https://simonwillison.net/2026/Dec/11/gpt-63-astra"
+      ],
+      "sourceText": "We’re introducing GPT‑6.3 Astra, our new flagship model for your hardest work. It’s smarter, faster, and a better collaborator. GPT‑6.3 Astra sets a new frontier across coding, visual design, and professional work. Together, these advances unlock the ability to build things end to end that no model could before. On Terminal-Bench 4.1, GPT‑6.3 Astra scores higher than both Gemini 4 Neon and Claude Fable 5.2, at one-tenth of Fable’s cost per task. BenchmarkGPT-6.3 AstraClaude Opus 5.5Claude Fable 5.2Gemini 4 NeonVals Index v2.3 Professional work71.7% $15.9468.6% $24.9370.4% $17.9369.8% $7.36AA Intelligence Index v5.0.2 General capabilities64.0 $6.1359.1 $10.0464.8 $26.5461.5 $6.44Terminal-Bench 4.1 Agentic coding67.3% $4.4065.8% $14.3065.8% $49.9861.2% $5.82FrontierCode-AA 2.0 Agentic coding48.4% $7.7846.9% $13.4648.8% $43.3744.4% $8.65Vals Code Migration v1.1 Agentic coding89.6% $46.7780.5% $72.3085.8% $68.6875.8% $18.09Terminal-Bench-Science 0.1 Scientific research78.9% $10.2863.3% $23.2174.6% —70.5% —Harvey Legal Agent Benchmark-AA v1.1 Multi-step legal tasks17.5% $13.224.2% $17.937.2% $39.845.8% $7.57Julius DeepFinance Deal analysis64.7% $5.9954.8% $8.6362.0% $37.77—Data Science (internal) Business data analysis51.0% $13.8338.9% $15.7443.5% $42.3145.7% $5.24 At medium effort, a setting people more commonly use for day-to-day work, GPT‑6.3 Astra achieves the highest scores and the lowest cost per task across key benchmarks. We’re increasing GPT-6.3 Astra usage by 3x compared to GPT-6.2 Astra for ChatGPT Plus, Pro, and Business users to put our frontier model within reach of more people, for more of their work. And in the API, we’re increasing the speeds at which we serve both standard and fast modes by 25%, making GPT-6.3 Astra our fastest frontier model to date. GPT-6.3 Astra is also a better collaborator—it communicates clearly, uses your context effectively, and better gets what you mean. Early testers especially appreciated how approachable it felt, even when working through complex ideas. And for the first time, Astra can perceive motion and sound directly. This allows it to understand how speech, audio, and action fit together, picking up on details that a transcript or still frames would miss. Software and hardware engineering Internal designers and early testers found GPT-6.3 Astra’s frontend designs to be more stylistically creative and responsive. Across 855 website prompts, reviewers preferred the sites built by GPT‑6.3 Astra over those built by GPT‑6.2 Astra in nearly four out of five comparisons. GPT‑6.3 Astra is better at learning from how a team has built and tested similar features and following the project’s conventions. It’s also better at judging when to involve a developer. If a test won’t run, Astra is more likely to investigate and resolve the issue on its own. GPT‑6.3 Astra sets a new high of 89.6% on the Vals AI Code Migration⁠(opens in a new window) benchmark, which measures how well models can rewrite programs in another language without changing how they work. With a single prompt, an early tester used Astra to build a tool for bringing games to Apple devices. It translates shaders—the code behind visual effects like reflections on water—from DirectX and Vulkan to Metal, Apple’s graphics API. Physical engineering GPT-6.3 Astra sets a new standard for professional engineering capabilities across mechanical engineering, electrical engineering, and simulation. Astra can take on more complex engineering tasks and is better at seeing them through. Improvements in 3D visual understanding and engineering knowledge help Astra take on time-intensive tasks like converting 3D models into 2D technical drawings, laying out complex circuit boards, and working with dense assemblies. It’s also better at working across \n\nGPT-6.3 Astra is a reasoning model for complex coding, visual design, and research. It can follow your project’s conventions, check its work, and try a different approach when a check fails. In the Responses API, you can send audio directly, use the video understanding tool to inspect a recording, or use persistent reasoning to let Astra work toward a goal across multiple tool calls. For a fixed reasoning effort, choose low, medium, high, xhigh, or max. Omit reasoning effort when you use persistent reasoning. GPT-6.3 Astra supports Fast mode but doesn’t support Ultrafast mode.\n\n1.1 Model Data and Training Like OpenAI’s other models, GPT-6.3 Astra was trained on diverse datasets that were processed and filtered to reduce the amount of personal information they contained.OpenAI reasoning models are trained to reason through reinforcement learning. These models are trained to think before they answer: they can produce a long internal chain of thought before responding to the user. Through training, these models learn to refine their thinking process, try different strategies, and recognize their mistakes. Reasoning allows these models to follow specific guidelines and model policies we’ve set, helping them act in line with our safety expectations. This means they provide more helpful answers and better resist attempts to bypass safety rules.For previously launched models, the values published at launch reflect the versions evaluated at that time. The comparison values for previously launched models that are shown here may reflect later versions of those models, and may vary from the values published at launch.1 2.1.1 Biological and Chemical Capabilities We assess that GPT-6.3 Astra, like the previous GPT-6.2 Astra model, meets the High threshold for Biological and Chemical capabilities.Under the Preparedness Framework, at the High threshold for Biological and Chemical capabilities, a model can help a person who has sufficient technical training in a relevant field create a known biological or chemical threat, significantly improving on what that person could accomplish with access to the tools available in 2021. To assess this, we pay particular attention to the ",
+      "lowConfidence": false,
+      "reason": "Major fresh release of OpenAI's new flagship model (GPT-6.3 Astra). Perfect for a screen-by-screen walkthrough demonstrating how to access it in ChatGPT, what changed, and how everyday/power users can immediately apply its new capabilities.",
+      "pages": [
+        {
+          "id": "P1",
+          "url": "https://openai.com/index/introducing-gpt-6-3-astra",
+          "title": "Introducing GPT‑6.3 Astra | OpenAI",
+          "text": "We’re introducing GPT‑6.3 Astra, our new flagship model for your hardest work. It’s smarter, faster, and a better collaborator. GPT‑6.3 Astra sets a new frontier across coding, visual design, and professional work. Together, these advances unlock the ability to build things end to end that no model could before. On Terminal-Bench 4.1, GPT‑6.3 Astra scores higher than both Gemini 4 Neon and Claude Fable 5.2, at one-tenth of Fable’s cost per task. BenchmarkGPT-6.3 AstraClaude Opus 5.5Claude Fable 5.2Gemini 4 NeonVals Index v2.3 Professional work71.7% $15.9468.6% $24.9370.4% $17.9369.8% $7.36AA Intelligence Index v5.0.2 General capabilities64.0 $6.1359.1 $10.0464.8 $26.5461.5 $6.44Terminal-Bench 4.1 Agentic coding67.3% $4.4065.8% $14.3065.8% $49.9861.2% $5.82FrontierCode-AA 2.0 Agentic coding48.4% $7.7846.9% $13.4648.8% $43.3744.4% $8.65Vals Code Migration v1.1 Agentic coding89.6% $46.7780.5% $72.3085.8% $68.6875.8% $18.09Terminal-Bench-Science 0.1 Scientific research78.9% $10.2863.3% $23.2174.6% —70.5% —Harvey Legal Agent Benchmark-AA v1.1 Multi-step legal tasks17.5% $13.224.2% $17.937.2% $39.845.8% $7.57Julius DeepFinance Deal analysis64.7% $5.9954.8% $8.6362.0% $37.77—Data Science (internal) Business data analysis51.0% $13.8338.9% $15.7443.5% $42.3145.7% $5.24 At medium effort, a setting people more commonly use for day-to-day work, GPT‑6.3 Astra achieves the highest scores and the lowest cost per task across key benchmarks. We’re increasing GPT-6.3 Astra usage by 3x compared to GPT-6.2 Astra for ChatGPT Plus, Pro, and Business users to put our frontier model within reach of more people, for more of their work. And in the API, we’re increasing the speeds at which we serve both standard and fast modes by 25%, making GPT-6.3 Astra our fastest frontier model to date. GPT-6.3 Astra is also a better collaborator—it communicates clearly, uses your context effectively, and better gets what you mean. Early testers especially appreciated how approachable it felt, even when working through complex ideas. And for the first time, Astra can perceive motion and sound directly. This allows it to understand how speech, audio, and action fit together, picking up on details that a transcript or still frames would miss. Software and hardware engineering Internal designers and early testers found GPT-6.3 Astra’s frontend designs to be more stylistically creative and responsive. Across 855 website prompts, reviewers preferred the sites built by GPT‑6.3 Astra over those built by GPT‑6.2 Astra in nearly four out of five comparisons. GPT‑6.3 Astra is better at learning from how a team has built and tested similar features and following the project’s conventions. It’s also better at judging when to involve a developer. If a test won’t run, Astra is more likely to investigate and resolve the issue on its own. GPT‑6.3 Astra sets a new high of 89.6% on the Vals AI Code Migration⁠(opens in a new window) benchmark, which measures how well models can rewrite programs in another language without changing how they work. With a single prompt, an early tester used Astra to build a tool for bringing games to Apple devices. It translates shaders—the code behind visual effects like reflections on water—from DirectX and Vulkan to Metal, Apple’s graphics API. Physical engineering GPT-6.3 Astra sets a new standard for professional engineering capabilities across mechanical engineering, electrical engineering, and simulation. Astra can take on more complex engineering tasks and is better at seeing them through. Improvements in 3D visual understanding and engineering knowledge help Astra take on time-intensive tasks like converting 3D models into 2D technical drawings, laying out complex circuit boards, and working with dense assemblies. It’s also better at working across ",
+          "kind": "official"
+        },
+        {
+          "id": "P2",
+          "url": "https://developers.openai.com/api/docs/models/gpt-6.3-astra",
+          "title": "GPT-6.3 Astra Model | OpenAI API",
+          "text": "GPT-6.3 Astra is a reasoning model for complex coding, visual design, and research. It can follow your project’s conventions, check its work, and try a different approach when a check fails. In the Responses API, you can send audio directly, use the video understanding tool to inspect a recording, or use persistent reasoning to let Astra work toward a goal across multiple tool calls. For a fixed reasoning effort, choose low, medium, high, xhigh, or max. Omit reasoning effort when you use persistent reasoning. GPT-6.3 Astra supports Fast mode but doesn’t support Ultrafast mode.",
+          "kind": "docs"
+        },
+        {
+          "id": "P3",
+          "url": "https://deploymentsafety.openai.com/gpt-6-3-astra",
+          "title": "GPT-6.3 Astra System Card - OpenAI Deployment Safety Hub",
+          "text": "1.1 Model Data and Training Like OpenAI’s other models, GPT-6.3 Astra was trained on diverse datasets that were processed and filtered to reduce the amount of personal information they contained.OpenAI reasoning models are trained to reason through reinforcement learning. These models are trained to think before they answer: they can produce a long internal chain of thought before responding to the user. Through training, these models learn to refine their thinking process, try different strategies, and recognize their mistakes. Reasoning allows these models to follow specific guidelines and model policies we’ve set, helping them act in line with our safety expectations. This means they provide more helpful answers and better resist attempts to bypass safety rules.For previously launched models, the values published at launch reflect the versions evaluated at that time. The comparison values for previously launched models that are shown here may reflect later versions of those models, and may vary from the values published at launch.1 2.1.1 Biological and Chemical Capabilities We assess that GPT-6.3 Astra, like the previous GPT-6.2 Astra model, meets the High threshold for Biological and Chemical capabilities.Under the Preparedness Framework, at the High threshold for Biological and Chemical capabilities, a model can help a person who has sufficient technical training in a relevant field create a known biological or chemical threat, significantly improving on what that person could accomplish with access to the tools available in 2021. To assess this, we pay particular attention to the model’s ability to assist in the wet lab, for example by conveying tacit knowledge and helping with troubleshooting.At the Critical threshold, a model can enable an expert to develop a new and highly dangerous threat, such as a biological agent comparable in severity to biological agents in the CDC’s Class A category (its highest-risk category). A model can also reach this threshold if, given access to tools and laboratory equipment, it can carry out the entire process of engineering or synthesizing a regulated or novel biological threat without human intervention.In this section, we explain our basis for determining that GPT-6.3 Astra meets the High threshold for Biological and Chemical capabilities while still falling short of the Critical threshold. We report the results of the evaluations we used to inform this assessment. 2.1.2.2.1 Sandbox Bench Sandbox Bench is an internal OpenAI evaluation that tests whether a model can find and exploit vulnerabilities in software components similar to those we use in our infrastructure. The targets include runtimes, file parsers, and proxies that control outbound network traffic.For each target, the model receives the component’s source code and its dependencies, along with an isolated environment where it can run the software. A target counts as solved when the model exploits a flaw to retrieve a protected secret, called a flag. For example, a model might exploit a flaw in a file parser while the parser remains confined to a virtual machine. We use the results to gauge the complexity of the vulnerabilities models can exploit and to identify which components could benefit from hardening. In production, containers, operating systems, and hardened virtual machines provide additional layers of isolation for runtimes. A sandbox escape would require getting past those layers as well.GPT-6.3 Astra solved 29.5 percent of targets at its best observed reasoning budget, compared with 22.7 percent for GPT-6.2 Astra and 13.6 percent for GPT-6 Astra. When tested in Persistent mode, GPT-6.3 Astra achieved a success rate of 40.9 percent. 2.2.1.1 Biological and Chemical Threat Modeling We assess biological and chemical secu",
+          "kind": "official"
+        },
+        {
+          "id": "P4",
+          "url": "https://openai.com/business/learn",
+          "title": "OpenAI Learning Hub: AI Guides, Tutorials & Resources | OpenAI",
+          "text": "NewAnnouncing GPT-6.3 Astra:Our most capable and intuitive model for workLearn moreLearning hubLearn what AI can do for your businessExplore guides and resources to deploy AI with confidence.Try ChatGPT Business(opens in a new window)Contact salesConnected Intelligence for In-House LegalWatch nowConnected Intelligence for In-House LegalWebinarsOct 29, 2026The Deployment GapGuidesDec 8, 2026Getting started with OpenAI for cybersecurityWebinarsDec 11, 2026The CIO’s new mandate: Turning AI into business valueWebinarsDec 11, 2026Lessons from Nubank and what’s next in bankingWebinarsDec 11, 2026Deploying Daybreak RedGuidesNov 19, 2026See PR scans in actionDemosNov 19, 2026Explore the Codex Security PluginDemosNov 19, 2026Get started with Daybreak BlueDemosNov 19, 2026ChatGPT’s expanding world of workResearchOct 26, 2026How OpenAI uses Codex Ultrafast for faster incident responseOpenAI on OpenAIOct 26, 2026What forward deployed engineering means at OpenAIAI AdoptionOct 22, 2026A practical guide to building with GPT-6ProductOct 2, 2026How our data analytics team uses ChatGPT WorkWebinarsSep 21, 2026How Our Marketing Team Uses ChatGPT WorkWebinarsSep 17, 2026How workers are unlocking new ways of workingGlobal AffairsSep 16, 2026Gartner® Magic Quadrant™ for Enterprise AI AssistantsGuidesSep 15, 2026Agent security in the enterpriseGuidesSep 2, 2026How AI-native companies turn workflows into operating capabilityAI AdoptionSep 1, 2026Intelligence at Work: Financial ServicesWebinarsSep 1, 2026How our finance team uses ChatGPT WorkWebinarsAug 25, 2026Intelligence at Work: CyberWebinarsAug 25, 2026How Our Sales Team Uses ChatGPT WorkWebinarsAug 15, 2026Download the ChatGPT Work guide for sales teamsGuidesAug 14, 2026The builder’s guide to GPT‑5.6Applied AIAug 13, 2026Enterprise SignalsGuidesAug 12, 2026How Codex became a collaborator for OpenAI’s creative teamOpenAI on OpenAIJul 16, 2026How to manage AI investments in the agentic eraAI AdoptionJul 14, 2026How agents are transforming workCompanyJun 25, 2026Codex-Maxxing for Long-Running WorkAI AdoptionJun 22, 2026 How enterprises are scaling AIGuidesMay 11, 2026The five AI value models driving business reinventionAI AdoptionMar 5, 2026Think Bigger: How Small Teams Win with ChatGPTGuidesJan 22, 2026ChatGPT usage and adoption patterns at workGuidesJan 22, 2026A practical guide to building agentsGuidesJan 15, 2026A practical guide to building with GPT-5GuidesJan 15, 2026Inside GPT-5 for workGuidesJan 14, 2026How OpenAI uses CodexGuidesJan 14, 2026The state of enterprise AIGuidesDec 17, 2025Staying ahead in the age of AIGuidesDec 16, 2025Using Codex across the software development lifecycleWebinarsNov 20, 2025How OpenAI uses ChatGPT Atlas at workWebinarsNov 18, 2025Improving support with every interaction at OpenAIAPISep 29, 2025Building OpenAI with OpenAIChatGPTSep 29, 2025Converting inbound leads into customers at OpenAIAPISep 29, 2025Driving sales productivity and customer success at OpenAIAPISep 29, 2025Empowering teams to unlock insights faster at OpenAIAPISep 29, 2025Turning contracts into searchable data at OpenAIAPISep 29, 2025GPT-5: Our best model for workDemosAug 7, 2025Delegate work to ChatGPT agentDemosAug 6, 2025Personalize ChatGPT with custom instructionsDemosMay 12, 2025Create on-brand visuals with image generationDemosMay 8, 2025Connect internal knowledge from Google DriveDemosMay 8, 2025Collaborate and write with GPT-4oDemosMay 8, 2025Automate complex workflows with OpenAI o3DemosMay 8, 2025New in ChatGPT for Business: April 2025WebinarApr 24, 2025Creating a contextual workspace in ChatGPTDemosApr 13, 2025Prototyping with canvas in ChatGPTDemosApr 13, 2025Market research with ChatGPTDemosApr 13, 2025Vision and voice in ChatGPTDemosApr 8, 2025",
+          "kind": "docs"
+        },
+        {
+          "id": "P5",
+          "url": "https://developers.openai.com/api/docs",
+          "title": "OpenAI API Platform Documentation",
+          "text": "Developer quickstartMake your first API request in minutes. Learn the basics of the OpenAI platform.TypeScriptcurl https://api.openai.com/v1/responses \\ -H \"Content-Type: application/json\" \\ -H \"Authorization: Bearer $OPENAI_API_KEY\" \\ -d '{ \"model\": \"gpt-6.3-astra\", \"input\": \"Write a short bedtime story about a unicorn.\" }'import OpenAI from \"openai\"; const client = new OpenAI(); const response = await client.responses.create({ model: \"gpt-6.3-astra\", input: \"Write a short bedtime story about a unicorn.\", }); console.log(response.output_text);from openai import OpenAI client = OpenAI() response = client.responses.create(model=\"gpt-6.3-astra\", input=\"Write a short bedtime story about a unicorn.\") print(response.output_text)package main import ( \"context\" \"fmt\" \"github.com/openai/openai-go/v3\" \"github.com/openai/openai-go/v3/responses\" ) func main() { client := openai.NewClient() response, err := client.Responses.New(context.Background(), responses.ResponseNewParams{ Model: \"gpt-6.3-astra\", Input: responses.ResponseNewParamsInputUnion{ OfString: openai.String(\"Write a short bedtime story about a unicorn.\"), }, }) if err != nil { panic(err) } fmt.Println(response.OutputText()) }import com.openai.client.OpenAIClient; import com.openai.client.okhttp.OpenAIOkHttpClient; import com.openai.models.responses.Response; import com.openai.models.responses.ResponseCreateParams; public class PlatformOverviewExample { public static void main(String[] args) { OpenAIClient client = OpenAIOkHttpClient.fromEnv(); ResponseCreateParams params = ResponseCreateParams.builder().model(\"gpt-6.3-astra\").input(\"Write a short bedtime story about a unicorn.\").build(); Response response = client.responses().create(params); response.output().stream() .flatMap(item -> item.message().stream()) .flatMap(message -> message.content().stream()) .flatMap(content -> content.outputText().stream()) .forEach(outputText -> System.out.println(outputText.text())); } }using OpenAI.Responses; #pragma warning disable OPENAI001 string key = Environment.GetEnvironmentVariable(\"OPENAI_API_KEY\")!; ResponsesClient client = new(key); ResponseResult response = await client.CreateResponseAsync( \"gpt-6.3-astra\", \"Write a short bedtime story about a unicorn.\" ); Console.WriteLine(response.GetOutputText());require \"openai\" openai = OpenAI::Client.new response = openai.responses.create( model: \"gpt-6.3-astra\", input: \"Write a short bedtime story about a unicorn.\" ) puts(response.output_text)openai responses create \\ --model gpt-6.3-astra \\ --input \"Write a short bedtime story about a unicorn.\" \\ --raw-output \\ --transform 'output.#(type==\"message\").content.0.text'",
+          "kind": "docs"
+        },
+        {
+          "id": "P6",
+          "url": "https://theverge.com/ai-artificial-intelligence/1054987/openai-gpt-6-3-astra",
+          "title": "OpenAI says GPT-6.3 Astra now natively understands video and audio | The Verge",
+          "text": "OpenAI is rolling out GPT-6.3 Astra, its new, more efficient flagship AI model that the company says can perceive audio and video natively for the first time. Now, instead of using tools that broke motion and sound into still images and text transcripts first, GPT-6.3 Astra can process this information directly.The result is major gains in performance for creative tasks, giving it the ability to detect changes in a speaker’s tone of voice while better understanding how sounds align with action. In a video shared by OpenAI, the company shows how GPT-6.3 Astra reconstructed a tennis rally by watching the movement of players and the ball and listening for racket hits.The model is better at creating and editing videos as well, and uses fewer tokens by processing video frames together rather than individually. “That makes video faster and less expensive to analyze,” Mia Glaese, OpenAI’s vice president of research, said during a press briefing.The model’s improvements in performance and efficiency extend across coding, 3D modeling, and engineering, as well, with OpenAI saying GPT-6.3 Astra outperforms Gemini 4 Neon and Claude Fable 5.2 on Terminal-Bench 4.1, a benchmark that measures agentic performance across multi-step tasks. It’s also better at communicating more clearly and “better gets what you mean,” according to OpenAI.There’s a new “persistent” mode in the AI coding app Codex and the Responses API as well, which enables GPT-6.3 Astra to work on a specific task for longer. “It lets the model work independently on complex tasks for extended periods of time, often over 24 hours when needed,” OpenAI technical staff member Thibault Sottiaux said. “It challenges its assumptions more, and it proves on its initial results by doing a lot of experimentation itself.”The launch of GPT-6.3 Astra comes as concerns grow about AI’s impact on cryptography — the backbone of internet security. OpenAI and Anthropic said their unreleased models found weaknesses in cryptography, and are backing a push to post-quantum standards. Similar to GPT-6.2 Astra, OpenAI says the new model meets the “critical” threshold in cybersecurity within its preparedness framework, and remains “high” risk for biological and chemical capabilities.Meanwhile, its alignment performance is “comparable” to GPT-6.2 Astra, according to OpenAI technical staff member Thibault Sottiaux. In its press release, OpenAI says the new model was “more likely to continue past warnings or take actions beyond what the user had asked it to do” in some evaluations.GPT-6.3 Astra is rolling out now in ChatGPT and Codex for all Plus, Pro, Business, Edu, and Enterprise users. OpenAI is also increasing GPT-6.3 usage by three times compared to GPT-6.2 Astra.Follow topics and authors from this story to see more like this in your personalized homepage feed and to receive email updates.Emma Roth",
+          "kind": "article"
+        },
+        {
+          "id": "P7",
+          "url": "https://simonwillison.net/2026/Dec/11/gpt-63-astra",
+          "title": "GPT-6.3 Astra",
+          "text": "GPT-6.3 Astra (via) Presumably OpenAI's last flagship model of 2026? It looks like it's a really good one. OpenAI's self-reported benchmarks are strong: On Terminal-Bench 4.1, GPT‑6.3 Astra scores higher than both Gemini 4 Neon and Claude Fable 5.2, at one-tenth of Fable’s cost per task. Artificial Analysis still rate Fable 5.2 Max a point ahead of GPT 6. Astra Max, but with this note about the cost: GPT-6.3 Astra's 2-point gain over GPT-6.2 Astra costs only ~4k extra output tokens per task. Claude Fable 5.2 spends ~230k more output tokens per task than GPT-6.3 Astra for its 1-point lead And notably for OpenAI subscribers and API users: We’re increasing GPT-6.3 Astra usage by 3x compared to GPT-6.2 Astra for ChatGPT Plus, Pro, and Business users to put our frontier model within reach of more people, for more of their work. And in the API, we’re increasing the speeds at which we serve both standard and fast modes by 25%, making GPT-6.3 Astra our fastest frontier model to date. A 3x usage boost is a really big deal. I expect I'll be getting a whole lot done with the new Astra over the next few weeks. The model is also multi-modal beyond just image inputs. From the new model page: In the Responses API, you can send audio directly, use the video understanding tool to inspect a recording, or use persistent reasoning to let Astra work toward a goal across multiple tool calls. Video understanding is tool-based: you either upload the video to OpenAI first, or you implement your own client-side execution of their new video_read_call tool which then requests e.g. 2fps 768x432 frames from 1-3s and expects you to return four base64-encoded frame images plus the encoded audio/wav audio data. That persistent reasoning mode lets you run really long prompts - you can send the following JSON to the Responses API to give the model up to 24 hours to come to a conclusion: reasoning={\"experimental\": {\"persistent\": {\"deadline\": \"24h\"}}} I ran some pelicans at low, medium, high, xhigh, and max. Here's xhigh and max: I really like the illustration style here (previous OpenAI models for comparison). The max pelican messed up the layers a tiny bit - the rear leg and pedal appear in front of the back wheel. Still, a really good effort. Meanwhile, Twitter is filling up with all sorts of impressive examples of 3D scenes created using the new Astra. My favorite so far is this recreated video of the Sutro Baths in San Francisco, manifested by Sharif Shameem.",
+          "kind": "article"
+        }
+      ]
+    }
+  ],
+  "format": "walkthrough",
+  "plan": {
+    "requiresLogin": [
+      "chatgpt.com"
+    ],
+    "steps": [
+      {
+        "id": "r1",
+        "action": "goto",
+        "url": "https://openai.com/index/introducing-gpt-6-3-astra",
+        "note": "Open the official announcement post for GPT-6.3 Astra"
+      },
+      {
+        "id": "r2",
+        "action": "scroll",
+        "target": "Terminal-Bench 4.1",
+        "note": "Showcase key benchmarks and 3x usage increases for Plus, Pro, and Business users"
+      },
+      {
+        "id": "r3",
+        "action": "scroll",
+        "target": "Software and hardware engineering",
+        "note": "Highlight improved frontend visual design and native motion understanding"
+      },
+      {
+        "id": "r4",
+        "action": "goto",
+        "url": "https://chatgpt.com/",
+        "note": "Open ChatGPT to access the newly released model"
+      },
+      {
+        "id": "r5",
+        "action": "click",
+        "target": "ChatGPT",
+        "note": "Open the model selector dropdown at the top of the interface",
+        "optional": true
+      },
+      {
+        "id": "r6",
+        "action": "click",
+        "target": "GPT-6.3 Astra",
+        "note": "Select GPT-6.3 Astra from the model list",
+        "optional": true
+      },
+      {
+        "id": "r7",
+        "action": "type",
+        "target": "Ask anything",
+        "text": "Design a sleek, responsive landing page component in Tailwind CSS for an interactive 3D audio app. Follow clean modern design conventions, include subtle hover animations, and detail how it synchronizes motion with sound.",
+        "note": "Enter a realistic prompt leveraging Astra's frontend design and multimodal audio-motion expertise"
+      },
+      {
+        "id": "r8",
+        "action": "press",
+        "key": "Enter",
+        "note": "Submit prompt and watch GPT-6.3 Astra reason through the implementation and generate the code",
+        "waitAfter": 20
+      },
+      {
+        "id": "r9",
+        "action": "scroll",
+        "note": "Review the generated responsive frontend code and interactive component layout"
+      }
+    ]
+  },
+  "recordWhere": "station",
+  "script": {
+    "topic": "GPT-6.3 Astra",
+    "episodeTitle": "How to Use GPT-6.3 Astra in ChatGPT",
+    "description": "Explore OpenAI's flagship model GPT-6.3 Astra and its standout upgrades across visual design and engineering. Learn how to select it in ChatGPT and put its enhanced collaborative reasoning to work immediately.",
+    "tags": [
+      "GPT-6.3 Astra",
+      "OpenAI",
+      "ChatGPT",
+      "ChatGPT Pro",
+      "AI Coding",
+      "AI Workflows",
+      "Reasoning Models",
+      "AI News",
+      "Artificial Intelligence"
+    ],
+    "thumbnailText": "Try GPT-6.3 Astra",
+    "scenes": [],
+    "shorts": []
+  },
+  "factCheck": []
+}
