@@ -3,7 +3,7 @@ import { execFileSync } from 'node:child_process';
 import ffmpegPath from 'ffmpeg-static';
 import path from 'node:path';
 import { paths, ROOT } from './lib/config.ts';
-import { log } from './lib/util.ts';
+import { log, warn } from './lib/util.ts';
 import { approvedEpisodes, produce, renderFromSaved, rewriteEpisode, runDaily, savedNarration } from './pipeline.ts';
 import { readUsage, summarizeUsage, usageLogFile } from './lib/usage.ts';
 import { loadStationEnv } from './station/env.ts';
@@ -85,8 +85,21 @@ async function main() {
       const first = localStore.get(opt('id')!);
       if (!first) throw new Error(`no episode ${opt('id')}`);
       const before = readUsage().length;
-      const { ep } = await recordOrFallback(first);
-      await produce(ep, { upload: false, preview: true });
+      let { ep } = await recordOrFallback(first);
+      try {
+        await produce(ep, { upload: false, preview: true });
+      } catch (e) {
+        // A library walkthrough whose script cannot reach the agreed length (no voice spent yet): move to
+        // the next verified walkthrough rather than voicing a thin tutorial.
+        const { PreVoiceShort } = await import('./script/budget.ts');
+        if (!(e instanceof PreVoiceShort && ep.library)) throw e;
+        warn(`run-episode: ${ep.id} (${ep.library}) ${(e as Error).message}; trying the next verified walkthrough`);
+        ep.status = 'skipped';
+        ep.skipped = { at: new Date().toISOString(), kind: 'library-too-short', reason: (e as Error).message.slice(0, 500) };
+        localStore.save(ep);
+        ({ ep } = await recordOrFallback(localStore.get(first.id)!, 3, [ep.library]));
+        await produce(ep, { upload: false, preview: true });
+      }
       ep.status = 'pending_approval';
       localStore.save(ep);
       const used = readUsage().slice(before);

@@ -141,7 +141,7 @@ export const longestStill = (spans: [number, number][]) => spans.reduce((m, [a, 
  * it, away from the control itself, and when it first showed. Only effects large enough to matter (and
  * not just the pressed button redrawing) are returned; the editor frames them after the action.
  */
-export function actionResponses(fr: Frames, steps: { id: string; ok: boolean; action: string; tAction: number; tEnd: number; box?: { x: number; y: number; w: number; h: number } }[]): Map<string, { src: number; box: { x: number; y: number; w: number; h: number } }> {
+export function actionResponses(fr: Frames, steps: { id: string; ok: boolean; action: string; tAction: number; tEnd: number; box?: { x: number; y: number; w: number; h: number } }[], opt: { level?: number; share?: number } = {}): Map<string, { src: number; box: { x: number; y: number; w: number; h: number } }> {
   const out = new Map<string, { src: number; box: { x: number; y: number; w: number; h: number } }>();
   const kx = SRC_W / fr.w;
   const ky = SRC_H / fr.h;
@@ -164,7 +164,7 @@ export function actionResponses(fr: Frames, steps: { id: string; ok: boolean; ac
       for (let y = 0; y < fr.h; y++)
         for (let x = 0; x < fr.w; x++) {
           const i = y * fr.w + x;
-          if (Math.abs(f[i] - pre[i]) <= 24 || near(x, y)) continue;
+          if (Math.abs(f[i] - pre[i]) <= (opt.level ?? 12) || near(x, y)) continue;
           n++;
           mask[i] = 1;
           if (x < x0) x0 = x;
@@ -172,7 +172,7 @@ export function actionResponses(fr: Frames, steps: { id: string; ok: boolean; ac
           if (y < y0) y0 = y;
           if (y > y1) y1 = y;
         }
-      if (n / (fr.w * fr.h) < 0.004) continue;
+      if (n / (fr.w * fr.h) < (opt.share ?? 0.0015)) continue;
       first ??= t;
       if (!bb || n > bb.n) bb = { x0, y0, x1, y1, n, mask };
     }

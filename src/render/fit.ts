@@ -78,6 +78,22 @@ export function cutNarration(n: Narration, keep: number): { narration: Narration
   return { narration: { ...n, words, duration, levels }, cut };
 }
 
+/**
+ * The voice starts later in its scene: a scene that opens on a click shows the screen before it (what
+ * is about to be clicked) instead of clicking during the cross-fade. Pure; the audio is written by writeLead.
+ */
+export function leadNarration(n: Narration, lead: number, workDir?: string): Narration {
+  const out = workDir ? path.join(workDir, `${n.id}-lead${Math.round(lead * 100)}.wav`) : n.out;
+  const pad = Math.round(lead * FPS);
+  return { ...n, out, duration: n.duration + lead, words: n.words.map((w) => ({ ...w, start: w.start + lead, end: w.end + lead })), levels: [...new Array(pad).fill(0), ...n.levels] };
+}
+
+/** Write a lead-in narration's audio: silence, then the original voice. */
+export function writeLead(src: string, out: string, lead: number) {
+  const ms = Math.round(lead * 1000);
+  execFileSync(ffmpegPath as unknown as string, ['-v', 'error', '-y', '-i', src, '-af', `adelay=${ms}:all=1`, out]);
+}
+
 /** Write the cut audio (a short fade at the cut, then silence to the scene's end). */
 export function writeCut(src: string, out: string, cut: number, duration: number) {
   execFileSync(ffmpegPath as unknown as string, ['-v', 'error', '-y', '-i', src, '-af', `atrim=0:${cut.toFixed(3)},afade=t=out:st=${Math.max(0, cut - 0.06).toFixed(3)}:d=0.06,apad=whole_dur=${duration.toFixed(3)}`, out]);

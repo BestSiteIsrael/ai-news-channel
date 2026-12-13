@@ -22,7 +22,8 @@ import { downloadReleaseAsset, githubEnabled, tarCreate, tarExtract, uploadRelea
 import { buildEdit, loadEdit, renderEdit, saveEdit, stageAssets, type EditData, type Presenter } from './render/walk.ts';
 import { setStage } from './lib/usage.ts';
 import { createHash } from 'node:crypto';
-import { groundActions, lintNarration, stepList, writeWalkScript } from './script/walk.ts';
+import { cueInNarration, extendTeaching, groundActions, lintNarration, stepList, syncCues, writeWalkScript } from './script/walk.ts';
+import { preVoiceCheck, PreVoiceShort } from './script/budget.ts';
 import { exportGate } from './lang/export-gate.ts';
 import { loadFrames } from './render/activity.ts';
 import { probe } from './verify.ts';
@@ -278,6 +279,27 @@ function unchangedNarration(workDir: string, scenes: { id: string; narration: st
   return out;
 }
 
+/** Deterministic last pass over the final text: no novelty or blanket claims, no instruction the footage
+ * does not show, and cues resynced to the words the voice will actually say. */
+function finalPass(ep: Episode, rec: Recording) {
+  for (const sc of ep.script.scenes) {
+    const l = lintNarration(sc.narration);
+    const removed = l.removed.map((x) => `lint: ${x}`);
+    sc.narration = l.text;
+    // Instructions must match what this scene's footage actually shows.
+    if (sc.visual.kind === 'rec') {
+      const ids = sc.visual.steps;
+      const g = groundActions(sc.narration, rec.steps.filter((s) => ids.includes(s.id)));
+      if (g.removed.length) sc.narration = g.text;
+      removed.push(...g.removed.map((x) => `not in footage: ${x}`));
+    }
+    if (removed.length) ep.factCheck.push({ segmentIndex: ep.script.scenes.indexOf(sc), removedClaims: removed });
+    // The fact check and the lint may reword a sentence ("the play button" -> "Run/Pause"): the cues
+    // must be the words the voice will actually say.
+    if (sc.visual.kind === 'rec') sc.visual = { ...sc.visual, cues: syncCues(sc.visual.steps, sc.visual.cues ?? {}, sc.narration, rec) };
+  }
+}
+
 /** Saved narration (voice audio + word timings) for the current script, or undefined when it must be generated. */
 export function savedNarration(workDir: string, ep: Episode): Narration[] | undefined {
   const file = path.join(workDir, 'narration.json');
@@ -317,23 +339,32 @@ async function produceWalkthrough(ep: Episode, workDir: string, outDir: string, 
     ep.script = await writeWalkScript(story, rec, recDir, meta, frames);
     setStage('factcheck', ep.id);
     ep.factCheck = await factCheck(ep.script, story, stepList(rec));
-    // Deterministic last pass: no novelty or blanket claims survive, whatever the model wrote.
-    for (const sc of ep.script.scenes) {
-      const l = lintNarration(sc.narration);
-      const removed = l.removed.map((x) => `lint: ${x}`);
-      sc.narration = l.text;
-      // Instructions must match what this scene's footage actually shows.
-      if (sc.visual.kind === 'rec') {
-        const ids = sc.visual.steps;
-        const g = groundActions(sc.narration, rec.steps.filter((s) => ids.includes(s.id)));
-        if (g.removed.length) sc.narration = g.text;
-        removed.push(...g.removed.map((x) => `not in footage: ${x}`));
-      }
-      if (removed.length) ep.factCheck.push({ segmentIndex: ep.script.scenes.indexOf(sc), removedClaims: removed });
+    finalPass(ep, rec);
+    // Pre-voice check on the final text (after the fact check, the lint and every rewrite): every action
+    // is said where it happens and the tutorial reaches the agreed length at the measured speaking pace.
+    let pv = preVoiceCheck(ep.script, rec, frames, cueInNarration);
+    log(`pre-voice: ${pv.ok ? 'PASS' : 'FAIL'} — about ${pv.seconds}s of tutorial from ${pv.words} words${pv.ok ? '' : `: ${pv.problems.join('; ')}`}`);
+    if (!pv.ok && pv.seconds < 180) {
+      // One substantive rewrite: teaching appended to the scenes whose footage has room, then checked again.
+      setStage('script', ep.id);
+      const ext = await extendTeaching(ep.script, story, rec, frames);
+      log(`pre-voice: teaching extension added ${ext.added} words`);
+      ep.script = ext.script;
+      setStage('factcheck', ep.id);
+      ep.factCheck.push(...(await factCheck(ep.script, story, stepList(rec))));
+      finalPass(ep, rec);
+      pv = preVoiceCheck(ep.script, rec, frames, cueInNarration);
+      log(`pre-voice (after the extension): ${pv.ok ? 'PASS' : 'FAIL'} — about ${pv.seconds}s from ${pv.words} words${pv.ok ? '' : `: ${pv.problems.join('; ')}`}`);
     }
     localStore.save(ep);
+    writeFileSync(path.join(workDir, 'script.json'), JSON.stringify(ep.script, null, 2));
   }
   const s = ep.script;
+  // Nothing is voiced unless the final text passes (also when resuming from a saved script).
+  if (!savedNarration(workDir, ep)) {
+    const pv = preVoiceCheck(s, rec, frames, cueInNarration);
+    if (!pv.ok) throw new PreVoiceShort(`pre-voice check failed before any voice was requested: ${pv.problems.join('; ')}`);
+  }
   writeFileSync(path.join(workDir, 'script.json'), JSON.stringify(s, null, 2));
 
   // 3. Voice: once per approved script. Shorts are cut from these scenes, so they need no voice of their own.

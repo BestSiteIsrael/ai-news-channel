@@ -67,3 +67,65 @@ export function unfitScenes(script: Script, fit: FitNote[]): { id: string; n: nu
   }
   return [...out.values()];
 }
+
+/** The agreed full-tutorial length. */
+export const TUTORIAL_MIN_S = 180;
+export const TUTORIAL_MAX_S = 360;
+
+/** Seconds of the landscape tutorial an edit of these narrations would run (scenes plus opening/closing). */
+function tutorialSeconds(edit: ReturnType<typeof buildEdit>): number {
+  const o = edit.outputs.find((x) => x.name === 'tutorial-landscape') ?? edit.outputs[0];
+  const p = o.props as { scenes: { durationInFrames: number }[]; opening?: { durationInFrames: number }; closing?: { durationInFrames: number } };
+  return (p.scenes.reduce((a, s) => a + s.durationInFrames, 0) + (p.opening?.durationInFrames ?? 0) + (p.closing?.durationInFrames ?? 0)) / FPS;
+}
+
+/**
+ * What the moving footage of a recording can carry at most, before any model call: every step narrated
+ * up to its tutorial budget at the measured speaking pace, cut to the footage that moves. A recording
+ * whose best case is under the agreed length cannot make a full tutorial without padding.
+ */
+export function footageCapacity(rec: Recording, frames: Frames): { seconds: number; words: number } {
+  const budgets = stepBudgets(rec, frames);
+  const ok = rec.steps.filter((s) => s.ok && budgets.has(s.id));
+  const scenes = ok.map((s, i) => {
+    const words = budgets.get(s.id)!.tutorial;
+    const text = Array.from({ length: words }, (_, k) => (k % 12 === 11 ? 'word.' : 'word')).join(' ') + '.';
+    return { id: `c${i + 1}`, role: i === 0 ? 'intro' : 'step', title: s.id, narration: text, visual: { kind: 'rec' as const, steps: [s.id], cues: {} } };
+  });
+  const script = { topic: '', episodeTitle: '', description: '', tags: [], thumbnailText: '', scenes, shorts: [] } as unknown as Script;
+  const narrations = scenes.map((s) => estimateNarration(s.id, s.narration));
+  const edit = buildEdit({ id: 'capacity', script } as Episode, narrations, rec, { frames });
+  return { seconds: Math.round(tutorialSeconds(edit)), words: [...budgets.values()].reduce((a, b) => a + b.tutorial, 0) };
+}
+
+/** The script cannot make the agreed tutorial before any voice is requested (no TTS was spent). */
+export class PreVoiceShort extends Error {}
+
+export type PreVoice = { ok: boolean; seconds: number; words: number; unsaid: string[]; problems: string[] };
+
+/**
+ * The last check before any voice is requested, on the final narration (after the fact check and every
+ * rewrite): each click/type/press is said in its scene (its cue is in the words), and the tutorial,
+ * timed at the measured speaking pace through the same edit the renderer makes, reaches the agreed length.
+ */
+export function preVoiceCheck(script: Script, rec: Recording, frames: Frames, cueSaid: (words: string, cue: string) => boolean): PreVoice {
+  const narrations = script.scenes.map((s) => estimateNarration(s.id, s.narration));
+  const edit = buildEdit({ id: 'pre-voice', script } as Episode, narrations, rec, { frames });
+  const seconds = Math.round(tutorialSeconds(edit));
+  const words = script.scenes.reduce((a, s) => a + s.narration.split(/\s+/).filter(Boolean).length, 0);
+  const unsaid: string[] = [];
+  for (const sc of script.scenes) {
+    if (sc.visual.kind !== 'rec') continue;
+    for (const id of sc.visual.steps) {
+      const st = rec.steps.find((x) => x.id === id);
+      if (!st || !['click', 'type', 'press'].includes(st.action)) continue;
+      const cue = sc.visual.cues?.[id];
+      if (!cue || !cueSaid(sc.narration, cue)) unsaid.push(`${sc.id}/${id} ${st.target ?? st.action}`);
+    }
+  }
+  const problems: string[] = [];
+  if (seconds < TUTORIAL_MIN_S) problems.push(`the tutorial would run about ${seconds}s (${words} words), under the agreed ${TUTORIAL_MIN_S}s`);
+  if (seconds > TUTORIAL_MAX_S) problems.push(`the tutorial would run about ${seconds}s, over ${TUTORIAL_MAX_S}s`);
+  if (unsaid.length) problems.push(`actions the narration does not say: ${unsaid.join(', ')}`);
+  return { ok: !problems.length, seconds, words, unsaid, problems };
+}

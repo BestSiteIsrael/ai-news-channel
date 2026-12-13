@@ -13,7 +13,7 @@ import { FPS, type RecClip, type Segment, type ThumbnailProps, type VerticalProp
 import { chapterList } from './index.ts';
 import { captionChunks } from '../../remotion/components.tsx';
 import { actionResponses, frozenSpans, LAYOUT, longestStill, sceneStills, skippable, type Frames, type Layout } from './activity.ts';
-import { cutFile, cutNarration, requiredSentences, sentenceAt, sentences, writeCut } from './fit.ts';
+import { cutFile, cutNarration, leadNarration, requiredSentences, sentenceAt, sentences, writeCut, writeLead } from './fit.ts';
 import { MAX_STILL_SECONDS } from '../lang/stills.ts';
 
 const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
@@ -128,6 +128,8 @@ export type FitNote = { group: string; scene: string; kept: number; of: number; 
 const round1 = (x: number) => Math.round(x * 10) / 10;
 
 export const SHORT_MAX_SECONDS = 89;
+/** Seconds of screen before the first action a scene opens on. */
+const LEAD_S = 0.9;
 
 /** Keep a short within the limit: drop scenes from the middle first (the hook and the payoff matter most). */
 export function fitShort(ids: string[], seconds: (id: string) => number, max = SHORT_MAX_SECONDS): string[] {
@@ -147,12 +149,28 @@ export type Presenter = { landscape?: { opening?: Segment; closing?: Segment }; 
 export function buildEdit(ep: Episode, narrations: Narration[], rec: Recording, opts: { presenter?: Presenter; suffix?: string; frames?: Frames; workDir?: string } = {}): EditData {
   const ch = loadChannel();
   const warnings: string[] = [];
+  const s = ep.script;
+  // A scene whose first click/type is said within LEAD_S of its start gets that much screen before it,
+  // so the viewer sees what is about to be clicked (and the click is never lost in the cross-fade).
+  const led = new Map<string, Narration>();
+  for (const sc of s.scenes) {
+    const n = narrations.find((x) => x.id === sc.id);
+    const v = sc.visual;
+    if (!n || v.kind !== 'rec') continue;
+    const acts = v.steps.filter((id) => ['click', 'type', 'press'].includes(rec.steps.find((x) => x.id === id)?.action ?? ''));
+    const first = Math.min(...acts.map((id) => (v.cues?.[id] ? cueTime(n.words, v.cues[id]) ?? Infinity : Infinity)));
+    if (!(first < LEAD_S)) continue;
+    const lead = Math.round((LEAD_S - first) * 20) / 20;
+    if (lead <= 0) continue;
+    const ln = leadNarration(n, lead, opts.workDir);
+    if (opts.workDir) writeLead(n.out, ln.out, lead);
+    led.set(sc.id, ln);
+  }
   const get = (id: string) => {
-    const n = narrations.find((x) => x.id === id);
+    const n = led.get(id) ?? narrations.find((x) => x.id === id);
     if (!n) throw new Error(`missing narration ${id}`);
     return n;
   };
-  const s = ep.script;
   // What actually changes on screen (measured from the recording's pixels): repeated frames are cut.
   const frozen = opts.frames ? frozenSpans(opts.frames) : undefined;
   const responses = opts.frames ? actionResponses(opts.frames, rec.steps) : undefined;

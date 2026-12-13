@@ -16,6 +16,8 @@ import { OutcomeFailed } from './outcome.ts';
 import { guardPlan, planRecording } from './plan.ts';
 import { planQuality, QualityRejected } from './quality.ts';
 import type { Recording } from './types.ts';
+import { footageCapacity, TUTORIAL_MIN_S } from '../script/budget.ts';
+import { loadFrames } from '../render/activity.ts';
 
 /** The recording station (signed-in Chrome profile on the owner's PC) cannot be used right now. */
 export class StationUnavailable extends Error {}
@@ -63,7 +65,7 @@ export async function recordPlanned(ep: Episode, recDir: string): Promise<Record
  * station is unavailable), mark it skipped and make a public-screen episode from the next candidate
  * topic, recorded in cloud mode (no signed-in profile). Returns the episode that was recorded.
  */
-export async function recordOrFallback(ep: Episode, maxFallbacks = 3): Promise<{ ep: Episode; rec: Recording }> {
+export async function recordOrFallback(ep: Episode, maxFallbacks = 3, skipLibrary: string[] = []): Promise<{ ep: Episode; rec: Recording }> {
   const recDir = path.join(paths.work, ep.id, 'rec');
   const saved = path.join(recDir, 'recording.json');
   if (existsSync(saved)) return { ep, rec: JSON.parse(readFileSync(saved, 'utf8')) as Recording };
@@ -82,7 +84,7 @@ export async function recordOrFallback(ep: Episode, maxFallbacks = 3): Promise<{
   }
 
   // Verified walkthroughs first: replay saved steps on public tools (no model invents browser steps).
-  const lib = loadLibrary().filter((e) => e.verified);
+  const lib = loadLibrary().filter((e) => e.verified && !skipLibrary.includes(e.id));
   if (lib.length) return replayLibrary(ep, lib);
 
   // Candidates: the ones ranked with this topic, else a fresh ranking (already-covered topics excluded).
@@ -206,7 +208,14 @@ async function replayLibrary(ep: Episode, lib: ReturnType<typeof loadLibrary>): 
     log(`fallback: ${fb.id} replays verified library walkthrough "${e.id}" (${e.episodeTitle}) for ${ep.id}, public screens, cloud mode`);
     try {
       setStage('record', fb.id);
-      const rec = await replayEntry(e, fb.id, path.join(paths.work, fb.id, 'rec'));
+      const recDir = path.join(paths.work, fb.id, 'rec');
+      const rec = await replayEntry(e, fb.id, recDir);
+      // Before any model call: can this footage carry the agreed 3-6 minute tutorial at all? (Every step
+      // narrated to its budget at the measured speaking pace, waits and repeats cut.) If not, a richer
+      // walkthrough is used instead of padding a thin one.
+      const cap = footageCapacity(rec, loadFrames(path.join(recDir, rec.video)));
+      if (cap.seconds < TUTORIAL_MIN_S) throw new Error(`too thin for a full tutorial: its moving footage carries at most ~${cap.seconds}s (${cap.words} words), under ${TUTORIAL_MIN_S}s`);
+      log(`fallback: "${e.id}" footage can carry up to ~${cap.seconds}s of tutorial (${cap.words} words)`);
       log(`fallback: library walkthrough "${e.id}" still works: controls ${e.controls.join(', ')} found by label; expected result on screen`);
       return { ep: fb, rec };
     } catch (err) {

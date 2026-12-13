@@ -9,6 +9,7 @@ import { log, warn, wordCount } from '../lib/util.ts';
 import type { Recording } from '../record/types.ts';
 import type { Scene, Script, ShortScript, Story } from '../types.ts';
 import type { Frames } from '../render/activity.ts';
+import { textSentences } from '../render/fit.ts';
 import { checkScriptFit, stepBudgets, unfitScenes } from './budget.ts';
 
 /**
@@ -213,26 +214,30 @@ export async function writeWalkScript(story: Story, rec: Recording, recDir: stri
   // Too short for a 3-6 minute tutorial: one more round asking for a fuller version (logged as a retry).
   // With measured budgets the target is what the moving footage can carry, scene by scene.
   const words = wordCount(out.scenes.map((x) => x.narration).join(' '));
-  if (budgets && words < total * 0.85) {
+  for (let round = 0; budgets && round < 2 && wordCount(out.scenes.map((x) => x.narration).join(' ')) < total * 0.8; round++) {
+    const words = wordCount(out.scenes.map((x) => x.narration).join(' '));
     const stepsOf = (v: unknown): string[] => (v && typeof v === 'object' && Array.isArray((v as { steps?: unknown }).steps) ? ((v as { steps: string[] }).steps) : []);
     const room = out.scenes
       .map((sc, i) => ({ n: i + 1, role: sc.role, have: wordCount(sc.narration), steps: stepsOf(sc.visual) }))
       .filter((x) => x.steps.length && x.role !== 'hook' && x.role !== 'outro')
       .map((x) => ({ ...x, max: x.steps.reduce((a, id) => a + (budgets.get(id)?.tutorial ?? 0), 0) }))
       .filter((x) => x.have < x.max * 0.7);
-    if (room.length) {
-      log(`walk script: only ${words} of about ${total} words the footage carries; asking once for the teaching detail`);
+    if (!room.length) break;
+    {
+      log(`walk script: only ${words} of about ${total} words the footage carries; asking for the teaching detail (round ${round + 1})`);
       try {
         const fuller = await chatJson(
-          [...ask(false), { role: 'assistant', content: JSON.stringify(out) }, { role: 'user', content: `That narration is ${words} words, but the recording carries about ${total}: the full tutorial (3-6 minutes) needs the teaching, not just the clicks. These scenes have room:\n${room.map((x) => `- scene ${x.n} (${x.steps.join(', ')}): ${x.have} words, up to ${x.max}`).join('\n')}\nKeep each scene's OPENING as it is (the action and what it shows: the shorts use only that). After it, add sentences that teach, grounded in the screen text and the research: what the control or number means, why the result looks the way it does, what to notice, what it tells you about how neural networks (or the tool) work. A scene with three steps may be split into two scenes (at most two steps each, in order, each step once; give each click its cue). No repetition, no filler, no hype. Same JSON format and the same rules; keep the shorts pointing at the same content.` }],
+          [...ask(false), { role: 'assistant', content: JSON.stringify(out) }, { role: 'user', content: `That narration is ${words} words, but the recording carries about ${total}: the full tutorial (3-6 minutes) needs the teaching, not just the clicks. These scenes have room:\n${room.map((x) => `- scene ${x.n} (${x.steps.join(', ')}): now ${x.have} words; write ${Math.round(x.max * 0.85)}-${x.max}`).join('\n')}\nKeep each scene's OPENING as it is (the action and what it shows: the shorts use only that). After it, add sentences that teach, grounded in the screen text and the research: what the control or number means, why the result looks the way it does, what to notice, what it tells you about how neural networks (or the tool) work. A scene with three steps may be split into two scenes (at most two steps each, in order, each step once; give each click its cue). No repetition, no filler, no hype. Same JSON format and the same rules; keep the shorts pointing at the same content.` }],
           WScript,
           12000,
         );
         const fw = wordCount(fuller.scenes.map((x) => x.narration).join(' '));
         log(`walk script: fuller version ${fw} words`);
-        if (fw > words) out = fuller;
+        if (fw <= words) break;
+        out = fuller;
       } catch (e) {
         warn(`fuller rewrite failed: ${(e as Error).message.slice(0, 160)}`);
+        break;
       }
     }
   }
@@ -403,4 +408,77 @@ export function syncCues(steps: string[], given: Record<string, string>, narrati
     if (i >= 0) cues[id] = at(i);
   }
   return cues;
+}
+
+/** Is this cue said in the narration (the same token match the editor uses to time it)? */
+export function cueInNarration(narration: string, cue: string): boolean {
+  return cueSaid(narration.split(/\s+/).filter(Boolean).map(normW), cue);
+}
+
+const Additions = z.object({ additions: z.array(z.object({ id: z.string(), text: z.string() })) });
+
+/**
+ * The one substantive rewrite before voicing: each step scene keeps its narration (its opening, which
+ * the shorts use, and its cues) and gets teaching sentences appended, up to what its moving footage can
+ * carry, grounded in the screen text and the research. Sentences that would freeze the picture are
+ * dropped again from the end, without another request.
+ */
+export async function extendTeaching(script: Script, story: Story, rec: Recording, frames: Frames): Promise<{ script: Script; added: number }> {
+  const budgets = stepBudgets(rec, frames);
+  const room = script.scenes
+    .filter((sc) => sc.visual.kind === 'rec' && sc.role !== 'hook' && sc.role !== 'outro' && sc.role !== 'intro')
+    .map((sc) => {
+      const steps = (sc.visual as { steps: string[] }).steps;
+      const max = steps.reduce((a, id) => a + (budgets.get(id)?.tutorial ?? 0), 0);
+      return { id: sc.id, role: sc.role, steps, narration: sc.narration, add: max - wordCount(sc.narration) };
+    })
+    .filter((x) => x.add >= 12);
+  if (!room.length) return { script, added: 0 };
+  const research = (story.pages ?? []).map((p) => `### ${p.title}\n${p.text.slice(0, 3000)}`).join('\n\n').slice(0, 14000);
+  const r = await chatJson(
+    [
+      {
+        role: 'system',
+        content: [
+          `You add teaching to the voice-over of a screen-recorded tutorial for "${loadChannel().name}". English, friendly expert, second person, short sentences.`,
+          `For each scene listed, write sentences that are spoken AFTER its existing narration, while its footage keeps playing. Teach: what the control or number on screen means, why the result looks the way it does, what to notice, what it shows about how the tool or the idea works, a mistake to avoid. Each scene adds something new: never repeat or paraphrase what any scene already says, no filler, no hype, no "as we saw", no questions to the viewer.`,
+          `Grounding: every fact comes from the screen text of that scene's steps or the research. Name only controls that are in the step list. No novelty or time claims, no blanket promises, no numbers that are not on screen or in the research.`,
+          `Length: about the given number of words per scene (never more).`,
+          `Respond with JSON: {"additions":[{"id":"s3","text":"…"}]}`,
+        ].join('\n'),
+      },
+      { role: 'user', content: `RECORDING STEPS (with screen text):\n${stepList(rec)}\n\nRESEARCH:\n${research}\n\nWHOLE NARRATION SO FAR:\n${script.scenes.map((s) => `${s.id} (${s.role}): ${s.narration}`).join('\n')}\n\nSCENES TO EXTEND:\n${room.map((x) => `- ${x.id} (steps ${x.steps.join(', ')}): add about ${Math.round(x.add * 0.9)} words`).join('\n')}` },
+    ],
+    Additions,
+    8000,
+  );
+  const next: Script = JSON.parse(JSON.stringify(script));
+  const appended = new Map<string, string[]>();
+  for (const a of r.additions) {
+    const sc = next.scenes.find((s) => s.id === a.id);
+    const want = room.find((x) => x.id === a.id);
+    if (!sc || !want || !a.text.trim()) continue;
+    // Never more than the footage carries: whole sentences, up to the scene's room.
+    const keep: string[] = [];
+    for (const s of textSentences(a.text.trim())) {
+      if (wordCount([...keep, s].join(' ')) > want.add) break;
+      keep.push(s);
+    }
+    if (!keep.length) continue;
+    sc.narration = `${sc.narration.trim()} ${keep.join(' ')}`;
+    appended.set(sc.id, keep);
+  }
+  // Fit before voicing: drop appended sentences, last first, from any scene that would freeze.
+  for (let i = 0; i < 40; i++) {
+    const unfit = unfitScenes(next, checkScriptFit(next, rec, frames)).filter((u) => appended.get(u.id)?.length);
+    if (!unfit.length) break;
+    for (const u of unfit) {
+      const sc = next.scenes.find((s) => s.id === u.id)!;
+      const extra = appended.get(u.id)!;
+      const last = extra.pop()!;
+      sc.narration = sc.narration.slice(0, sc.narration.lastIndexOf(last)).trim();
+    }
+  }
+  const added = wordCount(next.scenes.map((s) => s.narration).join(' ')) - wordCount(script.scenes.map((s) => s.narration).join(' '));
+  return { script: next, added };
 }

@@ -11,3 +11,4 @@ episodes/demo-local.json
 station.env
 station.log
 .venv/
+__pycache__/
