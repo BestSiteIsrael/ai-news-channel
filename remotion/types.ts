@@ -66,9 +66,11 @@ export type RecClip = {
   from: number;
   to: number;
   /** Actions inside the clip (recording seconds), with the element box in recording pixels. */
-  events: { src: number; kind: 'click' | 'type' | 'hover' | 'scroll' | 'look'; box?: Box; cue?: number; label?: string }[];
+  events: { src: number; kind: 'click' | 'type' | 'hover' | 'scroll' | 'look'; box?: Box; cue?: number; label?: string; auto?: boolean }[];
   /** Near-blank stretches of the recording (seconds) the time map steps over. */
   blank?: [number, number][];
+  /** Stretches of the recording (seconds) where the screen does not change: cut out (repeated frames). */
+  skip?: [number, number][];
 };
 
 export type WalkVisual =

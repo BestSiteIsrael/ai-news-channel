@@ -34,6 +34,8 @@ const EntrySchema = z.object({
   controls: z.array(z.string()),
   /** Step id -> text that must be on screen after that step (the expected result). */
   expect: z.record(z.string(), z.string()),
+  /** Step id -> page probe (src/record/probes.ts) whose verdict must pass after that step (e.g. regions separated, loss below a threshold). */
+  probes: z.record(z.string(), z.string()).optional(),
   verified: z.object({ at: z.string(), how: z.string(), footage: z.number() }).optional(),
 });
 export type LibraryEntry = z.infer<typeof EntrySchema>;
@@ -70,6 +72,11 @@ export function replayProblems(e: LibraryEntry, rec: Pick<Recording, 'steps'>): 
   for (const [id, want] of Object.entries(e.expect)) {
     const s = rec.steps.find((x) => x.id === id);
     if (!s?.ok || !new RegExp(want, 'i').test(s.pageText ?? '')) problems.push(`expected result missing after ${id}: /${want}/`);
+  }
+  for (const [id, name] of Object.entries(e.probes ?? {})) {
+    const s = rec.steps.find((x) => x.id === id);
+    if (!s?.ok || s.probe?.name !== name) problems.push(`result check ${name} missing after ${id}`);
+    else if (s.probe.problem) problems.push(`result check ${name} after ${id}: ${s.probe.problem}`);
   }
   return problems;
 }

@@ -203,11 +203,15 @@ export function cursorAt(events: CamEvent[], t: number, rest = { x: SRC_W * 0.72
  * Shared by the renderer and by the verification tools.
  */
 export function planClip(
-  clip: { from: number; to: number; events: { src: number; kind: CamEvent['kind']; box?: Box; cue?: number }[]; blank?: [number, number][] },
+  clip: { from: number; to: number; events: { src: number; kind: CamEvent['kind']; box?: Box; cue?: number }[]; blank?: [number, number][]; skip?: [number, number][] },
   duration: number,
 ): { pieces: Piece[]; events: CamEvent[] } {
   const anchors = clip.events.filter((e) => e.cue !== undefined).map((e) => ({ out: Math.max(0.3, (e.cue as number) - 0.35), src: e.src }));
-  const pieces = stepOverBlank(timeMap(clip.from, clip.to, duration, anchors), clip.blank ?? [], clip.from, clip.to);
+  // Repeated frames (the screen did not change) are cut out of the recording first, so the time map
+  // spends the scene on what moves: the action, its effect and the result, not on waiting.
+  const c = condense(clip.skip ?? []);
+  const condensed = timeMap(c.fwd(clip.from), c.fwd(clip.to), duration, anchors.map((a) => ({ out: a.out, src: c.fwd(a.src) })));
+  const pieces = stepOverBlank(expand(condensed, c), clip.blank ?? [], clip.from, clip.to);
   const events: CamEvent[] = clip.events
     .filter((e) => e.box)
     .map((e) => ({ t: outAt(pieces, e.src) ?? -10, box: e.box!, kind: e.kind }))
@@ -257,6 +261,44 @@ export function stepOverBlank(pieces: Piece[], blank: [number, number][], from: 
       o = oNext;
       s = until;
       if (!next) break;
+    }
+  }
+  return out;
+}
+
+/** Source time with the skipped stretches removed (fwd) and back (back: a cut point maps to the frame after the cut). */
+export function condense(skip: [number, number][]) {
+  const sk = skip.filter(([a, b]) => b > a).sort((x, y) => x[0] - y[0]);
+  const fwd = (s: number) => s - sk.reduce((acc, [a, b]) => acc + Math.max(0, Math.min(s, b) - a), 0);
+  const back = (c: number) => {
+    let s = c;
+    for (const [a, b] of sk) {
+      if (s >= a - 1e-9) s += b - a;
+      else break;
+    }
+    return s;
+  };
+  // Cut points in condensed time.
+  const cuts = sk.map(([a]) => fwd(a));
+  return { fwd, back, cuts };
+}
+
+/** Pieces of a time map made on condensed time, turned back into recording time (split at every cut). */
+export function expand(pieces: Piece[], c: ReturnType<typeof condense>): Piece[] {
+  if (!c.cuts.length) return pieces;
+  const out: Piece[] = [];
+  for (const p of pieces) {
+    if (p.rate === 0) {
+      out.push({ ...p, srcStart: c.back(p.srcStart) });
+      continue;
+    }
+    const cEnd = p.srcStart + (p.outEnd - p.outStart) * p.rate;
+    const inside = c.cuts.filter((x) => x > p.srcStart + 1e-6 && x < cEnd - 1e-6);
+    const bounds = [p.srcStart, ...inside, cEnd];
+    for (let i = 0; i + 1 < bounds.length; i++) {
+      const o0 = p.outStart + (bounds[i] - p.srcStart) / p.rate;
+      const o1 = p.outStart + (bounds[i + 1] - p.srcStart) / p.rate;
+      if (o1 - o0 > 1e-6) out.push({ outStart: o0, outEnd: o1, srcStart: c.back(bounds[i]), rate: p.rate });
     }
   }
   return out;

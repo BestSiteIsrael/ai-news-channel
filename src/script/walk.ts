@@ -8,6 +8,8 @@ import { chatJson, type ChatMessage, type ContentPart } from '../lib/llm.ts';
 import { log, warn, wordCount } from '../lib/util.ts';
 import type { Recording } from '../record/types.ts';
 import type { Scene, Script, ShortScript, Story } from '../types.ts';
+import type { Frames } from '../render/activity.ts';
+import { checkScriptFit, stepBudgets, unfitScenes } from './budget.ts';
 
 /**
  * Writes the narration AFTER the recording exists, from what was actually filmed:
@@ -141,7 +143,7 @@ export function wordTarget(footageSeconds: number): { lo: number; hi: number } {
   return { lo: Math.min(lo, hi - 40), hi };
 }
 
-export async function writeWalkScript(story: Story, rec: Recording, recDir: string, meta: { topic: string; episodeTitle: string; description: string; tags: string[]; thumbnailText: string }): Promise<Script> {
+export async function writeWalkScript(story: Story, rec: Recording, recDir: string, meta: { topic: string; episodeTitle: string; description: string; tags: string[]; thumbnailText: string }, frames?: Frames): Promise<Script> {
   const ch = loadChannel();
   const okSteps = rec.steps.filter((s) => s.ok);
   if (okSteps.length < 2) throw new Error(`recording has only ${okSteps.length} successful steps`);
@@ -150,6 +152,11 @@ export async function writeWalkScript(story: Story, rec: Recording, recDir: stri
   // screen freezes, so the narration is sized to the video that was actually recorded.
   const footage = okSteps.reduce((a, x) => a + Math.max(0, x.tEnd - x.tStart), 0);
   const { lo, hi } = wordTarget(footage);
+  // Budgets from the footage that actually moves (measured from the recording's pixels): waiting and
+  // repeated frames carry no narration, so a step that changes the screen for two seconds gets few words.
+  const budgets = frames ? stepBudgets(rec, frames) : undefined;
+  const budgetText = budgets ? [...budgets].map(([id, b]) => `${id}: at most ${b.short} words in a scene that can appear in a short (hook, step, result, outro), ${b.tutorial} in an intro or tip scene`).join('\n') : '';
+  const total = budgets ? [...budgets.values()].reduce((a, b) => a + b.tutorial, 0) : hi;
 
   const system = [
     `You write the voice-over for "${ch.name}", a YouTube channel of practical AI how-to videos for ${ch.audience}. Everything is in English.`,
@@ -166,8 +173,15 @@ export async function writeWalkScript(story: Story, rec: Recording, recDir: stri
     `6. outro (12-20 words): one-line recap and "follow for a new AI how-to every day". visual: card {"kind":"card","text":"<4-word recap>"}.`,
     `Recording visuals: {"kind":"rec","steps":["r3","r4"],"cues":{"r3":"your profile picture","r4":"open Settings"}} — cues are 2-6 words copied EXACTLY from that scene's narration, said at the moment that step's click/typing happens. Give a cue for every click/type/press step in the scene.`,
     ``,
-    `Length: total narration ${lo}-${hi} words (there are ${footage.toFixed(0)} seconds of recorded video). Never pad; add genuinely useful, grounded detail instead.`,
-    `Pacing: a scene's narration may have at most ${WORDS_PER_VIDEO_S} words per second of video of its visual steps (the seconds are in the step list; add up the scene's steps). More words than that freezes the picture while the voice keeps talking. The hook and the result share the result steps' video, so keep both short; a tip uses the steps it is about.`,
+    ...(budgets
+      ? [
+          `Pacing (most important): the narration must fit the footage that MOVES. Waiting and unchanged screens are cut from the video, so each step only carries a few seconds of voice. WORD BUDGETS per recording step (add up the budgets of a scene's steps; a scene over its budget freezes the picture and is rejected):\n${budgetText}`,
+          `The role word counts above are a maximum: when a budget is lower, the budget wins. Fewer, tighter sentences are better than padding. Put the action first in its scene ("Click Run/Pause.") and then say what it does in the next sentence. Total narration at most about ${total} words.`,
+        ]
+      : [
+          `Length: total narration ${lo}-${hi} words (there are ${footage.toFixed(0)} seconds of recorded video). Never pad; add genuinely useful, grounded detail instead.`,
+          `Pacing: a scene's narration may have at most ${WORDS_PER_VIDEO_S} words per second of video of its visual steps (the seconds are in the step list; add up the scene's steps). More words than that freezes the picture while the voice keeps talking. The hook and the result share the result steps' video, so keep both short; a tip uses the steps it is about.`,
+        ]),
     ``,
     `Also define exactly 2 shorts. A short is NOT new narration: it is a list of your scene numbers (1 = first scene) played back to back, so each scene's narration must make sense when heard on its own. Each short must stand alone and be at most 80 seconds (about 190 words of the chosen scenes' narration):`,
     `- short 1 DEMONSTRATES THE OUTCOME: the hook and the result scene (optionally the outro). No setup steps.`,
@@ -196,8 +210,9 @@ export async function writeWalkScript(story: Story, rec: Recording, recDir: stri
     out = await chatJson(ask(false), WScript, 12000);
   }
   // Too short for a 3-6 minute tutorial: one more round asking for a fuller version (logged as a retry).
+  // Only without measured budgets: with them, length follows the footage that moves, never padding.
   const words = wordCount(out.scenes.map((x) => x.narration).join(' '));
-  if (words < lo) {
+  if (!budgets && words < lo) {
     log(`walk script: only ${words} words, asking for a fuller version`);
     try {
       const fuller = await chatJson(
@@ -210,8 +225,44 @@ export async function writeWalkScript(story: Story, rec: Recording, recDir: stri
       warn(`fuller rewrite failed: ${(e as Error).message.slice(0, 160)}`);
     }
   }
-  return normalize(out, rec, meta);
+  let script = normalize(out, rec, meta);
+  if (!frames) return script;
+  // Before any voice is made: does every scene fit the footage that moves, keeping the sentences that
+  // say its action and outcome? Scenes that do not are shortened in text (one more request), never by
+  // cutting meaning out of the audio later.
+  let unfit = unfitScenes(script, checkScriptFit(script, rec, frames));
+  if (!unfit.length) {
+    log('walk script: every scene fits its footage (checked before voicing)');
+    return script;
+  }
+  log(`walk script: ${unfit.length} scene(s) too long for their footage: ${unfit.map((u) => `scene ${u.n} (max ~${u.maxWords} words; ${u.why})`).join('; ')}; asking for a shorter version`);
+  try {
+    const shorter = await chatJson(
+      [
+        ...ask(false),
+        { role: 'assistant', content: JSON.stringify(out) },
+        {
+          role: 'user',
+          content: `These scenes are too long for the footage that moves under them; the picture would freeze while the voice keeps talking:\n${unfit.map((u) => `- scene ${u.n}: at most ${u.maxWords} words in total (${u.why})`).join('\n')}\nRewrite ONLY those scenes' narration within those limits: keep the action (the control's exact label) in the first sentence and say what it does or shows in one short sentence after it. Keep every other scene, the visuals, the cues' words and the shorts exactly as they are. Same JSON format and the same rules.`,
+        },
+      ],
+      WScript,
+      12000,
+    );
+    const next = normalize(shorter, rec, meta);
+    const after = unfitScenes(next, checkScriptFit(next, rec, frames));
+    if (after.length < unfit.length || (after.length === unfit.length && wordCount(next.scenes.map((x) => x.narration).join(' ')) < wordCount(script.scenes.map((x) => x.narration).join(' ')))) {
+      script = next;
+      unfit = after;
+    }
+  } catch (e) {
+    warn(`shorter rewrite failed: ${(e as Error).message.slice(0, 160)}`);
+  }
+  if (unfit.length) warn(`walk script: still too long for the footage after the rewrite: ${unfit.map((u) => `scene ${u.n} (${u.why})`).join('; ')}`);
+  else log('walk script: every scene fits its footage after the shorter rewrite');
+  return script;
 }
+
 
 /** Keep only steps that exist and succeeded, in order; scenes without usable steps become cards. */
 export function normalize(out: z.infer<typeof WScript>, rec: Recording, meta: { topic: string }): Script {
@@ -274,9 +325,11 @@ const normW = (x: string) => x.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 const ACTION_VERB = /^(click|clicking|clicked|press|pressing|type|typing|typed|pick|picking|choose|choosing|select|selecting|open|opening|switch|switching|hit|tap|enter|search|searching|turn|turning|paste|drop|run|start|jump)$/;
 
 /** Is the cue (fuzzily, like the editor's cue timing) in the narration's words? */
-function cueSaid(words: string[], cue: string): boolean {
+function cueSaid(spoken: string[], cue: string): boolean {
   const c = normW(cue).split(' ').filter(Boolean);
   if (!c.length) return false;
+  // Token by token, as the editor matches it ("Run/Pause" is the two tokens run, pause).
+  const words = spoken.flatMap((w) => w.split(' ').filter(Boolean));
   for (let i = 0; i < words.length; i++) {
     let score = 0;
     for (let k = 0; k < c.length && i + k < words.length; k++) if (words[i + k] === c[k] || (c[k].length > 3 && words[i + k].startsWith(c[k].slice(0, 4)))) score++;
@@ -302,6 +355,17 @@ export function syncCues(steps: string[], given: Record<string, string>, narrati
   const cues: Record<string, string> = {};
   for (const id of steps) {
     const st = rec.steps.find((x) => x.id === id);
+    const label = normW(st?.action === 'type' ? `${st.target ?? ''} ${st.text ?? ''}` : st?.target ?? '').split(' ').filter((w) => w.length > 2);
+    const names = (w: string, j: number) => !used.has(j) && w.split(' ').some((t) => label.includes(t));
+    if (st?.action === 'look') {
+      // A result is framed when the voice names it ("the Test loss readout"), if it does.
+      if (given[id] && cueSaid(words, given[id])) cues[id] = given[id];
+      else {
+        const i = label.length ? words.findIndex(names) : -1;
+        if (i >= 0) cues[id] = at(i);
+      }
+      continue;
+    }
     if (!st || !['click', 'type', 'press'].includes(st.action)) {
       if (given[id]) cues[id] = given[id];
       continue;
@@ -310,8 +374,7 @@ export function syncCues(steps: string[], given: Record<string, string>, narrati
       cues[id] = given[id];
       continue;
     }
-    const label = normW(st.action === 'type' ? `${st.target ?? ''} ${st.text ?? ''}` : st.target ?? '').split(' ').filter((w) => w.length > 2);
-    let i = words.findIndex((w, j) => !used.has(j) && label.includes(w));
+    let i = words.findIndex(names);
     if (i < 0) i = words.findIndex((w, j) => !used.has(j) && ACTION_VERB.test(w));
     if (i >= 0) cues[id] = at(i);
   }

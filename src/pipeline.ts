@@ -24,6 +24,7 @@ import { setStage } from './lib/usage.ts';
 import { createHash } from 'node:crypto';
 import { groundActions, lintNarration, stepList, writeWalkScript } from './script/walk.ts';
 import { exportGate } from './lang/export-gate.ts';
+import { loadFrames } from './render/activity.ts';
 import { probe } from './verify.ts';
 
 /** Stage 1 (every morning): pick today's tool, research it, write and fact-check the tutorial. */
@@ -306,12 +307,14 @@ async function produceWalkthrough(ep: Episode, workDir: string, outDir: string, 
   log(`record: ${ok}/${rec.steps.length} steps recorded (${rec.duration.toFixed(1)}s, ${rec.where})`);
   if (ok < 3) throw new Error(`Only ${ok} recording steps succeeded — not enough for a tutorial. Failures: ${rec.steps.filter((x) => !x.ok).map((x) => `${x.id} ${x.error}`).join('; ')}`);
   ep.recordedAt ??= rec.createdAt;
+  // What moves on screen, measured once from the recording's pixels: sizes the narration and the edit.
+  const frames = loadFrames(path.join(recDir, rec.video));
 
   // 2. Narration written from what was actually recorded (once; approval re-renders the same script).
   if (!ep.script.scenes.length) {
     setStage('script', ep.id);
     const meta = ep.script;
-    ep.script = await writeWalkScript(story, rec, recDir, meta);
+    ep.script = await writeWalkScript(story, rec, recDir, meta, frames);
     setStage('factcheck', ep.id);
     ep.factCheck = await factCheck(ep.script, story, stepList(rec));
     // Deterministic last pass: no novelty or blanket claims survive, whatever the model wrote.
@@ -356,7 +359,8 @@ async function produceWalkthrough(ep: Episode, workDir: string, outDir: string, 
   }
 
   // 4. Edit data for all outputs (deterministic, no model calls).
-  const edit: EditData = buildEdit(ep, narrations, rec, { presenter: opts.presenter });
+  const edit: EditData = buildEdit(ep, narrations, rec, { presenter: opts.presenter, frames, workDir });
+  for (const f of edit.fit ?? []) if (f.kept < f.of || f.unfit) log(`fit ${f.group} ${f.scene}: ${f.kept}/${f.of} sentences, longest still ${f.still}s (max ${f.limit}s)${f.unfit ? ' — DOES NOT FIT' : ''}`);
   saveEdit(workDir, edit);
   for (const w of edit.warnings) warn(`edit: ${w}`);
   stageAssets(rec, recDir, workDir);
@@ -404,7 +408,7 @@ export async function renderFromSaved(id: string, workDir: string, outDir: strin
     const gate = await exportGate(edit, outDir, workDir, durations, opts.only?.length ? names : undefined);
     for (const o of gate.outputs)
       (o.ok ? log : warn)(
-        `export gate ${o.ok ? 'PASS' : 'FAIL'} ${o.name}: ${o.framesRead} frames read, foreign-text frames ${o.foreignFrames.length}, e-mail frames ${o.emailFrames.length}, text issues ${o.textIssues.length}${o.phone ? `, phone-readable ${o.phone.readable}/${o.phone.moments}` : ''}${o.stills ? `, longest still ${o.stills.longest}s (max ${o.stills.limit}s)` : ''}${o.sync ? `, actions in sync ${o.sync.cued}/${o.sync.actions}${o.sync.missing.length ? ` (not said: ${o.sync.missing.join('; ')})` : ''}` : ''}`,
+        `export gate ${o.ok ? 'PASS' : 'FAIL'} ${o.name}: ${o.framesRead} frames read, foreign-text frames ${o.foreignFrames.length}, e-mail frames ${o.emailFrames.length}, text issues ${o.textIssues.length}${o.phone ? `, phone-readable ${o.phone.readable}/${o.phone.moments}` : ''}${o.stills ? `, longest still ${o.stills.longest}s (max ${o.stills.limit}s)` : ''}${o.sync ? `, actions in sync ${o.sync.cued}/${o.sync.actions}${o.sync.missing.length ? ` (not said: ${o.sync.missing.join('; ')})` : ''}` : ''}${o.clicks ? `, measured on the file ${o.clicks.inSync}/${o.clicks.checked} in sync${o.clicks.unverified ? ` (${o.clicks.unverified} without a visible change)` : ''}${o.clicks.timings.filter((x) => !x.ok).map((x) => ` [${x.scene}: ${x.label}: ${x.note}]`).join('')}` : ''}`,
       );
     log(`export gate: ${gate.ready ? 'READY' : 'NOT READY'} (out/${id}/export-check.json)`);
     return { ...r, gate };

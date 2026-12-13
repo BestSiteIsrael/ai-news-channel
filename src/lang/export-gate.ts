@@ -6,6 +6,7 @@ import type { EditData, EditOutput } from '../render/walk.ts';
 import { closeOcr, extractFrames, ocrWords, sampleTimes, scanVideo } from './ocr.ts';
 import { describeForeign, EMAIL, foreignWords } from './text.ts';
 import { MAX_STILL_SECONDS, stillStretches } from './stills.ts';
+import { verifyClicks, type ClickSync } from './clicksync.ts';
 
 /**
  * The last gate before an export is marked ready (no model calls):
@@ -34,6 +35,8 @@ export type OutputCheck = {
   stills?: { longest: number; limit: number; at: string[] };
   /** Clicks and typing shown when the narration says them (their cue found in the scene's words). */
   sync?: { actions: number; cued: number; missing: string[] };
+  /** The same actions measured on the final file: when the page's response appears vs. when the cue word is heard. */
+  clicks?: ClickSync;
   textIssues: string[];
   phone?: { moments: number; readable: number; unreadable: { t: number; label: string; textPx: number; found: boolean }[] };
   ok: boolean;
@@ -140,7 +143,9 @@ export async function checkOutput(o: EditOutput, file: string, workDir: string, 
   const limit = o.name.startsWith('short') ? MAX_STILL_SECONDS.short : MAX_STILL_SECONDS.tutorial;
   const stills = { longest: Math.round((st[0]?.seconds ?? 0) * 10) / 10, limit, at: st.filter((x) => x.seconds > limit).map((x) => `${x.start.toFixed(1)}-${x.end.toFixed(1)}s`) };
   const sync = syncCheck(o);
-  return { name: o.name, file, framesRead: scan.frames, foreignFrames, emailFrames, textIssues: issues, phone, stills, sync, ok: !foreignFrames.length && !emailFrames.length && !issues.length && phoneOk && stills.longest <= limit && !sync.missing.length };
+  const clicks = verifyClicks(file, o, workDir);
+  const clicksOk = clicks.timings.every((x) => x.ok);
+  return { name: o.name, file, framesRead: scan.frames, foreignFrames, emailFrames, textIssues: issues, phone, stills, sync, ok: !foreignFrames.length && !emailFrames.length && !issues.length && phoneOk && stills.longest <= limit && !sync.missing.length && clicksOk, clicks };
 }
 
 /** Every click and typed entry must play when the voice says it: its cue was found in the scene's narration. */

@@ -36,6 +36,21 @@ for r in work/*/rec/recording.json; do
   [ -f "$r" ] && node -e 'const r = require(process.argv[1]); console.log(process.argv[1], "where=", r.where, "steps=", r.steps.length, "takes=", JSON.stringify((r.language||{}).takes||[]))' "$PWD/$r"
 done
 ls -la out/*/ 2>/dev/null
+echo "== narration fit (scenes cut at sentence ends, predicted longest still per output group)"
+for e in work/*/edit.json; do
+  [ -f "$e" ] && node -e 'const e = require(process.argv[1]); for (const f of e.fit || []) console.log(e.episodeId, f.group, f.scene, `${f.kept}/${f.of} sentences`, `still ${f.still}s (max ${f.limit}s)`, f.unfit ? "DOES NOT FIT" : ""); for (const w of e.warnings || []) console.log("warning:", w)' "$PWD/$e"
+done
+echo "== export gate per file (longest still, measured action sync)"
+for g in out/*/export-check.json; do
+  [ -f "$g" ] && node -e '
+    const g = require(process.argv[1]);
+    console.log(process.argv[1], "ready=", g.ready);
+    for (const o of g.outputs) {
+      console.log(` ${o.name}: ok=${o.ok} still=${o.stills && o.stills.longest}s/${o.stills && o.stills.limit}s cued=${o.sync && o.sync.cued}/${o.sync && o.sync.actions} measured=${o.clicks ? o.clicks.inSync + "/" + o.clicks.checked + (o.clicks.unverified ? " (" + o.clicks.unverified + " no visible change)" : "") : "-"} phone=${o.phone ? o.phone.readable + "/" + o.phone.moments : "-"} foreign=${o.foreignFrames.length} email=${o.emailFrames.length} text=${o.textIssues.length}`);
+      for (const t of (o.clicks && o.clicks.timings) || []) console.log(`   ${t.scene} | ${t.kind} ${t.label} | word at ${t.cueAt}s, shown at ${t.shownAt}s, delta ${t.delta}s ${t.ok ? "OK" : "FAIL"} ${t.note || ""}`);
+    }
+  ' "$PWD/$g"
+done
 echo "== usage ledger rows: $(wc -l < work/usage/usage.jsonl 2>/dev/null || echo 0)"
 echo "== usage ledger by stage / model / result (render and export-gate rows would be Gemini calls during rendering)"
 node -e '

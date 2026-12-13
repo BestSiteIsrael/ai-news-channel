@@ -78,7 +78,9 @@ export function recordingQuality(rec: Recording, recDir: string, plan: RecPlan):
   const failed = rec.steps.filter((s) => !s.ok && !optional.has(s.id));
   if (failed.length) problems.push(`required step(s) failed: ${failed.map((s) => `${s.id} ${s.error ?? ''}`.trim()).join('; ')}`);
   const footage = rec.steps.filter((s) => s.ok).reduce((a, s) => a + Math.max(0, s.tEnd - s.tStart), 0);
-  if (footage < MIN_FOOTAGE_S) problems.push(`only ${footage.toFixed(0)} s of footage (need ${MIN_FOOTAGE_S})`);
+  // A live tool (screen 'app') is filmed without waiting around: its footage is short on purpose and
+  // the narration is sized to what moves. Pages read by scrolling still need enough footage.
+  if (plan.screen !== 'app' && footage < MIN_FOOTAGE_S) problems.push(`only ${footage.toFixed(0)} s of footage (need ${MIN_FOOTAGE_S})`);
   const err = outcomeError(rec);
   if (err) problems.push(`outcome is an error screen (${err})`);
   const ok = rec.steps.filter((s) => s.ok && s.shot && existsSync(path.join(recDir, s.shot)));

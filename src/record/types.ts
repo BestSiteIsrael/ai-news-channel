@@ -28,6 +28,13 @@ export const RecStepSchema = z.object({
    *       not make). The recorder waits until `target` is visible again on the main page, up to `timeout` s.
    */
   timeout: z.number().optional(),
+  /**
+   * Wait after the action until a page probe (src/record/probes.ts) reports a settled result (e.g. a
+   * model has converged), checking every 0.25 s, at most `timeout` seconds; not settled = the step fails.
+   */
+  until: z.object({ probe: z.string(), timeout: z.number() }).optional(),
+  /** Read a page probe after the step (stored with the step; a library entry can require it). */
+  probe: z.string().optional(),
 });
 export type RecStep = z.infer<typeof RecStepSchema>;
 
@@ -74,6 +81,8 @@ export type RecStepResult = {
   actShot?: string;
   /** When the dwell scroll started (the page had loaded and settled). */
   tDwell?: number;
+  /** A page probe read after the step (and how long the step waited for it to settle). */
+  probe?: { name: string; result: Record<string, unknown>; problem?: string; summary: string; waited?: number };
 };
 
 /** How the take was made English-only (or why takes were rejected). */

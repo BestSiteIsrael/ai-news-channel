@@ -104,7 +104,7 @@
     ],
     "thumbnailText": "Train a neural net",
     "task": "Learn how a neural network learns from examples: pick a dataset in TensorFlow Playground, press run, and watch a small network learn to separate two colors of dots.",
-    "result": "After about twenty seconds of training the output panel colors the four corners blue and orange to match the Exclusive or data, the test loss and training loss drop to about zero, and the test points the network never trained on fall on the right colors.",
+    "result": "After a few seconds of training the output colors the four corners blue and orange to match the Exclusive or data, the test loss drops close to zero and stops falling, and the test points the network never trained on fall on the right colors.",
     "facts": "TensorFlow Playground (playground.tensorflow.org) runs a small neural network in the browser with no account; its headline reads 'Tinker With a Neural Network Right Here in Your Browser'. The left panel offers four datasets: Circle, Exclusive or, Gaussian and Spiral. The default network takes two inputs, X1 and X2, and has two hidden layers with 4 and 2 neurons, learning rate 0.03 and Tanh activation. The run button starts training and an Epoch counter counts the passes. The Output panel shows the test loss and training loss and colors the background by what the network predicts, blue or orange. Show test data adds the points held back from training (half the data by default). Lines between neurons show the weights; thicker lines mean larger weights. Exclusive or is a pattern a single straight line cannot separate, which is why it needs hidden layers.",
     "plan": {
       "requiresLogin": [],
@@ -122,35 +122,41 @@
           "action": "click",
           "target": "Exclusive or",
           "note": "Choose the Exclusive or dataset: blue and orange dots in opposite corners",
-          "waitAfter": 2
+          "waitAfter": 1.5
         },
         {
           "id": "f3",
           "action": "click",
           "target": "Run/Pause",
-          "note": "Press run: the network starts training and the epoch counter climbs",
-          "waitAfter": 18
+          "note": "Press run: the network trains until the output separates the four corners and the test loss stops falling",
+          "until": {
+            "probe": "tf-xor",
+            "timeout": 30
+          },
+          "waitAfter": 1.5
         },
         {
           "id": "f4",
           "action": "look",
           "target": "Test loss",
-          "note": "The output now colors the corners blue and orange like the data, and the test loss is close to zero",
-          "waitAfter": 3
+          "note": "The output colors the four corners blue and orange like the data, and the test loss is close to zero",
+          "waitAfter": 1,
+          "probe": "tf-xor"
         },
         {
           "id": "f5",
           "action": "click",
           "target": "Show test data",
           "note": "Turn on Show test data: points the network never trained on land on the right colors",
-          "waitAfter": 4
+          "waitAfter": 2.5
         },
         {
           "id": "f6",
           "action": "look",
           "target": "Training loss",
           "note": "Training keeps running and both losses stay near zero: the network has learned the pattern",
-          "waitAfter": 4
+          "waitAfter": 2,
+          "probe": "tf-xor"
         }
       ]
     },
@@ -160,13 +166,18 @@
       "f5"
     ],
     "expect": {
-      "f4": "Epoch (?!000,000)\\d{3},\\d{3}[\\s\\S]*Test loss 0\\.0\\d\\d",
-      "f6": "Test loss 0\\.0\\d\\d"
+      "f4": "Epoch (?!000,000)\\d{3},\\d{3}[\\s\\S]*Test loss 0\\.\\d+",
+      "f6": "Test loss 0\\.\\d+"
     },
     "verified": {
       "at": "2026-12-11",
       "how": "Replayed with the pipeline's own recorder (headless Chromium, en-US, fresh profile, no login, no vision guessing): every control found by its visible label, expected result matched on screen, frames checked by eye, 0 model requests",
       "footage": 77.8
+    },
+    "probes": {
+      "f3": "tf-xor",
+      "f4": "tf-xor",
+      "f6": "tf-xor"
     }
   },
   {

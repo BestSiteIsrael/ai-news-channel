@@ -11,6 +11,7 @@ import type { Box, RecPlan, RecStep, RecStepResult, Recording } from './types.ts
 import { applyRoutes, routedUrl, LanguageGateError, pageLanguage, switchToEnglish, type LangCheck } from '../lang/switch.ts';
 import { describeForeign, scrubText } from '../lang/text.ts';
 import { installShield } from './shield.ts';
+import { PROBES, type ProbeResult } from './probes.ts';
 
 /**
  * The recorder: executes a recording plan in a real browser and films it.
@@ -171,11 +172,12 @@ const toVideo = (b: Box): Box => ({ x: Math.round(b.x * DPR), y: Math.round(b.y 
 let screen: Screencast | undefined;
 
 /** Wait until the page has loaded and the screen has stopped changing (SPA navigations finish late). */
-async function settle(page: Page, extraMs = 0) {
+async function settle(page: Page, extraMs = 0, quietMs = 8000) {
   await page.waitForTimeout(250);
   await page.waitForLoadState('domcontentloaded', { timeout: 15000 }).catch(() => {});
   await page.waitForLoadState('networkidle', { timeout: 6000 }).catch(() => {});
-  const until = Date.now() + 8000;
+  // (A live tool keeps animating — training, a counter — so its screen is never quiet: wait less.)
+  const until = Date.now() + quietMs;
   while (screen && Date.now() < until && Date.now() - screen.lastFrameAt < 700) await page.waitForTimeout(120);
   await page.waitForTimeout(400 + extraMs);
 }
@@ -359,13 +361,15 @@ export async function record(plan: RecPlan, opts: RecordOptions): Promise<Record
     }
     try {
       await runStep(page, step, r, () => page, now);
+      if (step.until) await waitForProbe(page, step.until, r);
       r.ok = true;
     } catch (e) {
       r.error = (e as Error).message.split('\n')[0].slice(0, 300);
       warn(`record ${step.id} (${step.action} ${step.target ?? step.url ?? ''}) failed: ${r.error}`);
       if (!step.optional) stopped = true;
     }
-    await settle(page, (step.waitAfter ?? 0) * 1000).catch(() => {});
+    await settle(page, (step.waitAfter ?? 0) * 1000, plan.screen === 'app' ? 1500 : 8000).catch(() => {});
+    if (step.probe && r.ok) await readProbe(page, step.probe, r).catch((e) => warn(`record ${step.id}: probe ${step.probe} failed: ${(e as Error).message.slice(0, 160)}`));
     // Language of what is on screen now (page, frames, accessible names). A foreign screen makes the
     // take unusable: confirm a supported route fixes it, then stop so a clean take can be filmed.
     const lc = await pageLanguage(page).catch(() => undefined);
@@ -595,4 +599,33 @@ function assemble(frames: Frame[], t0: number, tEnd: number, outFile: string, di
     { stdio: 'inherit' },
   );
   return { duration: total, offset: t0 - base };
+}
+
+/** Read a page probe and keep its verdict with the step. */
+async function readProbe(page: Page, name: string, r: RecStepResult) {
+  const p = PROBES[name];
+  if (!p) throw new Error(`unknown probe ${name}`);
+  const result = (await page.evaluate(p.script)) as ProbeResult;
+  r.probe = { ...(r.probe ?? {}), name, result, problem: p.problem(result), summary: p.summary(result) };
+}
+
+/** After the action, wait until the probe reports a settled result (bounded); not settled in time = the step fails. */
+async function waitForProbe(page: Page, until: { probe: string; timeout: number }, r: RecStepResult) {
+  const p = PROBES[until.probe];
+  if (!p?.settled) throw new Error(`probe ${until.probe} cannot be waited for`);
+  const started = Date.now();
+  const history: { t: number; r: ProbeResult }[] = [];
+  let last: ProbeResult = {};
+  while (Date.now() - started < until.timeout * 1000) {
+    last = (await page.evaluate(p.script).catch(() => ({ error: 'probe failed' }))) as ProbeResult;
+    history.push({ t: (Date.now() - started) / 1000, r: last });
+    if (p.settled(last, history)) {
+      const waited = Math.round(((Date.now() - started) / 1000) * 10) / 10;
+      r.probe = { name: until.probe, result: last, summary: p.summary(last), waited };
+      log(`record ${r.id}: ${until.probe} settled after ${waited}s (${p.summary(last)})`);
+      return;
+    }
+    await page.waitForTimeout(250);
+  }
+  throw new Error(`${until.probe} did not settle within ${until.timeout}s (${p.problem(last) ?? p.summary(last)})`);
 }
