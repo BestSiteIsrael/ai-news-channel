@@ -140,6 +140,7 @@ class Gemini:
                     res = json.load(urllib.request.urlopen(req, timeout=300))
                     record_usage(model, "tts", 200, True, attempt, int((time.time() - t0) * 1000), res.get("usageMetadata"))
                     part = next(p for p in res["candidates"][0]["content"]["parts"] if "inlineData" in p)["inlineData"]
+                    self.last_model = model
                     return decode_audio(base64.b64decode(part["data"]), part.get("mimeType", ""))
                 except urllib.error.HTTPError as e:
                     full = e.read().decode()
@@ -353,6 +354,59 @@ def trim_silence(wav, thresh=0.01):
     return wav[max(0, idx[0] - int(0.05 * SR)): min(len(wav), idx[-1] + int(0.1 * SR))]
 
 
+GROUP_WORDS = int(os.environ.get("TTS_GROUP_WORDS", "170"))
+
+
+def matched_words(script_words, heard):
+    """Indices of script words whisper heard exactly (not interpolated)."""
+    from difflib import SequenceMatcher
+    a = [norm(w) for w in script_words]
+    b = [norm(w) for w, _, _ in heard]
+    out = set()
+    for tag, i1, i2, j1, j2 in SequenceMatcher(None, a, b, autojunk=False).get_opcodes():
+        if tag == "equal":
+            out.update(range(i1, i2))
+    return out
+
+
+def split_group(wav, items):
+    """Cut one recording of several scenes back into the scenes, in the pause between them.
+    None when a boundary is not certain (a boundary word not heard, or no pause): then each scene is voiced alone."""
+    heard = whisper_words(wav)
+    if not heard:
+        return None
+    words = [w for it in items for w in it["text"].split()]
+    times = align(words, heard, len(wav) / SR)
+    sure = matched_words(words, heard)
+    cuts, k = [], 0
+    for it in items[:-1]:
+        k += len(it["text"].split())
+        if (k - 1) not in sure or k not in sure:
+            log(f"   group split: boundary after {it['id']} not heard clearly")
+            return None
+        end_prev, start_next = times[k - 1][1], times[k][0]
+        if start_next - end_prev < 0.12:
+            log(f"   group split: no pause after {it['id']} ({start_next - end_prev:.2f}s)")
+            return None
+        cuts.append((end_prev + start_next) / 2)
+    bounds = [0] + [int(c * SR) for c in cuts] + [len(wav)]
+    return [wav[bounds[i]:bounds[i + 1]] for i in range(len(items))]
+
+
+def groups_of(items, limit):
+    out, cur, n = [], [], 0
+    for it in items:
+        w = len(it["text"].split())
+        if cur and n + w > limit:
+            out.append(cur)
+            cur, n = [], 0
+        cur.append(it)
+        n += w
+    if cur:
+        out.append(cur)
+    return out
+
+
 def main():
     # Libraries (e.g. resemble-perth) print to stdout; keep stdout clean for the JSON result.
     result_out, sys.stdout = sys.stdout, sys.stderr
@@ -380,22 +434,55 @@ def main():
                 failed.add(name)  # don't retry a broken engine (e.g. quota gone) for every item
         raise SystemExit(f"all TTS engines failed for {item['id']}")
 
-    raw = {}
-    for item in job["items"]:
-        raw[item["id"]] = synth_with(item, order)
+    def key(name):
+        # A voice is the engine and, for Gemini, the model (models deliver the same voice differently).
+        return f"gemini:{getattr(loaded.get('gemini'), 'last_model', '')}" if name == "gemini" else name
 
-    # One voice per video: if an engine dropped out midway, re-voice the earlier items with the fallback.
-    used = {name for _, name in raw.values()}
+    raw = {}
+    # Free tier: several consecutive scenes in one Gemini request (far fewer requests against the daily
+    # quota), cut back into scenes at the pauses whisper hears between them.
+    if order and order[0] == "gemini" and GROUP_WORDS > 0:
+        for g in groups_of(job["items"], GROUP_WORDS):
+            if len(g) < 2 or "gemini" in failed:
+                continue
+            try:
+                t = time.time()
+                wav = engine("gemini").synth("\n\n".join(it["text"] for it in g))
+                parts = split_group(wav, g)
+                ids = "+".join(it["id"] for it in g)
+                if not parts:
+                    log(f"tts {ids}: one request ({len(wav) / SR:.1f}s) could not be split safely; voicing these scenes one by one")
+                    continue
+                for it, p in zip(g, parts):
+                    raw[it["id"]] = (p, "gemini", key("gemini"))
+                log(f"tts {ids}: gemini {len(wav) / SR:.1f}s audio in one request ({time.time() - t:.0f}s), split at the scene pauses")
+            except Exception as e:
+                if "Gemini call blocked" in str(e):
+                    raise
+                log(f"tts group: gemini failed ({e}); voicing scene by scene")
+    for item in job["items"]:
+        if item["id"] not in raw:
+            wav, name = synth_with(item, order)
+            raw[item["id"]] = (wav, name, key(name))
+
+    # One voice per video: if an engine or a Gemini model dropped out midway (e.g. its daily quota),
+    # re-voice the other items with the voice that is still working.
+    used = {k for _, _, k in raw.values()}
     if len(used) > 1:
-        final = max(used, key=lambda n: order.index(n))
-        log(f"mixed voices ({', '.join(sorted(used))}) — re-voicing everything with {final}")
+        last = raw[job["items"][-1]["id"]]
+        final_name, final_key = last[1], last[2]
+        log(f"mixed voices ({', '.join(sorted(used))}) — re-voicing everything with {final_key}")
         for item in job["items"]:
-            if raw[item["id"]][1] != final:
-                raw[item["id"]] = synth_with(item, [final])
+            if raw[item["id"]][2] != final_key:
+                wav, name = synth_with(item, [final_name])
+                raw[item["id"]] = (wav, name, key(name))
+        still = {k for _, _, k in raw.values()}
+        if len(still) > 1:
+            raise SystemExit(f"could not voice the video with one voice ({', '.join(sorted(still))})")
 
     results = []
     for item in job["items"]:
-        wav, used_name = raw[item["id"]]
+        wav, used_name, used_key = raw[item["id"]]
         wav, _ = strip_unscripted(trim_silence(wav), item["text"].split())
         wav = trim_silence(wav)
         peak = float(np.max(np.abs(wav))) or 1.0
@@ -406,7 +493,7 @@ def main():
         words = item["text"].split()
         times = align(words, whisper_words(wav), duration)
         results.append({
-            "id": item["id"], "out": item["out"], "duration": round(duration, 3), "engine": used_name,
+            "id": item["id"], "out": item["out"], "duration": round(duration, 3), "engine": used_name, "voice": used_key,
             "words": [{"w": w, "start": round(s, 3), "end": round(e, 3)} for w, (s, e) in zip(words, times)],
             "levels": envelope(wav),
         })

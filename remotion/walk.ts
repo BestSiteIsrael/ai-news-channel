@@ -83,7 +83,7 @@ export function outAt(pieces: Piece[], src: number): number | undefined {
   return undefined;
 }
 
-export type CamEvent = { t: number; box: Box; kind: 'click' | 'type' | 'hover' | 'scroll' | 'look'; hold?: number };
+export type CamEvent = { t: number; box: Box; kind: 'click' | 'type' | 'hover' | 'scroll' | 'look'; hold?: number; auto?: boolean };
 
 const smooth = (x: number) => {
   const c = Math.max(0, Math.min(1, x));
@@ -91,12 +91,15 @@ const smooth = (x: number) => {
 };
 
 /** How strongly the camera is pulled to event e at time t (0..1). */
-function pull(e: CamEvent, t: number): number {
-  const rise = 0.8;
+function pull(e: CamEvent, t: number, holdUntil?: number): number {
+  // The editor's own framing of an action's effect pans quickly, right as the page changes, so the
+  // click itself stays in view until it happens.
+  const rise = e.auto ? 0.45 : 0.8;
   // 'look' frames a result (e.g. an AI answer) and stays on it until the next action takes over.
-  const hold = e.hold ?? (e.kind === 'look' ? 30 : e.kind === 'type' ? 2.6 : e.kind === 'scroll' ? 2.4 : 1.6);
-  const fall = 0.8;
-  const start = e.t - 1.0;
+  let hold = e.hold ?? (e.kind === 'look' ? 30 : e.kind === 'type' ? 2.6 : e.kind === 'scroll' ? 2.4 : 1.6);
+  if (holdUntil !== undefined) hold = Math.max(0.15, Math.min(hold, holdUntil - e.t));
+  const fall = holdUntil !== undefined ? 0.45 : 0.8;
+  const start = e.t - (e.auto ? 0.3 : 1.0);
   if (t < start || t > e.t + hold + fall) return 0;
   if (t < start + rise) return smooth((t - start) / rise);
   if (t <= e.t + hold) return 1;
@@ -141,8 +144,14 @@ export function cameraAt(events: CamEvent[], t: number, view = { w: SRC_W, h: SR
   let cy = 0;
   let wmax = 0;
   let z = 1;
-  for (const e of events) {
-    const w = pull(e, t);
+  // An action followed by the framing of its own effect hands the camera over as that pan begins,
+  // instead of both pulling and leaving the camera halfway between them.
+  const handOver = (e: CamEvent, i: number) => {
+    const next = events[i + 1];
+    return next?.auto && !e.auto && next.t - e.t < 3 ? next.t - 0.3 - 0.45 : undefined;
+  };
+  for (const [i, e] of events.entries()) {
+    const w = pull(e, t, handOver(e, i));
     if (w <= 0) continue;
     wsum += w;
     const f = focus(e, view, zoomBoost);
@@ -204,7 +213,7 @@ export function cursorAt(events: CamEvent[], t: number, rest = { x: SRC_W * 0.72
  * Shared by the renderer and by the verification tools.
  */
 export function planClip(
-  clip: { from: number; to: number; events: { src: number; kind: CamEvent['kind']; box?: Box; cue?: number }[]; blank?: [number, number][]; skip?: [number, number][] },
+  clip: { from: number; to: number; events: { src: number; kind: CamEvent['kind']; box?: Box; cue?: number; auto?: boolean }[]; blank?: [number, number][]; skip?: [number, number][] },
   duration: number,
 ): { pieces: Piece[]; events: CamEvent[] } {
   const anchors = clip.events.filter((e) => e.cue !== undefined).map((e) => ({ out: Math.max(0.3, (e.cue as number) - 0.35), src: e.src }));
@@ -215,7 +224,7 @@ export function planClip(
   const pieces = stepOverBlank(expand(condensed, c), clip.blank ?? [], clip.from, clip.to);
   const events: CamEvent[] = clip.events
     .filter((e) => e.box)
-    .map((e) => ({ t: outAt(pieces, e.src) ?? -10, box: e.box!, kind: e.kind }))
+    .map((e) => ({ t: outAt(pieces, e.src) ?? -10, box: e.box!, kind: e.kind, ...(e.auto ? { auto: true } : {}) }))
     .filter((e) => e.t >= 0);
   return { pieces, events };
 }

@@ -70,6 +70,7 @@ class Screencast {
   frames: Frame[] = [];
   /** Wall time (ms) of the last painted frame: used to wait until the screen stops changing. */
   lastFrameAt = Date.now();
+  lastData = '';
   private cdp?: CDPSession;
   private n = 0;
   constructor(
@@ -82,6 +83,13 @@ class Screencast {
     const cdp = await this.ctx.newCDPSession(page);
     this.cdp = cdp;
     cdp.on('Page.screencastFrame', (f: { data: string; sessionId: number; metadata: { timestamp?: number } }) => {
+      // A frame identical to the last one (only the invisible heartbeat moved) is not a change: the last
+      // frame simply lasts longer, and the screen still counts as quiet.
+      if (f.data === this.lastData) {
+        cdp.send('Page.screencastFrameAck', { sessionId: f.sessionId }).catch(() => {});
+        return;
+      }
+      this.lastData = f.data;
       const file = join(this.dir, `f${String(++this.n).padStart(6, '0')}.jpg`);
       writeFileSync(file, Buffer.from(f.data, 'base64'));
       this.frames.push({ file, ts: f.metadata.timestamp ?? Date.now() / 1000 });
@@ -98,6 +106,29 @@ class Screencast {
     this.cdp = undefined;
   }
 }
+
+/**
+ * The screencast sends a frame only when the page repaints, and drops a repaint while the previous
+ * frame is still unacknowledged. A page that changes once and then sits still (a dataset reset while
+ * paused) could then stay on the old picture for seconds. A 1-pixel, nearly transparent element moved
+ * by a compositor animation keeps frames coming, so the video always shows the page's latest state.
+ * It is invisible in the video (opacity 0.004, one pixel in the corner) and never touches the page's DOM
+ * flow or events.
+ */
+const HEARTBEAT = `(() => {
+  const add = () => {
+    if (!document.body || document.getElementById('__rec_heartbeat')) return;
+    const st = document.createElement('style');
+    st.textContent = '@keyframes __rec_hb { from { transform: translateX(0) } to { transform: translateX(1px) } }';
+    document.head.appendChild(st);
+    const d = document.createElement('div');
+    d.id = '__rec_heartbeat';
+    d.setAttribute('aria-hidden', 'true');
+    d.style.cssText = 'position:fixed;left:0;bottom:0;width:1px;height:1px;background:#808080;opacity:0.004;pointer-events:none;z-index:2147483647;animation:__rec_hb 0.2s linear infinite alternate;will-change:transform';
+    document.body.appendChild(d);
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', add); else add();
+})();`;
 
 /** Find the element a person would click for this label. */
 async function locate(page: Page, target: string): Promise<Locator | null> {
@@ -293,6 +324,7 @@ async function launch(opts: RecordOptions): Promise<{ ctx: BrowserContext; close
     closeAll = () => browser.close();
   }
   await ctx.addInitScript('globalThis.__name = globalThis.__name || ((fn) => fn);');
+  if (process.env.RECORD_NO_HEARTBEAT !== '1') await ctx.addInitScript(HEARTBEAT);
   await installShield(ctx);
   await applyRoutes(ctx, opts.routes ?? []);
   return { ctx, closeAll };
@@ -475,6 +507,12 @@ async function runStep(page: Page, rawStep: RecStep, r: RecStepResult, current: 
       if (!box) throw new Error(`could not find "${target}"`);
       r.box = toVideo(box);
       await current().waitForTimeout(900); // room for the cursor to travel in the edit
+      // Wait until the control really takes the pointer (an overlay can delay a click by a second or more),
+      // so the recorded action time is when the page receives it, not when the attempt started.
+      if (loc) {
+        if (step.action === 'hover') await loc.hover({ trial: true, timeout: 8000 }).catch(() => {});
+        else await loc.click({ trial: true, timeout: 8000 }).catch(() => {});
+      }
       r.tAction = now();
       const cx = box.x + box.w / 2;
       const cy = box.y + box.h / 2;

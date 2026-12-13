@@ -124,7 +124,7 @@
           "note": "Press Run/Pause: the epoch counter climbs and the output background takes the shape of the circle",
           "until": {
             "probe": "tf-circle",
-            "timeout": 20
+            "timeout": 40
           },
           "waitAfter": 1
         },
@@ -287,8 +287,8 @@
     },
     "verified": {
       "at": "2026-12-13",
-      "how": "Replayed with the pipeline's own recorder (headless Chromium 1600x900 CSS, en-US, fresh profile, no login, no vision guessing): every control found by its visible label or, for the sin(X1)/sin(X2) features and the neurons, a fixed selector; all 8 page probes passed (Circle, Exclusive or, Spiral stalled, Spiral learned); frames checked by eye; 0 model requests",
-      "footage": 101.8
+      "how": "Replayed with the pipeline's own recorder (headless Chromium 1600x900 CSS, en-US, fresh profile, no login, no vision guessing): every control found by its visible label or, for the sin(X1)/sin(X2) features and the neurons, a fixed selector; all 8 page probes passed (Circle, Exclusive or, Spiral stalled, Spiral learned); frames checked by eye; 0 model requests; replayed three times on 2026-12-13 (Circle settled in 2.6-18.8 s, Spiral learned to 0.029-0.057)",
+      "footage": 126.9
     }
   },
   {

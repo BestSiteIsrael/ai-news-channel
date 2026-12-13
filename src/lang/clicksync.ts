@@ -99,7 +99,10 @@ export function verifyClicks(file: string, o: EditOutput, workDir: string): Clic
     const loc = existsSync(audioFile) ? locate(fileEnv, envelope(pcm(audioFile)), Math.round(sceneStart * 100)) : { at: Math.round(sceneStart * 100), corr: 0 };
     const voiceStart = loc.at / 100;
     const { pieces, events } = planClip(clip, dur);
-    for (const e of acts) {
+    // Heard times of the scene's actions: each action is judged only between its neighbours, so the
+    // next click's own change is never mistaken for this one's.
+    const heard = acts.map((x) => (x.cue === undefined ? undefined : voiceStart + x.cue));
+    for (const [j, e] of acts.entries()) {
       const t: ClickTiming = { scene: sc.title, kind: e.kind, label: (e.label ?? '').slice(0, 40), ok: false };
       timings.push(t);
       if (e.cue === undefined) {
@@ -141,8 +144,10 @@ export function verifyClicks(file: string, o: EditOutput, workDir: string): Clic
       // 3. When that change appears in the exported frames: inside this scene (after its fade-in), 30 fps.
       //    Each frame scores -1 (looks like before the action) .. +1 (looks like after); the effect is
       //    shown when the score crosses halfway from its level before to its level after.
-      const from = Math.max(sceneStart + 0.3, t.cueAt - 3);
-      const to = Math.min(sceneStart + dur - 0.05, t.cueAt + 3.5);
+      const prevHeard = heard.slice(0, j).filter((x): x is number => x !== undefined).pop();
+      const nextHeard = heard.slice(j + 1).find((x): x is number => x !== undefined);
+      const from = Math.max(sceneStart + 0.3, t.cueAt - 3, prevHeard !== undefined ? prevHeard + 0.6 : -Infinity);
+      const to = Math.min(sceneStart + dur - 0.05, t.cueAt + 3.5, nextHeard ?? Infinity);
       const W = Math.round(area.w / 2);
       const H = Math.round(area.h / 2);
       const frames = to > from + 0.5 ? grayFrames(file, from, to - from, `crop=${Math.round(area.w)}:${Math.round(area.h)}:${Math.round(area.x)}:${Math.round(area.y)},`, W, H, 30) : [];
@@ -166,18 +171,27 @@ export function verifyClicks(file: string, o: EditOutput, workDir: string): Clic
         if (vis >= 20) score.push({ t: ft, r: (dPre - dPost) / (dPre + dPost + 1e-9) });
       }
       const med = (xs: number[]) => [...xs].sort((x, y) => x - y)[Math.floor(xs.length / 2)] ?? 0;
-      if (score.length >= 12) {
-        const lo = med(score.slice(0, 8).map((x) => x.r));
-        const hi = med(score.slice(-8).map((x) => x.r));
-        if (hi - lo > 0.15) {
-          const mid = (lo + hi) / 2;
-          // The last upward crossing into "after" that stays there.
-          let i = score.length - 1;
-          while (i > 0 && score[i - 1].r >= mid) i--;
-          t.shownAt = round2(score[i].t);
-        }
+      // Level before the action: the frames just before the word. When the scene opens on the action
+      // there are none, and the effect must then look clearly like "after" on its own (>= 0.25).
+      const cueAt = t.cueAt;
+      const before = score.filter((x) => x.t < cueAt - 0.1 && x.t >= cueAt - 1.5).map((x) => x.r);
+      const assumed = before.length < 4;
+      const lo = assumed ? -1 : med(before);
+      const from0 = score.findIndex((x) => x.t >= cueAt - 0.8);
+      const run = (k: number) => med(score.slice(k, k + 5).map((x) => x.r));
+      let hi = -Infinity;
+      for (let k = Math.max(0, from0); from0 >= 0 && k + 5 <= score.length; k++) hi = Math.max(hi, med(score.slice(k, k + 10).map((x) => x.r)));
+      if (score.length >= 8 && from0 >= 0 && hi - lo > 0.15 && (!assumed || hi >= 0.25)) {
+        const mid = assumed ? Math.max(0.2, Math.min(hi - 0.1, 0.25)) : (lo + hi) / 2;
+        // The first moment after the word (or just before it) that stays on the "after" side.
+        for (let k = from0; k + 5 <= score.length; k++)
+          if (run(k) >= mid) {
+            t.shownAt = round2(score[k].t);
+            break;
+          }
       }
       void pieces;
+      if (process.env.CLICKSYNC_DEBUG) console.error(`[clicksync] ${sc.title} ${e.label} src ${e.src.toFixed(2)} cue ${t.cueAt} pts ${pts.length} most ${most} window ${from.toFixed(2)}-${to.toFixed(2)} scores ${score.map((x) => `${x.t.toFixed(2)}:${x.r.toFixed(2)}`).filter((_, i) => i % 3 === 0).join(' ')}`);
       if (t.shownAt === undefined) {
         t.note = 'the action’s effect was not found on screen near the cue';
         continue;

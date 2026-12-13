@@ -194,7 +194,7 @@ export function actionResponses(fr: Frames, steps: { id: string; ok: boolean; ac
         : { x: bb.x0 * kx, y: bb.y0 * ky, w: (bb.x1 - bb.x0 + 1) * kx, h: (bb.y1 - bb.y0 + 1) * ky };
     // Already in view around the control (a small change next to it): the camera does not need to move.
     if (s.box && Math.hypot(box.x + box.w / 2 - (s.box.x + s.box.w / 2), box.y + box.h / 2 - (s.box.y + s.box.h / 2)) < 250 && box.w < 500) continue;
-    out.set(s.id, { src: Math.round((first + 0.4) * 100) / 100, box: { x: Math.round(box.x), y: Math.round(box.y), w: Math.round(box.w), h: Math.round(box.h) } });
+    out.set(s.id, { src: Math.round((first + 0.15) * 100) / 100, box: { x: Math.round(box.x), y: Math.round(box.y), w: Math.round(box.w), h: Math.round(box.h) } });
   }
   return out;
 }

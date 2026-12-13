@@ -167,7 +167,7 @@ export async function writeWalkScript(story: Story, rec: Recording, recDir: stri
     `Scenes, in order:`,
     `1. hook (20-35 words): open on the viewer's outcome, the thing they will have at the end, as shown in the result step, in this episode's own words (pattern: "<what the viewer gets> — here's how."; never reuse another tool's example). visual: the recording steps that show the result (usually the last steps).`,
     `2. intro (20-40 words): who it's for and what you need before you start (account, plan) — then straight into the first action. visual: the first recording steps (opening the page). The first click must come right after this scene.`,
-    `3. step scenes: cover the remaining successful recording steps IN ORDER, 1-3 steps per scene, each step used once. title = the action (max 5 words), label = "Step 1", "Step 2"… Narration 40-80 words each: the clicks plus a useful detail from the research (what an option means, what permission you are granting and why, a good choice to make). A step done by a person (manual) is narrated like any other ("choose your account and click Allow").`,
+    `3. step scenes: cover the remaining successful recording steps IN ORDER, 1-2 steps per scene (a scene per click is best), each step used once. title = the action (max 5 words), label = "Step 1", "Step 2"… Narration 40-80 words each: the clicks plus a useful detail from the research (what an option means, what permission you are granting and why, a good choice to make). A step done by a person (manual) is narrated like any other ("choose your account and click Allow").`,
     `4. result (40-80 words): show it working — read the prompt that was typed, then describe what came back, quoting the exact words shown on screen, and why it's useful. visual: those steps.`,
     `5. tips (1-2 scenes, 35-70 words each): another thing to try, a limitation, privacy/permissions, how to undo it — only facts from the research. visual: the recording steps the tip is about (usually the result or the setting it refers to). Never a card.`,
     `6. outro (12-20 words): one-line recap and "follow for a new AI how-to every day". visual: card {"kind":"card","text":"<4-word recap>"}.`,
@@ -211,8 +211,31 @@ export async function writeWalkScript(story: Story, rec: Recording, recDir: stri
     out = await chatJson(ask(false), WScript, 12000);
   }
   // Too short for a 3-6 minute tutorial: one more round asking for a fuller version (logged as a retry).
-  // Only without measured budgets: with them, length follows the footage that moves, never padding.
+  // With measured budgets the target is what the moving footage can carry, scene by scene.
   const words = wordCount(out.scenes.map((x) => x.narration).join(' '));
+  if (budgets && words < total * 0.85) {
+    const stepsOf = (v: unknown): string[] => (v && typeof v === 'object' && Array.isArray((v as { steps?: unknown }).steps) ? ((v as { steps: string[] }).steps) : []);
+    const room = out.scenes
+      .map((sc, i) => ({ n: i + 1, role: sc.role, have: wordCount(sc.narration), steps: stepsOf(sc.visual) }))
+      .filter((x) => x.steps.length && x.role !== 'hook' && x.role !== 'outro')
+      .map((x) => ({ ...x, max: x.steps.reduce((a, id) => a + (budgets.get(id)?.tutorial ?? 0), 0) }))
+      .filter((x) => x.have < x.max * 0.7);
+    if (room.length) {
+      log(`walk script: only ${words} of about ${total} words the footage carries; asking once for the teaching detail`);
+      try {
+        const fuller = await chatJson(
+          [...ask(false), { role: 'assistant', content: JSON.stringify(out) }, { role: 'user', content: `That narration is ${words} words, but the recording carries about ${total}: the full tutorial (3-6 minutes) needs the teaching, not just the clicks. These scenes have room:\n${room.map((x) => `- scene ${x.n} (${x.steps.join(', ')}): ${x.have} words, up to ${x.max}`).join('\n')}\nKeep each scene's OPENING as it is (the action and what it shows: the shorts use only that). After it, add sentences that teach, grounded in the screen text and the research: what the control or number means, why the result looks the way it does, what to notice, what it tells you about how neural networks (or the tool) work. A scene with three steps may be split into two scenes (at most two steps each, in order, each step once; give each click its cue). No repetition, no filler, no hype. Same JSON format and the same rules; keep the shorts pointing at the same content.` }],
+          WScript,
+          12000,
+        );
+        const fw = wordCount(fuller.scenes.map((x) => x.narration).join(' '));
+        log(`walk script: fuller version ${fw} words`);
+        if (fw > words) out = fuller;
+      } catch (e) {
+        warn(`fuller rewrite failed: ${(e as Error).message.slice(0, 160)}`);
+      }
+    }
+  }
   if (!budgets && words < lo) {
     log(`walk script: only ${words} words, asking for a fuller version`);
     try {
