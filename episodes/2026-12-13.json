@@ -1,0 +1,141 @@
+{
+  "id": "2026-12-13",
+  "date": "2026-12-13",
+  "status": "awaiting_recording",
+  "createdAt": "2026-12-13T00:28:04.851Z",
+  "updatedAt": "2026-12-13T00:28:04.851Z",
+  "stories": [
+    {
+      "id": "bd7de6220064",
+      "title": "Jaksenc/icon-design: One icon skill for Claude Code, Codex, and Cursor. Match your app's icons or draw crisp custom sets from scratch.",
+      "url": "https://github.com/Jaksenc/icon-design",
+      "source": "GitHub trending",
+      "publishedAt": "2026-12-09T23:07:50Z",
+      "relatedUrls": [],
+      "sourceText": "A single skill for working with product icons in Claude Code, Codex, and Cursor. Ask your agent to match the icons your app already uses, fix an off-center toolbar icon, audit a folder of SVGs, or draw a fresh set from scratch. It checks the result beside text at UI sizes on light and dark backgrounds before handing it back. 20 original icons drawn from a one-word-per-icon prompt: 16 px at 1.25 px stroke, 24 px at 1.5 px stroke, and optical filled variants. Install Quick install (Claude Code, Codex, Cursor, and more) npx skills add Jaksenc/icon-design -g Drop -g if you only want it in the current project. Cursor (no terminal needed) Open Settings → Plugins, paste https://github.com/Jaksenc/icon-design, and click Install. More install options (Claude Code plugin, Codex plugin, Cursor CLI, local checkout) Claude Code Inside Claude Code (2.1.275+): /plugin install icon-design --marketplace Jaksenc/icon-design From a terminal (2.1.292+): claude plugin install icon-design --marketplace Jaksenc/icon-design Older versions: claude plugin marketplace add Jaksenc/icon-design claude plugin install icon-design@icon-design Claude Code plugin docs Codex codex plugin marketplace add Jaksenc/icon-design codex plugin add icon-design@icon-design Codex plugin docs Cursor CLI and Teams Cursor Agent CLI: run agent plugin marketplace add https://github.com/Jaksenc/icon-design.git, open /plugin, switch to Marketplace, and install Icon Design. Teams and Enterprise: import https://github.com/Jaksenc/icon-design under Dashboard → Plugins & MCPs → Team Marketplaces. Agent Plugins 1.0.0 and local checkout Point your client at the root manifest, or run from a local clone: Client Local setup Claude Code claude --plugin-dir . Codex codex plugin marketplace add . then codex plugin add icon-design@icon-design Cursor Copy to ~/.cursor/plugins/local/icon-design, or run agent --plugin-dir . What to ask Once installed, just describe what you need in plain English. The skill triggers automatically. In an existing codebase (Lucide, Heroicons, Radix, Material Symbols, SF Symbols, Phosphor, or custom SVGs): \"Add a custom icon for shift handoff that matches our Lucide icons.\" \"Why does the play icon in this toolbar look off-center? Fix it.\" \"Audit src/icons for dark-mode bugs, opaque white cutouts, and stroke mismatches.\" \"Pick a clearer icon for 'share externally' from our current library.\" Starting from scratch: \"Draw 16 px and 24 px icons for Home, Copy, Save, and Archive.\" \"Create filled active states for these sidebar icons that match the outline weight.\" \"Turn this sketch into a clean SVG that fits our icon rules.\" How it works Checks your app first. Before drawing anything, it inspects your icon package, wrapper component, and neighbor SVGs. It reuses what already exists and matches the rendered stroke width when you need a custom gap filled. Uses a clean default when starting fresh. With no host set to match, it defaults to quiet geometric strokes (1.25 px on 16 px Masters, 1.5 px on 24 px Masters), transparent cutouts, and balanced optical weight across siblings. Verifies visually on light and dark. It audits the SVG markup locally and inspects icons beside text at Use size and enlarged before finishing. Local SVG checker and gallery You can also run the bundled Python tool directly (Python 3.10+, zero dependencies) to audit a folder or open an interactive Light/Dark comparison gallery with a Squint blur toggle: # Scan SVGs or inline <svg> components for paint, cutout, ID, and stroke issues python3 skills/icon-design/scripts/icon_tool.py audit skills/icon-design/examples/basic --use-size 16 # Compare a candidate icon beside neighbors in a local browser gallery python3 skills/icon-design/scripts/icon_tool.py gallery skills/icon-design/examples/basic/search-16.svg \\ --neighbors skills/icon-design/examples/basic/plus-16.svg skills/icon-design/examples/basic/file-16.svg \\ --size 16 --out /tmp/icon-design-review.html See tooling reference for all commands and flags. Skills Skill What it covers Icon Design Working in an existing icon system or designing and delivering a custom family. Under the hood Vector construction: stroke math for common libraries, greenfield defaults, cutouts, and token paint. Optical review: fixing crowded joins, dark corners, and weight outliers (join study, refinement study). Interface integration: button alignment, inline SVG wrappers, and theme inheritance. System decisions and Delivery: family contracts, calibration specimens, and sample registry. Design principles and Glossary: visual character rules and shared terms.\n\nname icon-design description Work with existing icon systems or create and deliver a custom family. Use for requests like “add a custom icon matching Lucide,” “fix misaligned toolbar icons,” “audit inconsistent SVGs,” “pick a better icon for sharing,” or “trace this screenshot or logo into SVG.” Start with the host system and scope Identify the outcome and the first open decision. Preserve established choices. Check the host package, <Icon> wrapper, assets, and tokens before choosing a Glyph. Reuse the host set for standard Concepts. Honor existing Bindings. Use the authoritative source when the Glyph exists as a design export or repo asset. Draw a custom match for a gap. Match the host geometry, paint, and wrapper. For a new family, start with family rules and a Calibration specimen. For brand marks, favicons, cursors, or sprites, follow the asset boundaries. Read the required references before acting Read the single primary reference for the task before acting. Open a second reference only when another decision is genuinely open. Count linked references within this limit. Skip unused rows. Skip System decisions, Choose a symbol, and Delivery when icon names, canvas rules, and output paths are already given. Decision or task Reference Decide if an icon helps, choose a Concept or Metaphor, or check adjacent asset boundaries Choose a symbol Match or reconstruct a supplied reference ",
+      "lowConfidence": false,
+      "reason": "A highly practical and fresh agent skill for Claude Code and Cursor that lets everyday users and power users design custom icon sets and SVGs matching their apps without needing complex design software.",
+      "pages": [
+        {
+          "id": "P1",
+          "url": "https://github.com/Jaksenc/icon-design",
+          "title": "GitHub - Jaksenc/icon-design: One icon skill for Claude Code, Codex, and Cursor. Match your app's icons or draw crisp custom sets from scratch. · GitHub",
+          "text": "A single skill for working with product icons in Claude Code, Codex, and Cursor. Ask your agent to match the icons your app already uses, fix an off-center toolbar icon, audit a folder of SVGs, or draw a fresh set from scratch. It checks the result beside text at UI sizes on light and dark backgrounds before handing it back. 20 original icons drawn from a one-word-per-icon prompt: 16 px at 1.25 px stroke, 24 px at 1.5 px stroke, and optical filled variants. Install Quick install (Claude Code, Codex, Cursor, and more) npx skills add Jaksenc/icon-design -g Drop -g if you only want it in the current project. Cursor (no terminal needed) Open Settings → Plugins, paste https://github.com/Jaksenc/icon-design, and click Install. More install options (Claude Code plugin, Codex plugin, Cursor CLI, local checkout) Claude Code Inside Claude Code (2.1.275+): /plugin install icon-design --marketplace Jaksenc/icon-design From a terminal (2.1.292+): claude plugin install icon-design --marketplace Jaksenc/icon-design Older versions: claude plugin marketplace add Jaksenc/icon-design claude plugin install icon-design@icon-design Claude Code plugin docs Codex codex plugin marketplace add Jaksenc/icon-design codex plugin add icon-design@icon-design Codex plugin docs Cursor CLI and Teams Cursor Agent CLI: run agent plugin marketplace add https://github.com/Jaksenc/icon-design.git, open /plugin, switch to Marketplace, and install Icon Design. Teams and Enterprise: import https://github.com/Jaksenc/icon-design under Dashboard → Plugins & MCPs → Team Marketplaces. Agent Plugins 1.0.0 and local checkout Point your client at the root manifest, or run from a local clone: Client Local setup Claude Code claude --plugin-dir . Codex codex plugin marketplace add . then codex plugin add icon-design@icon-design Cursor Copy to ~/.cursor/plugins/local/icon-design, or run agent --plugin-dir . What to ask Once installed, just describe what you need in plain English. The skill triggers automatically. In an existing codebase (Lucide, Heroicons, Radix, Material Symbols, SF Symbols, Phosphor, or custom SVGs): \"Add a custom icon for shift handoff that matches our Lucide icons.\" \"Why does the play icon in this toolbar look off-center? Fix it.\" \"Audit src/icons for dark-mode bugs, opaque white cutouts, and stroke mismatches.\" \"Pick a clearer icon for 'share externally' from our current library.\" Starting from scratch: \"Draw 16 px and 24 px icons for Home, Copy, Save, and Archive.\" \"Create filled active states for these sidebar icons that match the outline weight.\" \"Turn this sketch into a clean SVG that fits our icon rules.\" How it works Checks your app first. Before drawing anything, it inspects your icon package, wrapper component, and neighbor SVGs. It reuses what already exists and matches the rendered stroke width when you need a custom gap filled. Uses a clean default when starting fresh. With no host set to match, it defaults to quiet geometric strokes (1.25 px on 16 px Masters, 1.5 px on 24 px Masters), transparent cutouts, and balanced optical weight across siblings. Verifies visually on light and dark. It audits the SVG markup locally and inspects icons beside text at Use size and enlarged before finishing. Local SVG checker and gallery You can also run the bundled Python tool directly (Python 3.10+, zero dependencies) to audit a folder or open an interactive Light/Dark comparison gallery with a Squint blur toggle: # Scan SVGs or inline <svg> components for paint, cutout, ID, and stroke issues python3 skills/icon-design/scripts/icon_tool.py audit skills/icon-design/examples/basic --use-size 16 # Compare a candidate icon beside neighbors in a local browser gallery python3 skills/icon-design/scripts/icon_tool.py gallery skills/icon-design/examples/basic/search-16.svg \\ --neighbors skills/icon-design/examples/basic/plus-16.svg skills/icon-design/examples/basic/file-16.svg \\ --size 16 --out /tmp/icon-design-review.html See tooling reference for all commands and flags. Skills Skill What it covers Icon Design Working in an existing icon system or designing and delivering a custom family. Under the hood Vector construction: stroke math for common libraries, greenfield defaults, cutouts, and token paint. Optical review: fixing crowded joins, dark corners, and weight outliers (join study, refinement study). Interface integration: button alignment, inline SVG wrappers, and theme inheritance. System decisions and Delivery: family contracts, calibration specimens, and sample registry. Design principles and Glossary: visual character rules and shared terms.",
+          "kind": "repo"
+        },
+        {
+          "id": "P2",
+          "url": "https://github.com/Jaksenc/icon-design/blob/main/skills/icon-design/SKILL.md",
+          "title": "icon-design/skills/icon-design/SKILL.md at main · Jaksenc/icon-design · GitHub",
+          "text": "name icon-design description Work with existing icon systems or create and deliver a custom family. Use for requests like “add a custom icon matching Lucide,” “fix misaligned toolbar icons,” “audit inconsistent SVGs,” “pick a better icon for sharing,” or “trace this screenshot or logo into SVG.” Start with the host system and scope Identify the outcome and the first open decision. Preserve established choices. Check the host package, <Icon> wrapper, assets, and tokens before choosing a Glyph. Reuse the host set for standard Concepts. Honor existing Bindings. Use the authoritative source when the Glyph exists as a design export or repo asset. Draw a custom match for a gap. Match the host geometry, paint, and wrapper. For a new family, start with family rules and a Calibration specimen. For brand marks, favicons, cursors, or sprites, follow the asset boundaries. Read the required references before acting Read the single primary reference for the task before acting. Open a second reference only when another decision is genuinely open. Count linked references within this limit. Skip unused rows. Skip System decisions, Choose a symbol, and Delivery when icon names, canvas rules, and output paths are already given. Decision or task Reference Decide if an icon helps, choose a Concept or Metaphor, or check adjacent asset boundaries Choose a symbol Match or reconstruct a supplied reference 1:1 Reference matching Integrate, align, or debug an icon in a live screen or control Interface integration Establish, infer, or change family rules or a Calibration specimen System decisions Explore visual character Design principles Draw a new or host-matched SVG, cutout, variant, or token-based or multi-tone Glyph Vector construction Edit an existing Glyph or diagnose its weight, bounds, or fit in a squint comparison Optical review Run a read-only review, codebase SVG audit, or Visual pass Review loop Package Exports, check a Manifest, or plan a compatible migration Delivery Verify and reply For a decision alone, give the decision and its evidence. For SVG work, run icon_tool.py audit on the target paths to find structural defects. For a Visual pass, inspect every Export beside text at Use size on Light and Dark backgrounds. Inspect a separate enlarged Render for defects. For a refinement, follow the before-and-after check. Report the result and display conditions. Use the reply format for audits, family contracts, handoffs, or an unverified Visual pass.",
+          "kind": "docs"
+        },
+        {
+          "id": "P3",
+          "url": "https://github.com/Jaksenc/icon-design/blob/main/README.md",
+          "title": "icon-design/README.md at main · Jaksenc/icon-design · GitHub",
+          "text": "A single skill for working with product icons in Claude Code, Codex, and Cursor. Ask your agent to match the icons your app already uses, fix an off-center toolbar icon, audit a folder of SVGs, or draw a fresh set from scratch. It checks the result beside text at UI sizes on light and dark backgrounds before handing it back. 20 original icons drawn from a one-word-per-icon prompt: 16 px at 1.25 px stroke, 24 px at 1.5 px stroke, and optical filled variants. Install Quick install (Claude Code, Codex, Cursor, and more) npx skills add Jaksenc/icon-design -g Drop -g if you only want it in the current project. Cursor (no terminal needed) Open Settings → Plugins, paste https://github.com/Jaksenc/icon-design, and click Install. More install options (Claude Code plugin, Codex plugin, Cursor CLI, local checkout) Claude Code Inside Claude Code (2.1.275+): /plugin install icon-design --marketplace Jaksenc/icon-design From a terminal (2.1.292+): claude plugin install icon-design --marketplace Jaksenc/icon-design Older versions: claude plugin marketplace add Jaksenc/icon-design claude plugin install icon-design@icon-design Claude Code plugin docs Codex codex plugin marketplace add Jaksenc/icon-design codex plugin add icon-design@icon-design Codex plugin docs Cursor CLI and Teams Cursor Agent CLI: run agent plugin marketplace add https://github.com/Jaksenc/icon-design.git, open /plugin, switch to Marketplace, and install Icon Design. Teams and Enterprise: import https://github.com/Jaksenc/icon-design under Dashboard → Plugins & MCPs → Team Marketplaces. Agent Plugins 1.0.0 and local checkout Point your client at the root manifest, or run from a local clone: Client Local setup Claude Code claude --plugin-dir . Codex codex plugin marketplace add . then codex plugin add icon-design@icon-design Cursor Copy to ~/.cursor/plugins/local/icon-design, or run agent --plugin-dir . What to ask Once installed, just describe what you need in plain English. The skill triggers automatically. In an existing codebase (Lucide, Heroicons, Radix, Material Symbols, SF Symbols, Phosphor, or custom SVGs): \"Add a custom icon for shift handoff that matches our Lucide icons.\" \"Why does the play icon in this toolbar look off-center? Fix it.\" \"Audit src/icons for dark-mode bugs, opaque white cutouts, and stroke mismatches.\" \"Pick a clearer icon for 'share externally' from our current library.\" Starting from scratch: \"Draw 16 px and 24 px icons for Home, Copy, Save, and Archive.\" \"Create filled active states for these sidebar icons that match the outline weight.\" \"Turn this sketch into a clean SVG that fits our icon rules.\" How it works Checks your app first. Before drawing anything, it inspects your icon package, wrapper component, and neighbor SVGs. It reuses what already exists and matches the rendered stroke width when you need a custom gap filled. Uses a clean default when starting fresh. With no host set to match, it defaults to quiet geometric strokes (1.25 px on 16 px Masters, 1.5 px on 24 px Masters), transparent cutouts, and balanced optical weight across siblings. Verifies visually on light and dark. It audits the SVG markup locally and inspects icons beside text at Use size and enlarged before finishing. Local SVG checker and gallery You can also run the bundled Python tool directly (Python 3.10+, zero dependencies) to audit a folder or open an interactive Light/Dark comparison gallery with a Squint blur toggle: # Scan SVGs or inline <svg> components for paint, cutout, ID, and stroke issues python3 skills/icon-design/scripts/icon_tool.py audit skills/icon-design/examples/basic --use-size 16 # Compare a candidate icon beside neighbors in a local browser gallery python3 skills/icon-design/scripts/icon_tool.py gallery skills/icon-design/examples/basic/search-16.svg ",
+          "kind": "docs"
+        },
+        {
+          "id": "P4",
+          "url": "https://github.com/Jaksenc/icon-design/tree/main/docs/agents",
+          "title": "icon-design/docs/agents at main · Jaksenc/icon-design · GitHub",
+          "text": "Skip to content PlatformGitHubRepository hosting, code review, and collaborationCopilotAI coding agent for tasks, projects, and automated workBuild & ShipActionsCI/CD and automationCode QualityQuality analysis, fixes, and enforcementCodespacesCloud development environmentsSecureCode SecurityVulnerability detection and remediationSecret ProtectionSecret scanning and leak preventionBuildBuild with CopilotCustomize CopilotIntegrationsChangelogChangelogYour source for the latest features, improvements, and fixes across GitHub products, all in one place.Add-onsGitHub Advanced SecurityEnterprise-grade code securityCopilot for businessEnterprise-grade AI featuresPremium SupportEnterprise-grade 24/7 supportPricing Jaksencicon-designCodeIssuesPull requestsActionsProjectsSecurity and qualityInsights Folders and filesNameNameLast commit messageLast commit dateparent directory..domain.mddomain.mdissue-tracker.mdissue-tracker.mdtriage-labels.mdtriage-labels.md",
+          "kind": "docs"
+        },
+        {
+          "id": "P5",
+          "url": "https://github.com/login?return_to=https%3A%2F%2Fgithub.com%2FJaksenc%2Ficon-design%2Fblob%2Fmain%2FREADME.md",
+          "title": "Sign in to GitHub · GitHub",
+          "text": "Sign in to GitHub · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert Sign in to GitHub {{ message }} --> Username or email address Password Forgot password? Uh oh! There was an error while loading. Please reload this page . New to GitHub? Create an account Sign in with a passkey Terms Privacy Docs Contact GitHub Support Manage cookies Do not share my personal information You can’t perform that action at this time.",
+          "kind": "docs"
+        }
+      ]
+    }
+  ],
+  "format": "walkthrough",
+  "plan": {
+    "requiresLogin": [
+      "claude.ai"
+    ],
+    "steps": [
+      {
+        "id": "r1",
+        "action": "goto",
+        "url": "https://github.com/Jaksenc/icon-design",
+        "note": "Open the official Jaksenc/icon-design repository on GitHub"
+      },
+      {
+        "id": "r2",
+        "action": "scroll",
+        "target": "Quick install",
+        "note": "Review the quick installation options for Claude Code, Codex, and Cursor"
+      },
+      {
+        "id": "r3",
+        "action": "scroll",
+        "target": "What to ask",
+        "note": "Look at the practical prompt patterns for matching existing icons and drawing custom sets"
+      },
+      {
+        "id": "r4",
+        "action": "goto",
+        "url": "https://github.com/Jaksenc/icon-design/blob/main/skills/icon-design/SKILL.md",
+        "note": "Inspect the core SKILL.md definition and design rules"
+      },
+      {
+        "id": "r5",
+        "action": "scroll",
+        "target": "Decision or task",
+        "note": "Examine the reference rules for vector construction, stroke math, and optical balance"
+      },
+      {
+        "id": "r6",
+        "action": "goto",
+        "url": "https://claude.ai/new",
+        "note": "Open Claude to test designing an icon using the skill's system principles"
+      },
+      {
+        "id": "r7",
+        "action": "type",
+        "target": "Reply to Claude",
+        "text": "Acting with the icon-design skill specifications: Draw a clean, modern 24px SVG icon for 'cloud sync' matching Lucide/Feather stroke guidelines (24x24 viewBox, 2px stroke, round caps/joins, transparent fill). Include both the clean SVG code and brief visual balance checks.",
+        "note": "Enter a structured prompt asking for a custom SVG icon following the design skill's rules"
+      },
+      {
+        "id": "r8",
+        "action": "press",
+        "key": "Enter",
+        "note": "Generate the bespoke SVG icon and design specifications",
+        "waitAfter": 15
+      },
+      {
+        "id": "r9",
+        "action": "scroll",
+        "note": "Review the generated SVG markup and optical alignment details"
+      }
+    ]
+  },
+  "recordWhere": "station",
+  "script": {
+    "topic": "Jaksenc/icon-design skill for Claude and Cursor",
+    "episodeTitle": "How to Design App-Ready SVG Icons with Claude & Cursor",
+    "description": "Generate crisp, consistent SVG icons directly in Claude and Cursor with the open-source icon-design agent skill. Learn how to install the skill and prompt AI to match your existing design system perfectly.",
+    "tags": [
+      "Claude AI",
+      "Claude Code",
+      "Cursor AI",
+      "Icon Design",
+      "SVG",
+      "Web Design",
+      "UI Design",
+      "AI Agent Skills",
+      "Developer Tools"
+    ],
+    "thumbnailText": "AI App Icon Skill",
+    "scenes": [],
+    "shorts": []
+  },
+  "factCheck": []
+}
