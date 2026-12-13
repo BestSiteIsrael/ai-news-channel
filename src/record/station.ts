@@ -434,9 +434,15 @@ async function runStep(page: Page, rawStep: RecStep, r: RecStepResult, current: 
   const target = step.target?.trim();
   if (target && FORBIDDEN.test(target)) throw new Error(`refusing to touch "${target}" (payment/upgrade/deletion control)`);
 
+  const bySelector = async (): Promise<Locator | null> => {
+    if (!step.selector) return null;
+    const l = current().locator(step.selector).first();
+    return (await l.isVisible().catch(() => false)) ? l : null;
+  };
   const find = async (): Promise<{ loc: Locator | null; box: Box | null }> => {
-    if (!target) return { loc: null, box: null };
-    const loc = await locate(current(), target);
+    if (!target && !step.selector) return { loc: null, box: null };
+    const loc = step.selector ? await bySelector() : await locate(current(), target!);
+    if (step.selector && !loc) return { loc: null, box: null };
     if (loc) {
       await loc.scrollIntoViewIfNeeded({ timeout: 3000 }).catch(() => {});
       await current().waitForTimeout(250);
@@ -447,7 +453,7 @@ async function runStep(page: Page, rawStep: RecStep, r: RecStepResult, current: 
       }
     }
     // A verified library walkthrough must find its real controls; no model guesses where they are.
-    if (process.env.RECORD_NO_VISION === '1') return { loc: null, box: null };
+    if (process.env.RECORD_NO_VISION === '1' || !target) return { loc: null, box: null };
     const vb = await locateByVision(current(), target);
     if (vb) r.via = 'vision';
     return { loc: null, box: vb };
@@ -524,7 +530,7 @@ async function runStep(page: Page, rawStep: RecStep, r: RecStepResult, current: 
       if (!target) throw new Error('look without target');
       const until = Date.now() + (step.timeout ?? 60) * 1000;
       let loc: Locator | null = null;
-      while (Date.now() < until && !(loc = await locate(current(), target))) await current().waitForTimeout(700);
+      while (Date.now() < until && !(loc = step.selector ? await bySelector() : await locate(current(), target))) await current().waitForTimeout(700);
       if (!loc) throw new Error(`"${target}" did not appear within ${step.timeout ?? 60}s`);
       await loc.scrollIntoViewIfNeeded({ timeout: 3000 }).catch(() => {});
       await current().waitForTimeout(400);

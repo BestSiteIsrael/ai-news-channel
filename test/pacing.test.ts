@@ -112,3 +112,15 @@ test('TensorFlow XOR check: separated corners and a low loss, not an exact value
   assert.equal(p.settled!(good, [{ t: 0, r: { ...good, testLoss: 0.2 } }, { t: 1.2, r: good }]), false);
   assert.equal(p.settled!(good, [{ t: 0, r: { ...good, testLoss: 0.04 } }, { t: 1.2, r: good }]), true);
 });
+
+test('tf spiral probes: stalled needs a high steady loss, learned needs a low one', async () => {
+  const { PROBES } = await import('../src/record/probes.ts');
+  const st = PROBES['tf-stalled'];
+  assert.equal(st.problem({ testLoss: 0.45, epoch: 400 }), undefined);
+  assert.match(st.problem({ testLoss: 0.1, epoch: 400 }) ?? '', /learned the spiral/);
+  const h = [{ t: 0, r: { testLoss: 0.452, epoch: 300 } }, { t: 3.2, r: { testLoss: 0.448, epoch: 500 } }];
+  assert.equal(st.settled!(h[1].r, h), true);
+  const sp = PROBES['tf-spiral'];
+  assert.equal(sp.problem({ testLoss: 0.06 }), undefined);
+  assert.match(sp.problem({ testLoss: 0.3 }) ?? '', /above 0.15/);
+});

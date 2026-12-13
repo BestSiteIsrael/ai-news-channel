@@ -109,7 +109,8 @@ export function zoomFor(box: Box, view = { w: SRC_W, h: SRC_H }, kind?: CamEvent
     // Fit the whole area (an answer, a result) with a margin rather than zooming into a corner of it.
     const z = Math.min((view.w * 0.92) / Math.max(box.w, 40), (view.h * 0.8) / Math.max(box.h, 24));
     // A narrow (vertical) view needs more zoom for text to stay readable on a phone.
-    return Math.max(view.w < SRC_W * 0.75 ? 1.3 : 1.0, Math.min(1.8, z));
+    // On a phone a result is read up close: a small readout may be framed tighter in a narrow view.
+    return Math.max(view.w < SRC_W * 0.75 ? 1.3 : 1.0, Math.min(view.w < SRC_W * 0.75 ? 2.2 : 1.8, z));
   }
   const z = Math.min((view.w * 0.42) / Math.max(box.w, 40), (view.h * 0.42) / Math.max(box.h, 24));
   // A narrow (vertical) view needs more zoom for labels and headings to be readable on a phone.
@@ -124,7 +125,7 @@ export function zoomFor(box: Box, view = { w: SRC_W, h: SRC_H }, kind?: CamEvent
 function focus(e: CamEvent, view: { w: number; h: number }, zoomBoost: number): { x: number; y: number } {
   const cy = e.box.y + e.box.h / 2;
   if (e.kind !== 'look') return { x: e.box.x + e.box.w / 2, y: cy };
-  const visibleW = view.w / Math.min(2.4, zoomFor(e.box, view, e.kind) * zoomBoost);
+  const visibleW = view.w / Math.min(view.w < SRC_W * 0.75 && e.kind === 'look' ? 2.6 : 2.4, zoomFor(e.box, view, e.kind) * zoomBoost);
   if (e.box.w >= visibleW - 60) return { x: e.box.x + e.box.w / 2, y: cy };
   return { x: Math.max(0, e.box.x - 30) + visibleW / 2, y: cy };
 }
@@ -149,7 +150,7 @@ export function cameraAt(events: CamEvent[], t: number, view = { w: SRC_W, h: SR
     cy += w * f.y;
     if (w > wmax) {
       wmax = w;
-      z = Math.min(2.4, zoomFor(e.box, view, e.kind) * zoomBoost);
+      z = Math.min(view.w < SRC_W * 0.75 && e.kind === 'look' ? 2.6 : 2.4, zoomFor(e.box, view, e.kind) * zoomBoost);
     }
   }
   const prev = [...events].reverse().find((e) => e.t <= t) ?? events[0];

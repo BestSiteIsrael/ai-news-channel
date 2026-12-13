@@ -177,10 +177,10 @@ export function actionResponses(fr: Frames, steps: { id: string; ok: boolean; ac
       if (!bb || n > bb.n) bb = { x0, y0, x1, y1, n, mask };
     }
     if (first === undefined || !bb) continue;
-    // Frame where most of the change is, at most about 480x400 recording pixels: close enough that the
+    // Frame where most of the change is, at most about 360x300 recording pixels: close enough that the
     // screen's text stays readable on a phone (the same zoom a click gets), not the whole changed area.
-    const WW = Math.round(480 / kx);
-    const WH = Math.round(400 / ky);
+    const WW = Math.round(360 / kx);
+    const WH = Math.round(300 / ky);
     let win = { x: bb.x0, y: bb.y0, n: -1 };
     if (bb.x1 - bb.x0 + 1 > WW || bb.y1 - bb.y0 + 1 > WH) {
       const I = new Int32Array((fr.w + 1) * (fr.h + 1));

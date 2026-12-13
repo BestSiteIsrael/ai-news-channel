@@ -35,6 +35,11 @@ export const RecStepSchema = z.object({
   until: z.object({ probe: z.string(), timeout: z.number() }).optional(),
   /** Read a page probe after the step (stored with the step; a library entry can require it). */
   probe: z.string().optional(),
+  /**
+   * Verified library recipes only: a CSS selector for a control that has no accessible name (e.g. an
+   * icon or a canvas). `target` stays the words a person would use for it; the selector only finds it.
+   */
+  selector: z.string().optional(),
 });
 export type RecStep = z.infer<typeof RecStepSchema>;
 

@@ -82,7 +82,7 @@ export function clipFor(visual: { steps: string[]; cues?: Record<string, string>
         box: s.box,
         cue: visual.cues?.[s.id] ? cueTime(words, visual.cues[s.id]) : undefined,
         // What the viewer must be able to read at that moment (checked on the phone-size outputs).
-        label: s.action === 'type' ? s.text : s.action === 'look' ? s.note : s.target ?? labelFromNote(s.note),
+        label: s.action === 'type' ? s.text : s.action === 'look' ? s.target ?? s.note : s.target ?? labelFromNote(s.note),
       }))
       .concat(effects.map((r) => ({ src: r.src, kind: 'look' as const, box: r.box, cue: undefined, label: undefined, auto: true })))
       .sort((a, b) => a.src - b.src),
@@ -310,9 +310,12 @@ export function subtitlesFor(o: EditOutput): string {
   let t0 = (p.opening?.durationInFrames ?? 0) / FPS;
   for (const sc of p.scenes) {
     const end = t0 + sc.durationInFrames / FPS;
-    for (const ch of captionChunks(sc.words, o.width > o.height ? 42 : 28)) {
+    const chunks = captionChunks(sc.words, o.width > o.height ? 42 : 28);
+    for (const [k, ch] of chunks.entries()) {
       const a = t0 + ch[0].s / FPS;
-      const b = Math.min(end, t0 + ch[ch.length - 1].e / FPS + 0.2);
+      // Ends a moment after its last word, never past the next caption's start.
+      const next = chunks[k + 1] ? t0 + chunks[k + 1][0].s / FPS : end;
+      const b = Math.min(next, t0 + ch[ch.length - 1].e / FPS + 0.2);
       cues.push(`${cues.length + 1}\n${ts(a)} --> ${ts(b)}\n${ch.map((w) => w.w).join(' ')}\n`);
     }
     t0 = end;

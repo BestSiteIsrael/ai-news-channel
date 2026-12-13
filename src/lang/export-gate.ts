@@ -71,9 +71,9 @@ export function textIssues(o: EditOutput): string[] {
 }
 
 /** Scene starts and action moments (seconds into the file): where transitions can hide a foreign screen. */
-export function transitionsOf(o: EditOutput): { scenes: number[]; actions: { t: number; label?: string; kind: string }[] } {
+export function transitionsOf(o: EditOutput): { scenes: number[]; actions: { t: number; label?: string; kind: string; auto?: boolean }[] } {
   const scenes: number[] = [];
-  const actions: { t: number; label?: string; kind: string }[] = [];
+  const actions: { t: number; label?: string; kind: string; auto?: boolean }[] = [];
   let t0 = opening(o);
   for (const sc of props(o).scenes) {
     scenes.push(t0);
@@ -88,7 +88,7 @@ export function transitionsOf(o: EditOutput): { scenes: number[]; actions: { t: 
         const src = e.kind === 'scroll' ? Math.min(e.src + 2.8, next - 0.2, sc.visual.clip.to - 0.2) : e.src;
         const t = e.box ? outAt(pieces, src) : undefined;
         if (t === undefined || t < 0) continue;
-        actions.push({ t: t0 + t + (e.kind === 'look' ? 1.5 : e.kind === 'scroll' ? 0 : 0.35), label: e.label, kind: e.kind });
+        actions.push({ t: t0 + t + (e.kind === 'look' ? 1.5 : e.kind === 'scroll' ? 0 : 0.35), label: e.label, kind: e.kind, ...(e.auto ? { auto: true } : {}) });
       }
     }
     t0 += dur;
@@ -113,7 +113,10 @@ async function phoneCheck(file: string, o: EditOutput, dir: string): Promise<Non
     const all = (await ocrWords(f.file)).filter((w) => w.y > 290 && w.y < 1480 && /[a-z0-9]/i.test(w.text));
     const words = all.filter((w) => w.conf >= 60);
     // Little confident text but lots of low-confidence text = text too small to read, not "no text".
-    const noText = words.length < 3 && all.length < 8;
+    // The effect of an action framed by the editor (a chart, the dots of a plot) is a picture: it is judged
+    // on its text only when it has real text on it. Clicks, typing and named results always are.
+    // (OCR reads the dots of a plot as stray single characters: only words of 2+ letters/digits count as text.)
+    const noText = m.auto ? words.filter((w) => (w.text.match(/[a-z0-9]/gi) ?? []).length >= 2).length < 8 : words.length < 3 && all.length < 8;
     const heights = words.map((w) => w.h).sort((a, b) => a - b);
     const textPx = heights.length ? heights[Math.floor(heights.length / 2)] : 0;
     const want = norm(m.label ?? '').split(' ').filter((x) => x.length > 2).slice(0, 4);

@@ -155,7 +155,7 @@ export async function writeWalkScript(story: Story, rec: Recording, recDir: stri
   // Budgets from the footage that actually moves (measured from the recording's pixels): waiting and
   // repeated frames carry no narration, so a step that changes the screen for two seconds gets few words.
   const budgets = frames ? stepBudgets(rec, frames) : undefined;
-  const budgetText = budgets ? [...budgets].map(([id, b]) => `${id}: at most ${b.short} words in a scene that can appear in a short (hook, step, result, outro), ${b.tutorial} in an intro or tip scene`).join('\n') : '';
+  const budgetText = budgets ? [...budgets].map(([id, b]) => `${id}: at most ${b.tutorial} words in the scene, of which the OPENING (the action and what it shows) at most ${b.short} words`).join('\n') : '';
   const total = budgets ? [...budgets.values()].reduce((a, b) => a + b.tutorial, 0) : hi;
 
   const system = [
@@ -175,8 +175,9 @@ export async function writeWalkScript(story: Story, rec: Recording, recDir: stri
     ``,
     ...(budgets
       ? [
-          `Pacing (most important): the narration must fit the footage that MOVES. Waiting and unchanged screens are cut from the video, so each step only carries a few seconds of voice. WORD BUDGETS per recording step (add up the budgets of a scene's steps; a scene over its budget freezes the picture and is rejected):\n${budgetText}`,
-          `The role word counts above are a maximum: when a budget is lower, the budget wins. Fewer, tighter sentences are better than padding. Put the action first in its scene ("Click Run/Pause.") and then say what it does in the next sentence. Total narration at most about ${total} words.`,
+          `Pacing (most important): the narration must fit the footage that MOVES. Waiting and unchanged screens are cut from the video, so each step carries only so much voice. WORD BUDGETS per recording step (add up the budgets of a scene's steps; a scene over its budget freezes the picture and is rejected):\n${budgetText}`,
+          `How a scene is built: its OPENING is one or two short sentences, the action first ("Click Run/Pause.") and then what the screen shows as a result, within the opening budget. Then, in the full tutorial, further sentences teach: what the control or number means, why the result looks the way it does, what to notice on screen, all from the screen text or the research. The shorts keep only the opening (cut at a sentence end), so the opening must make sense alone. These budgets win over the role word counts above.`,
+          `Length: this recording supports about ${total} words in total; use roughly ${Math.round(total * 0.85)}-${total} words of real instruction. Never pad: no repeating what was already said, no filler, no hype.`,
         ]
       : [
           `Length: total narration ${lo}-${hi} words (there are ${footage.toFixed(0)} seconds of recorded video). Never pad; add genuinely useful, grounded detail instead.`,
@@ -243,7 +244,7 @@ export async function writeWalkScript(story: Story, rec: Recording, recDir: stri
         { role: 'assistant', content: JSON.stringify(out) },
         {
           role: 'user',
-          content: `These scenes are too long for the footage that moves under them; the picture would freeze while the voice keeps talking:\n${unfit.map((u) => `- scene ${u.n}: at most ${u.maxWords} words in total (${u.why})`).join('\n')}\nRewrite ONLY those scenes' narration within those limits: keep the action (the control's exact label) in the first sentence and say what it does or shows in one short sentence after it. Keep every other scene, the visuals, the cues' words and the shorts exactly as they are. Same JSON format and the same rules.`,
+          content: `These scenes are too long for the footage that moves under them; the picture would freeze while the voice keeps talking:\n${unfit.map((u) => `- scene ${u.n}: at most ${u.maxWords} words in total (${u.why})`).join('\n')}\nRewrite ONLY those scenes' narration within those limits. A limit for a short applies to the scene's OPENING (the sentences up to the action and what it shows: shorts cut the rest at a sentence end), so shorten the opening and keep the teaching sentences after it when the tutorial limit allows; a limit for the tutorial applies to the whole scene. Keep the action (the control's exact label) in the first sentence. Keep every other scene, the visuals, the cues' words and the shorts exactly as they are. Same JSON format and the same rules.`,
         },
       ],
       WScript,

@@ -96,16 +96,16 @@
     "url": "https://playground.tensorflow.org/",
     "topic": "TensorFlow Playground",
     "episodeTitle": "How to Train a Neural Network in Your Browser",
-    "description": "Pick a dataset in TensorFlow Playground, press run and watch a small neural network learn to separate the dots.",
+    "description": "Train a small neural network in TensorFlow Playground on three datasets, see why the Spiral defeats it, and fix it by feeding in better input features.",
     "tags": [
       "neural networks",
       "machine learning",
       "TensorFlow"
     ],
     "thumbnailText": "Train a neural net",
-    "task": "Learn how a neural network learns from examples: pick a dataset in TensorFlow Playground, press run, and watch a small network learn to separate two colors of dots.",
-    "result": "After a few seconds of training the output colors the four corners blue and orange to match the Exclusive or data, the test loss drops close to zero and stops falling, and the test points the network never trained on fall on the right colors.",
-    "facts": "TensorFlow Playground (playground.tensorflow.org) runs a small neural network in the browser with no account; its headline reads 'Tinker With a Neural Network Right Here in Your Browser'. The left panel offers four datasets: Circle, Exclusive or, Gaussian and Spiral. The default network takes two inputs, X1 and X2, and has two hidden layers with 4 and 2 neurons, learning rate 0.03 and Tanh activation. The run button starts training and an Epoch counter counts the passes. The Output panel shows the test loss and training loss and colors the background by what the network predicts, blue or orange. Show test data adds the points held back from training (half the data by default). Lines between neurons show the weights; thicker lines mean larger weights. Exclusive or is a pattern a single straight line cannot separate, which is why it needs hidden layers.",
+    "task": "Train a neural network in TensorFlow Playground from start to finish: run it on the Circle data and read the loss, check it on test data, solve Exclusive or, watch the default network stall on the Spiral, then give it the sin(X1) and sin(X2) features so it learns the spiral, and look inside the hidden neurons to see what each one learned.",
+    "result": "The default network separates the Circle and the Exclusive or data with the test loss near zero; on the Spiral it stalls with the test loss stuck around 0.4 to 0.5; after sin(X1) and sin(X2) are turned on it learns the spiral and the test loss falls to about 0.1 or lower; hovering over a hidden neuron shows the simple pattern that one neuron learned.",
+    "facts": "TensorFlow Playground (playground.tensorflow.org) runs a small neural network in the browser with no account. Its headline reads 'Tinker With a Neural Network Right Here in Your Browser. Don't Worry, You Can't Break It. We Promise.' The page describes a neural network as a technique for building a computer program that learns from data: it tries to solve a problem over and over, each time strengthening the connections that lead to success and weakening those that lead to failure. DATA asks 'Which dataset do you want to use?' and offers four: Circle, Exclusive or, Gaussian and Spiral. Circle is selected when the page opens. Half the points are held back as test data by default ('Ratio of training to test data: 50%'). FEATURES asks 'Which properties do you want to feed in?': X1, X2, X1 squared, X2 squared, X1X2, sin(X1) and sin(X2). Only X1 and X2 are on at first. Clicking a feature turns it on and restarts the network. The default network has two hidden layers with 4 and 2 neurons, Tanh activation and learning rate 0.03. 'The outputs are mixed with varying weights, shown by the thickness of the lines.' The Run/Pause button starts training and the Epoch counter counts the passes over the data. Choosing another dataset or feature restarts the network and stops training. OUTPUT shows Test loss and Training loss. Loss measures how wrong the predictions are: lower is better. Test loss is measured on points the network never trained on. The background color shows what the network predicts for each area, and the intensity of the color shows how confident that prediction is. In general orange shows negative values and blue positive values; the data points are orange or blue for their class. Show test data adds the held-back test points to the output. Discretize output paints the prediction as two solid colors, which makes the boundary the network learned easy to see. Each hidden neuron shows a small picture of its own output: 'This is the output from one neuron. Hover to see it larger.' Neurons in the first hidden layer learn simple shapes; later layers combine them. Exclusive or is a pattern that a single straight line cannot separate. The Spiral is the hardest of the four datasets: with only X1 and X2 the default network gets stuck, while sin(X1) and sin(X2) give it wave-shaped inputs that follow the spiral's curves.",
     "plan": {
       "requiresLogin": [],
       "screen": "app",
@@ -114,70 +114,181 @@
           "id": "f1",
           "action": "goto",
           "url": "https://playground.tensorflow.org/",
-          "note": "Open TensorFlow Playground: the data on the left, the network in the middle, the output on the right",
+          "note": "Open TensorFlow Playground: DATA on the left, FEATURES and the hidden layers in the middle, OUTPUT on the right; the Circle data is selected",
           "waitAfter": 2
         },
         {
           "id": "f2",
           "action": "click",
-          "target": "Exclusive or",
-          "note": "Choose the Exclusive or dataset: blue and orange dots in opposite corners",
-          "waitAfter": 1.5
+          "target": "Run/Pause",
+          "note": "Press Run/Pause: the epoch counter climbs and the output background takes the shape of the circle",
+          "until": {
+            "probe": "tf-circle",
+            "timeout": 20
+          },
+          "waitAfter": 1
         },
         {
           "id": "f3",
-          "action": "click",
-          "target": "Run/Pause",
-          "note": "Press run: the network trains until the output separates the four corners and the test loss stops falling",
-          "until": {
-            "probe": "tf-xor",
-            "timeout": 30
-          },
-          "waitAfter": 1.5
+          "action": "look",
+          "target": "Test loss",
+          "note": "Test loss falls close to zero: the network separates the blue middle from the orange ring",
+          "waitAfter": 1,
+          "probe": "tf-circle"
         },
         {
           "id": "f4",
-          "action": "look",
-          "target": "Test loss",
-          "note": "The output colors the four corners blue and orange like the data, and the test loss is close to zero",
-          "waitAfter": 1,
-          "probe": "tf-xor"
+          "action": "click",
+          "target": "Show test data",
+          "note": "Turn on Show test data: the points held back from training also fall on the right colors",
+          "waitAfter": 2
         },
         {
           "id": "f5",
           "action": "click",
-          "target": "Show test data",
-          "note": "Turn on Show test data: points the network never trained on land on the right colors",
-          "waitAfter": 2.5
+          "target": "Discretize output",
+          "note": "Turn on Discretize output: the prediction becomes two solid colors with a sharp boundary",
+          "waitAfter": 2
         },
         {
           "id": "f6",
+          "action": "click",
+          "target": "Exclusive or",
+          "note": "Choose Exclusive or: blue and orange in opposite corners, a pattern no single straight line can split; the network restarts",
+          "waitAfter": 1.5
+        },
+        {
+          "id": "f7",
+          "action": "click",
+          "target": "Run/Pause",
+          "note": "Press Run/Pause: the hidden layers bend the boundary until the four corners are separated",
+          "until": {
+            "probe": "tf-xor",
+            "timeout": 30
+          },
+          "waitAfter": 1
+        },
+        {
+          "id": "f8",
           "action": "look",
           "target": "Training loss",
-          "note": "Training keeps running and both losses stay near zero: the network has learned the pattern",
-          "waitAfter": 2,
+          "note": "Training loss and test loss are both close to zero on Exclusive or",
+          "waitAfter": 1,
           "probe": "tf-xor"
+        },
+        {
+          "id": "f9",
+          "action": "click",
+          "target": "Spiral",
+          "note": "Choose Spiral: two interleaved arms of blue and orange, the hardest dataset",
+          "waitAfter": 1.5
+        },
+        {
+          "id": "f10",
+          "action": "click",
+          "target": "Run/Pause",
+          "note": "Press Run/Pause: with only X1 and X2 the network trains but cannot follow the spiral arms",
+          "until": {
+            "probe": "tf-stalled",
+            "timeout": 40
+          },
+          "waitAfter": 1
+        },
+        {
+          "id": "f11",
+          "action": "look",
+          "target": "Test loss",
+          "note": "The test loss stops improving and stays high, around 0.4 to 0.5: the default network is stuck on the Spiral",
+          "waitAfter": 1,
+          "probe": "tf-stalled"
+        },
+        {
+          "id": "f12",
+          "action": "click",
+          "target": "sin(X1)",
+          "selector": "#canvas-sinX",
+          "note": "Click the sin(X1) feature to feed in a wave-shaped input; the network restarts",
+          "waitAfter": 1.5
+        },
+        {
+          "id": "f13",
+          "action": "click",
+          "target": "sin(X2)",
+          "selector": "#canvas-sinY",
+          "note": "Click the sin(X2) feature as well: now four inputs feed the same network",
+          "waitAfter": 1.5
+        },
+        {
+          "id": "f14",
+          "action": "click",
+          "target": "Run/Pause",
+          "note": "Press Run/Pause again: this time the output follows the spiral arms",
+          "until": {
+            "probe": "tf-spiral",
+            "timeout": 60
+          },
+          "waitAfter": 1.5
+        },
+        {
+          "id": "f15",
+          "action": "look",
+          "target": "Test loss",
+          "note": "The test loss drops to about 0.1 or lower: the same network learned the spiral once it got better features",
+          "waitAfter": 1,
+          "probe": "tf-spiral"
+        },
+        {
+          "id": "f16",
+          "action": "hover",
+          "target": "first neuron of the first hidden layer",
+          "selector": "#canvas-1",
+          "note": "Hover over a neuron in the first hidden layer: the output shows the simple pattern this one neuron learned",
+          "waitAfter": 2.5
+        },
+        {
+          "id": "f17",
+          "action": "hover",
+          "target": "first neuron of the second hidden layer",
+          "selector": "#canvas-5",
+          "note": "Hover over a neuron in the second hidden layer: it combines the first layer into a more complex shape",
+          "waitAfter": 2.5
         }
       ]
     },
     "controls": [
       "f2",
-      "f3",
-      "f5"
+      "f4",
+      "f5",
+      "f6",
+      "f7",
+      "f9",
+      "f10",
+      "f12",
+      "f13",
+      "f14",
+      "f16",
+      "f17"
     ],
     "expect": {
-      "f4": "Epoch (?!000,000)\\d{3},\\d{3}[\\s\\S]*Test loss 0\\.\\d+",
-      "f6": "Test loss 0\\.\\d+"
-    },
-    "verified": {
-      "at": "2026-12-11",
-      "how": "Replayed with the pipeline's own recorder (headless Chromium, en-US, fresh profile, no login, no vision guessing): every control found by its visible label, expected result matched on screen, frames checked by eye, 0 model requests",
-      "footage": 77.8
+      "f3": "Test loss 0\\.0\\d+",
+      "f8": "Training loss 0\\.0\\d+",
+      "f11": "Test loss 0\\.[2-9]\\d*",
+      "f15": "Test loss 0\\.(0\\d+|1[0-5]?\\d*)"
     },
     "probes": {
-      "f3": "tf-xor",
-      "f4": "tf-xor",
-      "f6": "tf-xor"
+      "f2": "tf-circle",
+      "f3": "tf-circle",
+      "f7": "tf-xor",
+      "f8": "tf-xor",
+      "f10": "tf-stalled",
+      "f11": "tf-stalled",
+      "f14": "tf-spiral",
+      "f15": "tf-spiral"
+    },
+    "verified": {
+      "at": "2026-12-13",
+      "how": "Replayed with the pipeline's own recorder (headless Chromium 1600x900 CSS, en-US, fresh profile, no login, no vision guessing): every control found by its visible label or, for the sin(X1)/sin(X2) features and the neurons, a fixed selector; all 8 page probes passed (Circle, Exclusive or, Spiral stalled, Spiral learned); frames checked by eye; 0 model requests",
+      "footage": 101.8
     }
   },
   {

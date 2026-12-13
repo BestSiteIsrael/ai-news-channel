@@ -35,7 +35,9 @@ export function planQuality(plan: RecPlan): string[] {
   const urls = steps.filter((s) => s.action === 'goto').map((s) => normUrl(s.url ?? ''));
   const dupUrl = urls.filter((u, i) => urls.indexOf(u) !== i);
   if (dupUrl.length) problems.push(`opens the same page twice (${[...new Set(dupUrl)].join(', ')})`);
-  const keys = steps.filter((s) => s.action !== 'goto' && s.target).map((s) => `${s.action}:${s.target!.toLowerCase().trim()}`);
+  // The same control again is padding, unless that step's own result is checked by a page probe (a
+  // verified recipe running a new dataset shows a different, verified outcome).
+  const keys = steps.filter((s) => s.action !== 'goto' && s.target && !s.until && !s.probe).map((s) => `${s.action}:${s.target!.toLowerCase().trim()}`);
   const dupKey = keys.filter((k, i) => keys.indexOf(k) !== i);
   if (dupKey.length) problems.push(`repeats a step (${[...new Set(dupKey)].join(', ')})`);
   let run = 0;
