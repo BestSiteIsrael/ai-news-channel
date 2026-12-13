@@ -21,6 +21,8 @@ export type Piece = { outStart: number; outEnd: number; srcStart: number; rate: 
  */
 /** Slowest playback used instead of freezing the screen (scrolls and page loads still read naturally). */
 export const MIN_RATE = 0.45;
+/** Recording seconds after an action that play at real speed, so its response shows as it happened. */
+export const REACT_S = 1.2;
 
 export function timeMap(clipFrom: number, clipTo: number, duration: number, anchors: Knot[], maxRate = 2.5): Piece[] {
   const knots: Knot[] = [{ out: 0, src: clipFrom }];
@@ -36,11 +38,24 @@ export function timeMap(clipFrom: number, clipTo: number, duration: number, anch
 
   const pieces: Piece[] = [];
   for (let i = 0; i + 1 < knots.length; i++) {
-    const a = knots[i];
+    let a = knots[i];
     const b = knots[i + 1];
-    const outSpan = b.out - a.out;
-    const srcSpan = Math.max(0, b.src - a.src);
+    let outSpan = b.out - a.out;
+    let srcSpan = Math.max(0, b.src - a.src);
     if (outSpan <= 0) continue;
+    // Right after an action with time to spare, its response plays at real speed; the spare time
+    // (slow motion or a hold) comes after that, never between the click and what it does.
+    const react = i > 0 && srcSpan < outSpan ? Math.min(REACT_S, srcSpan) : 0;
+    if (react > 0.03) {
+      pieces.push({ outStart: a.out, outEnd: a.out + react, srcStart: a.src, rate: 1 });
+      a = { out: a.out + react, src: a.src + react };
+      outSpan -= react;
+      srcSpan -= react;
+      if (srcSpan <= 0.001) {
+        if (outSpan > 0.001) pieces.push({ outStart: a.out, outEnd: b.out, srcStart: Math.max(a.src, b.src) - 0.001, rate: 0 });
+        continue;
+      }
+    }
     if (srcSpan / outSpan > maxRate) {
       // Too much recording for the time: play fast, then jump-cut the rest (keep the end of the span).
       const playSrc = outSpan * maxRate;

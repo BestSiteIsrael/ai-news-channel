@@ -1,4 +1,6 @@
+import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import ffmpegPath from 'ffmpeg-static';
 import path from 'node:path';
 import { FPS, type VerticalProps, type WalkthroughProps } from '../../remotion/types.ts';
 import { outAt, planClip } from '../../remotion/walk.ts';
@@ -28,6 +30,8 @@ const opening = (o: EditOutput) => (props(o).opening?.durationInFrames ?? 0) / F
 export type OutputCheck = {
   name: string;
   file: string;
+  /** The file's own duration and, for a full tutorial, the agreed 3-6 minute range. */
+  length?: { seconds: number; min?: number; max?: number; ok: boolean };
   framesRead: number;
   foreignFrames: { t: number; words: string }[];
   emailFrames: number[];
@@ -148,7 +152,21 @@ export async function checkOutput(o: EditOutput, file: string, workDir: string, 
   const sync = syncCheck(o);
   const clicks = verifyClicks(file, o, workDir);
   const clicksOk = clicks.timings.every((x) => x.ok);
-  return { name: o.name, file, framesRead: scan.frames, foreignFrames, emailFrames, textIssues: issues, phone, stills, sync, ok: !foreignFrames.length && !emailFrames.length && !issues.length && phoneOk && stills.longest <= limit && !sync.missing.length && clicksOk, clicks };
+  const length = fileLength(file, o.name.startsWith('tutorial'));
+  return { name: o.name, file, framesRead: scan.frames, foreignFrames, emailFrames, textIssues: issues, phone, stills, sync, length, ok: !foreignFrames.length && !emailFrames.length && !issues.length && phoneOk && stills.longest <= limit && !sync.missing.length && clicksOk && length.ok, clicks };
+}
+
+/** Duration read from the exported file itself; a full tutorial must run 180-360 s. */
+export function fileLength(file: string, tutorial: boolean): NonNullable<OutputCheck['length']> {
+  let txt = '';
+  try {
+    execFileSync(ffmpegPath as unknown as string, ['-hide_banner', '-i', file], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
+  } catch (e) {
+    txt = String((e as { stderr?: string }).stderr ?? '');
+  }
+  const m = /Duration: (\d+):(\d+):([\d.]+)/.exec(txt);
+  const seconds = m ? Math.round((+m[1] * 3600 + +m[2] * 60 + +m[3]) * 100) / 100 : 0;
+  return tutorial ? { seconds, min: 180, max: 360, ok: seconds >= 180 && seconds <= 360 } : { seconds, ok: seconds > 0 };
 }
 
 /** Every click and typed entry must play when the voice says it: its cue was found in the scene's narration. */

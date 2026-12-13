@@ -11,10 +11,19 @@ export type Narration = {
   out: string;
   duration: number;
   engine: string;
+  /** The exact voice: engine, and for Gemini the model, voice name and style (one per episode). */
+  voice?: string;
   words: Word[];
   /** Loudness per video frame, 0..1. */
   levels: number[];
 };
+
+/** The episode's single voice, or an error naming the mix (a mixed track never reaches the edit). */
+export function oneVoice(items: { id: string; engine: string; voice?: string }[]): string {
+  const voices = new Set(items.map((n) => n.voice ?? n.engine));
+  if (voices.size !== 1) throw new Error(`voice: the narration mixes voices (${[...voices].join(', ')}); it must be voiced again as a whole`);
+  return [...voices][0];
+}
 
 /** Narrates each item with the configured engines (Gemini TTS first) and returns word timings. */
 export async function narrate(items: { id: string; text: string }[], workDir: string): Promise<Narration[]> {
@@ -44,5 +53,7 @@ export async function narrate(items: { id: string; text: string }[], workDir: st
   // The result is the last JSON line; anything a TTS library printed before it is ignored.
   const line = stdout.trim().split('\n').reverse().find((l) => l.startsWith('{"items"'));
   if (!line) throw new Error(`TTS returned no result: ${stdout.slice(-300)}`);
-  return (JSON.parse(line) as { items: Narration[] }).items;
+  const r = JSON.parse(line) as { items: Narration[]; voice?: string; requests?: Record<string, number> };
+  oneVoice(r.items);
+  return r.items;
 }

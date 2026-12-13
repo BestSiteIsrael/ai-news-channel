@@ -87,17 +87,45 @@ def decode_audio(raw, mime):
 
 
 # ---------------------------------------------------------------- Gemini TTS
+class DailyQuota(Exception):
+    """A model's free daily quota is gone: it is not asked again in this run."""
+
+
+class Unusable(Exception):
+    """A voice could not finish (model missing, request rejected, rate limit that did not clear)."""
+
+
+RATE_WAIT = float(os.environ.get("TTS_RATE_WAIT", "35"))
+RATE_TRIES = int(os.environ.get("TTS_RATE_TRIES", "4"))
+
+
+class MockHTTP(Exception):
+    def __init__(self, code, body):
+        super().__init__(f"HTTP {code}")
+        self.code, self.body = code, body
+
+
 class Gemini:
+    """Gemini TTS, one model at a time. A track is voiced on one model only; this class never moves a
+    request to another model (that is the episode-level decision in main())."""
     name = "gemini"
     base = "https://generativelanguage.googleapis.com/v1beta"
 
     def __init__(self, cfg):
-        self.key = os.environ.get("GEMINI_API_KEY", "")
-        if not self.key:
-            raise RuntimeError("GEMINI_API_KEY not set")
+        # TTS_MOCK (tests only): scripted quota behaviour per model; the audio comes from Kokoro.
+        self.mock = json.loads(os.environ["TTS_MOCK"]) if os.environ.get("TTS_MOCK") else None
+        self.calls = {}
+        self.exhausted = set()
         self.voice = cfg.get("geminiVoice", "Charon")
         self.style = cfg.get("geminiStyle", "")
-        self.models = self._models(cfg.get("geminiModels", []))
+        if self.mock:
+            self.models = list(self.mock["models"])
+            self._kokoro = Kokoro(cfg)
+        else:
+            self.key = os.environ.get("GEMINI_API_KEY", "")
+            if not self.key:
+                raise RuntimeError("GEMINI_API_KEY not set")
+            self.models = self._models(cfg.get("geminiModels", []))
         if not self.models:
             raise RuntimeError("no Gemini TTS model available")
         log(f"gemini tts models: {self.models}")
@@ -118,7 +146,19 @@ class Gemini:
                       key=lambda n: ([-int(x) for x in re.findall(r"\d+", n)[:2]], "lite" in n, "preview" in n))
         return ordered + rest
 
-    def synth(self, text):
+    def voice_key(self, model):
+        styled = bool(self.style) and not model.startswith("gemini-3.8")
+        return f"gemini:{model}:{self.voice}" + (":styled" if styled else "")
+
+    def _request(self, model, text):
+        self.calls[model] = self.calls.get(model, 0) + 1
+        if self.mock:
+            n = self.calls[model]
+            if n > self.mock.get("dailyAfter", {}).get(model, 10 ** 9):
+                raise MockHTTP(429, '{"error":{"code":429,"details":[{"quotaId":"GenerateRequestsPerDayPerProjectPerModel-FreeTier"}]}}')
+            if n <= self.mock.get("minuteFirst", {}).get(model, 0):
+                raise MockHTTP(429, '{"error":{"code":429,"details":[{"quotaId":"GenerateRequestsPerMinutePerProjectPerModel-FreeTier"}]}}')
+            return self._kokoro.synth(text.split(": ", 1)[1] if text.startswith(self.style + ": ") and self.style else text), None
         body = {
             "contents": [{"parts": [{"text": text}]}],
             "generationConfig": {
@@ -126,55 +166,60 @@ class Gemini:
                 "speechConfig": {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": self.voice}}},
             },
         }
+        req = urllib.request.Request(f"{self.base}/models/{model}:generateContent?key={self.key}",
+                                     data=json.dumps(body).encode(), headers={"content-type": "application/json"})
+        try:
+            res = json.load(urllib.request.urlopen(req, timeout=300))
+        except urllib.error.HTTPError as e:
+            raise MockHTTP(e.code, e.read().decode())
+        part = next(p for p in res["candidates"][0]["content"]["parts"] if "inlineData" in p)["inlineData"]
+        return decode_audio(base64.b64decode(part["data"]), part.get("mimeType", "")), res.get("usageMetadata")
+
+    def synth_on(self, model, text):
+        """Voice text on exactly this model and voice. A per-minute limit waits and retries the same model
+        (bounded); a daily limit raises DailyQuota and marks the model exhausted for the run."""
+        if model in self.exhausted:
+            raise DailyQuota(f"{model} already exhausted today")
+        # Gemini 3.8 TTS reads a style prefix aloud instead of following it, so it gets the bare text.
+        styled = self.style and not model.startswith("gemini-3.8")
+        text = f"{self.style}: {text}" if styled else text
         last = None
-        for model in list(self.models):
-            # Gemini 3.8 TTS reads a style prefix aloud instead of following it, so it gets the bare text.
-            styled = self.style and not model.startswith("gemini-3.8")
-            body["contents"][0]["parts"][0]["text"] = f"{self.style}: {text}" if styled else text
-            for attempt in range(3):
-                t0 = time.time()
-                try:
-                    gemini_allowed()
-                    req = urllib.request.Request(f"{self.base}/models/{model}:generateContent?key={self.key}",
-                                                 data=json.dumps(body).encode(), headers={"content-type": "application/json"})
-                    res = json.load(urllib.request.urlopen(req, timeout=300))
-                    record_usage(model, "tts", 200, True, attempt, int((time.time() - t0) * 1000), res.get("usageMetadata"))
-                    part = next(p for p in res["candidates"][0]["content"]["parts"] if "inlineData" in p)["inlineData"]
-                    self.last_model = model
-                    return decode_audio(base64.b64decode(part["data"]), part.get("mimeType", ""))
-                except urllib.error.HTTPError as e:
-                    full = e.read().decode()
-                    msg = full[:300]
-                    # The quota that was hit (per minute / per day) is deep in the error details.
-                    qid = re.findall(r'"quotaId":\s*"([^"]+)"', full)
-                    record_usage(model, "tts", e.code, False, attempt, int((time.time() - t0) * 1000), error=(f"{','.join(qid)} " if qid else "") + msg)
-                    if qid:
-                        msg = f"[{','.join(qid)}] " + msg
-                    last = f"{model} HTTP {e.code}: {msg}"
-                    log(f"gemini {last}")
-                    daily = "perday" in msg.lower().replace(" ", "")
-                    if e.code == 429 and not daily and attempt < 2:
-                        time.sleep(35)
-                        continue
-                    if e.code in (429, 404, 400):
-                        if model in self.models and (e.code != 429 or daily or attempt == 2):
-                            self.models.remove(model)  # quota gone or model unusable today
-                        break
-                    if e.code >= 500 and attempt < 2:
-                        time.sleep(10)
-                        continue
-                    break
-                except Exception as e:
-                    if "Gemini call blocked" in str(e):
-                        raise
-                    record_usage(model, "tts", 0, False, attempt, int((time.time() - t0) * 1000), error=str(e))
-                    last = f"{model}: {e}"
-                    log(f"gemini {last}")
-                    if attempt < 2:
-                        time.sleep(5)
-                        continue
-                    break
-        raise RuntimeError(f"gemini tts failed: {last}")
+        for attempt in range(RATE_TRIES):
+            t0 = time.time()
+            gemini_allowed()
+            try:
+                wav, usage = self._request(model, text)
+                record_usage(model, "tts", 200, True, attempt, int((time.time() - t0) * 1000), usage)
+                return wav
+            except MockHTTP as e:
+                qid = re.findall(r'"quotaId":\s*"([^"]+)"', e.body)
+                msg = (f"[{','.join(qid)}] " if qid else "") + e.body[:300]
+                record_usage(model, "tts", e.code, False, attempt, int((time.time() - t0) * 1000), error=msg)
+                last = f"{model} HTTP {e.code}: {msg}"
+                log(f"gemini {last}")
+                quota = " ".join(qid).lower() + " " + e.body.lower().replace(" ", "")
+                if e.code == 429 and "perday" in quota:
+                    self.exhausted.add(model)
+                    raise DailyQuota(last)
+                if (e.code == 429 or e.code >= 500) and attempt < RATE_TRIES - 1:
+                    wait = RATE_WAIT * (attempt + 1) if e.code == 429 else min(10, RATE_WAIT)
+                    log(f"   {'per-minute limit' if e.code == 429 else 'server error'}: waiting {wait:.0f}s, then the same model and voice again")
+                    time.sleep(wait)
+                    continue
+                raise Unusable(last)
+            except (DailyQuota, Unusable):
+                raise
+            except Exception as e:
+                if "Gemini call blocked" in str(e):
+                    raise
+                record_usage(model, "tts", 0, False, attempt, int((time.time() - t0) * 1000), error=str(e))
+                last = f"{model}: {e}"
+                log(f"gemini {last}")
+                if attempt < 2:
+                    time.sleep(min(5, RATE_WAIT))
+                    continue
+                raise Unusable(last)
+        raise Unusable(last)
 
 
 # ---------------------------------------------------------------- Chatterbox
@@ -407,82 +452,91 @@ def groups_of(items, limit):
     return out
 
 
+def voice_track(items, eng, model):
+    """Every item of the episode on one voice, or an exception (nothing partial is kept)."""
+    raw = {}
+    if model is not None:
+        # Free tier: several consecutive scenes in one request (far fewer requests against the daily
+        # quota), cut back into scenes at the pauses whisper hears between them; a group that cannot be
+        # split safely is voiced scene by scene on the SAME model and voice.
+        for g in groups_of(items, GROUP_WORDS if GROUP_WORDS > 0 else 1):
+            ids = "+".join(it["id"] for it in g)
+            t = time.time()
+            if len(g) > 1:
+                wav = eng.synth_on(model, "\n\n".join(it["text"] for it in g))
+                parts = split_group(wav, g)
+                if parts:
+                    for it, p in zip(g, parts):
+                        raw[it["id"]] = p
+                    log(f"tts {ids}: {model} {len(wav) / SR:.1f}s audio in one request ({time.time() - t:.0f}s), split at the scene pauses")
+                    continue
+                log(f"tts {ids}: one request ({len(wav) / SR:.1f}s) could not be split safely; these scenes one by one on {model}")
+            for it in g:
+                t = time.time()
+                raw[it["id"]] = eng.synth_on(model, it["text"])
+                log(f"tts {it['id']}: {model} {len(raw[it['id']]) / SR:.1f}s audio in {time.time() - t:.0f}s")
+    else:
+        for it in items:
+            t = time.time()
+            raw[it["id"]] = eng.synth(it["text"])
+            log(f"tts {it['id']}: {eng.name} {len(raw[it['id']]) / SR:.1f}s audio in {time.time() - t:.0f}s")
+    return raw
+
+
 def main():
     # Libraries (e.g. resemble-perth) print to stdout; keep stdout clean for the JSON result.
     result_out, sys.stdout = sys.stdout, sys.stderr
     job = json.load(open(sys.argv[1], encoding="utf8"))
     cfg = job.get("voice", {})
     order = job.get("engines", ["gemini", "chatterbox", "kokoro"])
-    loaded, failed = {}, set()
+    items = job["items"]
 
-    def engine(name):
-        if name not in loaded:
-            loaded[name] = ENGINES[name](cfg)
-        return loaded[name]
-
-    def synth_with(item, names):
-        for name in names:
-            if name in failed:
-                continue
-            try:
-                t = time.time()
-                wav = engine(name).synth(item["text"])
-                log(f"tts {item['id']}: {name} {len(wav) / SR:.1f}s audio in {time.time() - t:.0f}s")
-                return wav, name
-            except Exception as e:
-                log(f"tts {item['id']}: {name} failed: {e}")
-                failed.add(name)  # don't retry a broken engine (e.g. quota gone) for every item
-        raise SystemExit(f"all TTS engines failed for {item['id']}")
-
-    def key(name):
-        # A voice is the engine and, for Gemini, the model (models deliver the same voice differently).
-        return f"gemini:{getattr(loaded.get('gemini'), 'last_model', '')}" if name == "gemini" else name
-
-    raw = {}
-    # Free tier: several consecutive scenes in one Gemini request (far fewer requests against the daily
-    # quota), cut back into scenes at the pauses whisper hears between them.
-    if order and order[0] == "gemini" and GROUP_WORDS > 0:
-        for g in groups_of(job["items"], GROUP_WORDS):
-            if len(g) < 2 or "gemini" in failed:
-                continue
-            try:
-                t = time.time()
-                wav = engine("gemini").synth("\n\n".join(it["text"] for it in g))
-                parts = split_group(wav, g)
-                ids = "+".join(it["id"] for it in g)
-                if not parts:
-                    log(f"tts {ids}: one request ({len(wav) / SR:.1f}s) could not be split safely; voicing these scenes one by one")
-                    continue
-                for it, p in zip(g, parts):
-                    raw[it["id"]] = (p, "gemini", key("gemini"))
-                log(f"tts {ids}: gemini {len(wav) / SR:.1f}s audio in one request ({time.time() - t:.0f}s), split at the scene pauses")
-            except Exception as e:
-                if "Gemini call blocked" in str(e):
-                    raise
-                log(f"tts group: gemini failed ({e}); voicing scene by scene")
-    for item in job["items"]:
-        if item["id"] not in raw:
-            wav, name = synth_with(item, order)
-            raw[item["id"]] = (wav, name, key(name))
-
-    # One voice per video: if an engine or a Gemini model dropped out midway (e.g. its daily quota),
-    # re-voice the other items with the voice that is still working.
-    used = {k for _, _, k in raw.values()}
-    if len(used) > 1:
-        last = raw[job["items"][-1]["id"]]
-        final_name, final_key = last[1], last[2]
-        log(f"mixed voices ({', '.join(sorted(used))}) — re-voicing everything with {final_key}")
-        for item in job["items"]:
-            if raw[item["id"]][2] != final_key:
-                wav, name = synth_with(item, [final_name])
-                raw[item["id"]] = (wav, name, key(name))
-        still = {k for _, _, k in raw.values()}
-        if len(still) > 1:
-            raise SystemExit(f"could not voice the video with one voice ({', '.join(sorted(still))})")
+    # The voice stage is atomic per episode: each candidate voice (one Gemini model with one voice
+    # configuration, or one local engine) voices the WHOLE episode. A candidate that cannot finish is
+    # dropped with all its audio, and the next one starts again from the first scene.
+    candidates = []
+    for name in order:
+        try:
+            eng = ENGINES[name](cfg)
+        except Exception as e:
+            if "Gemini call blocked" in str(e):
+                raise
+            log(f"tts: {name} unavailable ({e})")
+            continue
+        eng.name = name
+        if name == "gemini":
+            candidates += [(eng, m, eng.voice_key(m)) for m in eng.models]
+        else:
+            voice = cfg.get(f"{name}Voice", "")
+            candidates.append((eng, None, f"{name}:{voice}" if voice else name))
+    raw, chosen, tried = None, None, []
+    for eng, model, key in candidates:
+        if model is not None and model in eng.exhausted:
+            continue
+        try:
+            log(f"tts: voicing the whole episode ({len(items)} scenes) with {key}")
+            raw = voice_track(items, eng, model)
+            chosen = (eng, model, key)
+            break
+        except (DailyQuota, Unusable, RuntimeError, OSError) as e:
+            if "Gemini call blocked" in str(e):
+                raise
+            tried.append(f"{key}: {str(e)[:160]}")
+            log(f"tts: {key} cannot finish the episode ({'daily quota' if isinstance(e, DailyQuota) else 'unusable'}); "
+                f"its partial audio is discarded and the episode restarts on the next voice")
+            raw = None
+    if not chosen:
+        raise SystemExit("no single voice could voice the whole episode: " + " | ".join(tried))
+    eng, model, used_key = chosen
+    used_name = eng.name
+    if used_name != "gemini":
+        log(f"tts: FALLBACK — the whole episode is voiced with {used_key} (no Gemini TTS model could finish it)")
+    # One consistent voice, verified: every item came from the chosen candidate.
+    assert set(raw) == {it["id"] for it in items}
 
     results = []
-    for item in job["items"]:
-        wav, used_name, used_key = raw[item["id"]]
+    for item in items:
+        wav = raw[item["id"]]
         wav, _ = strip_unscripted(trim_silence(wav), item["text"].split())
         wav = trim_silence(wav)
         peak = float(np.max(np.abs(wav))) or 1.0
@@ -497,7 +551,7 @@ def main():
             "words": [{"w": w, "start": round(s, 3), "end": round(e, 3)} for w, (s, e) in zip(words, times)],
             "levels": envelope(wav),
         })
-    result_out.write("\n" + json.dumps({"items": results}) + "\n")
+    result_out.write("\n" + json.dumps({"items": results, "voice": used_key, "requests": getattr(eng, "calls", {})}) + "\n")
     result_out.flush()
 
 

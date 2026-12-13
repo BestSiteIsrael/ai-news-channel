@@ -81,3 +81,13 @@ jobs:
             key.enc
           retention-days: 7
           if-no-files-found: error
+      - name: Pipeline result (after the encrypted bundle is uploaded)
+        if: always()
+        run: |
+          # exit.txt holds only "exit=<code>"; the diagnostics stay in the encrypted bundle.
+          s=$(sed -n 's/^exit=//p' exit.txt 2>/dev/null)
+          if [ "${s:-missing}" != "0" ]; then
+            echo "::error::pipeline exited ${s:-without a result}; diagnostics are in the encrypted bundle"
+            exit 1
+          fi
+          echo "pipeline succeeded"

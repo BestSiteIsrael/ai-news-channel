@@ -71,6 +71,7 @@ export function unfitScenes(script: Script, fit: FitNote[]): { id: string; n: nu
 /** The agreed full-tutorial length. */
 export const TUTORIAL_MIN_S = 180;
 export const TUTORIAL_MAX_S = 360;
+export const PRE_VOICE_MARGIN_S = 15;
 
 /** Seconds of the landscape tutorial an edit of these narrations would run (scenes plus opening/closing). */
 function tutorialSeconds(edit: ReturnType<typeof buildEdit>): number {
@@ -124,7 +125,8 @@ export function preVoiceCheck(script: Script, rec: Recording, frames: Frames, cu
     }
   }
   const problems: string[] = [];
-  if (seconds < TUTORIAL_MIN_S) problems.push(`the tutorial would run about ${seconds}s (${words} words), under the agreed ${TUTORIAL_MIN_S}s`);
+  // A margin over the 180 s floor: the estimate was within about 5% of the real Gemini voice (runs 8, 9).
+  if (seconds < TUTORIAL_MIN_S + PRE_VOICE_MARGIN_S) problems.push(`the tutorial would run about ${seconds}s (${words} words), under the ${TUTORIAL_MIN_S + PRE_VOICE_MARGIN_S}s needed for a safe ${TUTORIAL_MIN_S / 60}-minute tutorial`);
   if (seconds > TUTORIAL_MAX_S) problems.push(`the tutorial would run about ${seconds}s, over ${TUTORIAL_MAX_S}s`);
   if (unsaid.length) problems.push(`actions the narration does not say: ${unsaid.join(', ')}`);
   return { ok: !problems.length, seconds, words, unsaid, problems };

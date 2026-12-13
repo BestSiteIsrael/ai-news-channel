@@ -12,7 +12,7 @@ import { factCheck } from './script/factcheck.ts';
 import { writeScript, youtubeDescription } from './script/write.ts';
 import { localStore } from './store/local.ts';
 import { mirrorToWix, wixEnabled, wixStore } from './store/wix.ts';
-import { narrate, type Narration } from './tts/index.ts';
+import { narrate, oneVoice, type Narration } from './tts/index.ts';
 import type { Episode, Story } from './types.ts';
 import { capturePages } from './visuals/capture.ts';
 import { planRecording } from './record/plan.ts';
@@ -344,7 +344,7 @@ async function produceWalkthrough(ep: Episode, workDir: string, outDir: string, 
     // is said where it happens and the tutorial reaches the agreed length at the measured speaking pace.
     let pv = preVoiceCheck(ep.script, rec, frames, cueInNarration);
     log(`pre-voice: ${pv.ok ? 'PASS' : 'FAIL'} — about ${pv.seconds}s of tutorial from ${pv.words} words${pv.ok ? '' : `: ${pv.problems.join('; ')}`}`);
-    if (!pv.ok && pv.seconds < 180) {
+    if (!pv.ok && pv.seconds < 195) {
       // One substantive rewrite: teaching appended to the scenes whose footage has room, then checked again.
       setStage('script', ep.id);
       const ext = await extendTeaching(ep.script, story, rec, frames);
@@ -377,23 +377,27 @@ async function produceWalkthrough(ep: Episode, workDir: string, outDir: string, 
     const prev = unchangedNarration(workDir, s.scenes);
     const todo = s.scenes.filter((x) => !prev.has(x.id));
     let fresh = todo.length ? await narrate(todo.map((x) => ({ id: x.id, text: x.narration })), workDir) : [];
-    const prevEngines = new Set([...prev.values()].map((n) => n.engine));
-    if (prev.size && fresh.some((n) => !prevEngines.has(n.engine))) {
-      warn('voice: the changed scenes came from a different voice engine; voicing the whole episode again');
+    const prevVoices = new Set([...prev.values()].map((n) => n.voice ?? n.engine));
+    if (prev.size && (prevVoices.size > 1 || fresh.some((n) => !prevVoices.has(n.voice ?? n.engine)))) {
+      warn('voice: the changed scenes came from a different voice; voicing the whole episode again');
       prev.clear();
       fresh = await narrate(s.scenes.map((x) => ({ id: x.id, text: x.narration })), workDir);
     } else if (prev.size) log(`voice: reused ${prev.size} unchanged scenes, voiced ${todo.length}`);
     narrations = s.scenes.map((x) => prev.get(x.id) ?? fresh.find((n) => n.id === x.id)!);
     const texts = Object.fromEntries(s.scenes.map((x) => [x.id, x.narration]));
     writeFileSync(path.join(workDir, 'narration.json'), JSON.stringify({ scriptHash: hashOf(s.scenes.map((x) => [x.id, x.narration])), createdAt: new Date().toISOString(), texts, items: narrations }, null, 2));
-    log(`voice engines used: ${[...new Set(narrations.map((n) => n.engine))].join(', ')}`);
   }
+  // One consistent voice for every scene, checked before any edit or render.
+  log(`voice: ${oneVoice(narrations)} for all ${narrations.length} scenes`);
 
   // 4. Edit data for all outputs (deterministic, no model calls).
   const edit: EditData = buildEdit(ep, narrations, rec, { presenter: opts.presenter, frames, workDir });
   for (const f of edit.fit ?? []) if (f.kept < f.of || f.unfit) log(`fit ${f.group} ${f.scene}: ${f.kept}/${f.of} sentences, longest still ${f.still}s (max ${f.limit}s)${f.unfit ? ' — DOES NOT FIT' : ''}`);
   saveEdit(workDir, edit);
   for (const w of edit.warnings) warn(`edit: ${w}`);
+  // With the real voice: the full tutorial must still run 3-6 minutes after fitting, or rendering stops here.
+  const tut = edit.outputs.find((o) => o.name === 'tutorial-landscape');
+  if (tut && (tut.seconds < 180 || tut.seconds > 360)) throw new Error(`voiced tutorial would run ${tut.seconds.toFixed(1)}s after fitting to the footage (agreed 180-360s); not rendered`);
   stageAssets(rec, recDir, workDir);
 
   // 5. Render: model calls are blocked from here on.
@@ -429,6 +433,8 @@ export async function renderFromSaved(id: string, workDir: string, outDir: strin
   process.env.GEMINI_FORBIDDEN = '1';
   setStage('render', id);
   try {
+    const nf = path.join(workDir, 'narration.json');
+    if (existsSync(nf)) oneVoice((JSON.parse(readFileSync(nf, 'utf8')) as { items: Narration[] }).items);
     const edit = opts.edit ?? loadEdit(workDir, opts.editName);
     const r = await renderEdit(edit, workDir, outDir, { only: opts.only, force: opts.force });
     if (opts.gate === false) return { ...r, gate: undefined };
@@ -439,7 +445,7 @@ export async function renderFromSaved(id: string, workDir: string, outDir: strin
     const gate = await exportGate(edit, outDir, workDir, durations, opts.only?.length ? names : undefined);
     for (const o of gate.outputs)
       (o.ok ? log : warn)(
-        `export gate ${o.ok ? 'PASS' : 'FAIL'} ${o.name}: ${o.framesRead} frames read, foreign-text frames ${o.foreignFrames.length}, e-mail frames ${o.emailFrames.length}, text issues ${o.textIssues.length}${o.phone ? `, phone-readable ${o.phone.readable}/${o.phone.moments}` : ''}${o.stills ? `, longest still ${o.stills.longest}s (max ${o.stills.limit}s)` : ''}${o.sync ? `, actions in sync ${o.sync.cued}/${o.sync.actions}${o.sync.missing.length ? ` (not said: ${o.sync.missing.join('; ')})` : ''}` : ''}${o.clicks ? `, measured on the file ${o.clicks.inSync}/${o.clicks.checked} in sync${o.clicks.unverified ? ` (${o.clicks.unverified} without a visible change)` : ''}${o.clicks.timings.filter((x) => !x.ok).map((x) => ` [${x.scene}: ${x.label}: ${x.note}]`).join('')}` : ''}`,
+        `export gate ${o.ok ? 'PASS' : 'FAIL'} ${o.name}: ${o.length ? `length ${o.length.seconds}s${o.length.min ? ` (${o.length.min}-${o.length.max}s)` : ''}, ` : ''}${o.framesRead} frames read, foreign-text frames ${o.foreignFrames.length}, e-mail frames ${o.emailFrames.length}, text issues ${o.textIssues.length}${o.phone ? `, phone-readable ${o.phone.readable}/${o.phone.moments}` : ''}${o.stills ? `, longest still ${o.stills.longest}s (max ${o.stills.limit}s)` : ''}${o.sync ? `, actions in sync ${o.sync.cued}/${o.sync.actions}${o.sync.missing.length ? ` (not said: ${o.sync.missing.join('; ')})` : ''}` : ''}${o.clicks ? `, measured on the file ${o.clicks.inSync}/${o.clicks.checked} in sync${o.clicks.unverified ? ` (${o.clicks.unverified} without a visible change)` : ''}${o.clicks.timings.filter((x) => !x.ok).map((x) => ` [${x.scene}: ${x.label}: ${x.note}]`).join('')}` : ''}`,
       );
     log(`export gate: ${gate.ready ? 'READY' : 'NOT READY'} (out/${id}/export-check.json)`);
     return { ...r, gate };

@@ -70,6 +70,14 @@ export async function recordOrFallback(ep: Episode, maxFallbacks = 3, skipLibrar
   const saved = path.join(recDir, 'recording.json');
   if (existsSync(saved)) return { ep, rec: JSON.parse(readFileSync(saved, 'utf8')) as Recording };
   // A topic already ruled out (an earlier run stopped after the skip) resumes at the fallback.
+  // Safe restart: a fallback already recorded for this topic is resumed from its saved assets (its
+  // recording, script and any voice), never recorded or written again.
+  const prior = ep.skipped?.fallbackId ? localStore.get(ep.skipped.fallbackId) : undefined;
+  const priorRec = prior && path.join(paths.work, prior.id, 'rec', 'recording.json');
+  if (prior && priorRec && prior.status !== 'skipped' && !skipLibrary.includes(prior.library ?? '') && existsSync(priorRec)) {
+    log(`fallback: resuming ${prior.id} (${prior.library ?? 'fallback'}) from its saved recording${prior.script.scenes.length ? ' and script' : ''}`);
+    return { ep: prior, rec: JSON.parse(readFileSync(priorRec, 'utf8')) as Recording };
+  }
   if (ep.status === 'skipped') log(`fallback: ${ep.id} was skipped earlier (${ep.skipped?.kind}); resuming with a fallback topic`);
   else try {
     setStage('record', ep.id);
