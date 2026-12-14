@@ -124,6 +124,11 @@
       "url": "https://github.com/Jaksenc/icon-design",
       "title": "Jaksenc/icon-design: One icon skill for Claude Code, Codex, and Cursor. Match your app's icons or draw crisp custom sets from scratch.",
       "date": "2026-12-13"
+    },
+    {
+      "url": "https://github.com/EL4CTEO/rust-blender-mcp",
+      "title": "EL4CTEO/rust-blender-mcp: Blender MCP, in Rust. 20x faster tool calls.",
+      "date": "2026-12-14"
     }
   ]
 }
