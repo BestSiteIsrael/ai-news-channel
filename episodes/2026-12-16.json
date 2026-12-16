@@ -3,7 +3,7 @@
   "date": "2026-12-16",
   "status": "awaiting_recording",
   "createdAt": "2026-12-16T03:56:11.045Z",
-  "updatedAt": "2026-12-16T03:56:11.045Z",
+  "updatedAt": "2026-12-16T04:01:09.266Z",
   "stories": [
     {
       "id": "116f61e384ea",
@@ -106,5 +106,6 @@
     "scenes": [],
     "shorts": []
   },
-  "factCheck": []
+  "factCheck": [],
+  "error": "Error: Only 1 recording steps succeeded — not enough for a tutorial. Failures: r2 could not find field \"Describe what you want to create\"; r3 skipped (an earlier required step failed); r4 skipped (an earlier required step failed)\n    at produceWalkthrough (/home/runner/work/ai-news-channel/ai-news-channel/src/pipeline.ts:258:21)\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at async produce (/home/runner/work/ai-news-channel/ai-news-channel/src/pipeline.ts:144:7)\n    at async main (/home/runner/work/ai-news-channel/ai-news-channel/src/cli.ts:46:7)"
 }
