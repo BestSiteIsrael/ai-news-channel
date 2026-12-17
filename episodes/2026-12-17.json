@@ -1,0 +1,126 @@
+{
+  "id": "2026-12-17",
+  "date": "2026-12-17",
+  "status": "awaiting_recording",
+  "createdAt": "2026-12-17T15:25:05.881Z",
+  "updatedAt": "2026-12-17T15:25:05.881Z",
+  "stories": [
+    {
+      "id": "44ab392adaca",
+      "title": "Claude: Sign in to plugins with your Claude account",
+      "url": "https://support.claude.com/en/articles/12138966-release-notes",
+      "source": "Claude release notes",
+      "publishedAt": "2026-12-16T12:00:00.000Z",
+      "relatedUrls": [],
+      "sourceText": "Dec 16, 2026Dec 16, 2026Sign in to plugins with your Claude accountNow in beta: sign up for or sign in to supported plugins with your Claude account, so you have one less login to manage.Dec 16, 2026OpenTelemetry for the Claude Platform is generally availableOpenTelemetry for the Claude Platform is now generally available, so you can trace Claude requests in the observability platform you already use.Dec 16, 2026Rust SDK for the Claude API is now availableThe Rust SDK for the Claude API is now available in public beta, so you can build with Claude in Rust using typed requests and responses.Dec 16, 2026Claude for PowerPoint now builds slides in parallelClaude for PowerPoint now builds several slides at once, so you can get a full deck back sooner.Dec 16, 2026Security center now covers Claude for Microsoft 365Claude Enterprise admins can now review the security controls for Claude in Excel, Word, PowerPoint, and Outlook in the security center.Dec 16, 2026MCP tunnels are now generally available on Claude EnterpriseConnect Claude to MCP servers inside your private network with MCP tunnels, now generally available on Claude Enterprise.Dec 16, 2026Claude for Word now lists its redlines in one placeClaude for Word now lists its edits to a counterparty's markup as tracked changes in one place, so you can accept or reject each one.Dec 16, 2026You can now send and save files with managed MCP serversIn Claude Desktop on third-party (3P), you can now send files to the HTTP servers among your managed Model Context Protocol (MCP) servers and save the files they return.Dec 15, 2026Dec 15, 2026Design and Slides are now generally available in Claude Desktop on 3PDesign and Slides, for making designs and slide decks with Claude, are now generally available in Claude Desktop on third-party (3P).Dec 15, 2026Voice conversations in Claude CodeYou can now have a voice conversation with Claude in Claude Code on web and desktop, in beta on Pro, Max, Ultra, and Team plans.Dec 15, 2026Claude profiles now available on Max plansClaude profiles and usernames, in beta, now come with Max plans as well as Ultra, so Max subscribers can set up their own profile.Dec 15, 2026/buddy is backNow hatching on Pro, Max, and Ultra accounts through Jan 3.Dec 15, 2026Salesforce in Claude is now generally availableSalesforce in Claude is now generally available on Team and Enterprise plans, with new skills for Marketing, Revenue Cloud, and B2B Commerce.Dec 15, 2026SSH sessions in Claude Desktop are now generally availableSSH sessions in Claude Desktop's Code tab are now generally available, so you can run Claude Code on a remote machine you manage.Dec 15, 2026MCP events are now in beta in Claude CodeWe’re testing a way for Claude Code to react to events from MCP servers, and we’d like your feedback.Dec 14, 2026Dec 14, 2026Claude Design is now built into ClaudeYou can now go from an idea to a design in the same Claude conversation, so we closed the separate site at claude.ai/design on December 14, 2026.Dec 14, 2026Home is now available in Organization settingsHome puts next steps for your organization on one page.Dec 14, 2026Plugins API is now generally availableClaude Enterprise admins can now manage their organization's plugins from their own tools and release pipelines with the generally available Plugins API.Dec 14, 2026Move chats into projectsYou can now move your own chats into your private projects, in beta on Pro, Max, and Ultra plans.Dec 14, 2026Ask Claude for a Home Screen widgetIn the Claude app for iPhone, iPad, and Android, you can now ask Claude for a personal Home Screen widget, in beta on Pro, Max, and Ultra plans.\n\nClaude Platform gives you programmatic access to the same Claude models used in claude.ai and Claude Code.Explore Claude modelsIf you’re unsure which model to use, start with Claude Opus 5.5 for most workloads. Use Claude Fable 5.2 for demanding reasoning and long-horizon agentic work, or when your evals on Claude Opus 5.5 at higher effort still fall short. All current models support text and image input, text output, multilingual capabilities, vision, and tool use.claude-fable-5-2For demanding reasoning and long-horizon agentic workInput / MTok $8Output / MTok $40claude-opus-5-5For long-running agentic coding and knowledge workInput / MTok $4Output / MTok $20claude-sonnet-5-5The best combination of speed and intelligenceInput / MTok $2Output / MTok $10claude-haiku-5-5For high-volume, latency-sensitive tasksInput / MTok From $0.10Output / MTok From $0.50Choose how you buildRun your own agent loop on the Messages API, or let Claude Managed Agents run the loop, tools, and sandbox for you.Messages APIWhat it is Direct access to Claude modelsBest for Single-turn responses and low-level controlAgent loop You write the tool loopState You manage the conversation historySandbox Bring your ownClaude Managed AgentsWhat it is A prebuilt agent harness that runs on managed infrastructureBest for Complex, long-running agentsAgent loop Anthropic runs the tool loop and multiagent orchestrationState Sessions keep history and files for youSandbox Linux container hosted by Anthropic, or a self-hosted sandboxInstall an SDKAnthropic offers client SDKs in many popular languages, with built-in streaming, retries, and error handling.Explore featuresConnect Claude to your tools and data, and control how it responds. See the features overview for the full list.Custom toolsClaude asks to call them; your code runs them and returns the result.Structured outputsMakes Claude’s response follow a JSON schema that you give, so the output is valid and parseable.EffortControls how many tokens Claude spends on a response, trading thoroughness for token efficiency.VisionClaude can read and analyze images that you send to it.MCP connectorConnect Claude to remote MCP servers so it can call their tools, without running your own MCP client.Use Claude on your cloudKeep the account and billing you already have.Get startedMake your first API callSet u",
+      "lowConfidence": false,
+      "reason": "Official fresh feature from Anthropic allowing users to sign in directly to supported plugins using their Claude account, simplifying plugin setup and integration on screen without complex authentication steps.",
+      "pages": [
+        {
+          "id": "P1",
+          "url": "https://support.claude.com/en/articles/12138966-release-notes",
+          "title": "Changelog | Claude by Anthropic",
+          "text": "Dec 16, 2026Dec 16, 2026Sign in to plugins with your Claude accountNow in beta: sign up for or sign in to supported plugins with your Claude account, so you have one less login to manage.Dec 16, 2026OpenTelemetry for the Claude Platform is generally availableOpenTelemetry for the Claude Platform is now generally available, so you can trace Claude requests in the observability platform you already use.Dec 16, 2026Rust SDK for the Claude API is now availableThe Rust SDK for the Claude API is now available in public beta, so you can build with Claude in Rust using typed requests and responses.Dec 16, 2026Claude for PowerPoint now builds slides in parallelClaude for PowerPoint now builds several slides at once, so you can get a full deck back sooner.Dec 16, 2026Security center now covers Claude for Microsoft 365Claude Enterprise admins can now review the security controls for Claude in Excel, Word, PowerPoint, and Outlook in the security center.Dec 16, 2026MCP tunnels are now generally available on Claude EnterpriseConnect Claude to MCP servers inside your private network with MCP tunnels, now generally available on Claude Enterprise.Dec 16, 2026Claude for Word now lists its redlines in one placeClaude for Word now lists its edits to a counterparty's markup as tracked changes in one place, so you can accept or reject each one.Dec 16, 2026You can now send and save files with managed MCP serversIn Claude Desktop on third-party (3P), you can now send files to the HTTP servers among your managed Model Context Protocol (MCP) servers and save the files they return.Dec 15, 2026Dec 15, 2026Design and Slides are now generally available in Claude Desktop on 3PDesign and Slides, for making designs and slide decks with Claude, are now generally available in Claude Desktop on third-party (3P).Dec 15, 2026Voice conversations in Claude CodeYou can now have a voice conversation with Claude in Claude Code on web and desktop, in beta on Pro, Max, Ultra, and Team plans.Dec 15, 2026Claude profiles now available on Max plansClaude profiles and usernames, in beta, now come with Max plans as well as Ultra, so Max subscribers can set up their own profile.Dec 15, 2026/buddy is backNow hatching on Pro, Max, and Ultra accounts through Jan 3.Dec 15, 2026Salesforce in Claude is now generally availableSalesforce in Claude is now generally available on Team and Enterprise plans, with new skills for Marketing, Revenue Cloud, and B2B Commerce.Dec 15, 2026SSH sessions in Claude Desktop are now generally availableSSH sessions in Claude Desktop's Code tab are now generally available, so you can run Claude Code on a remote machine you manage.Dec 15, 2026MCP events are now in beta in Claude CodeWe’re testing a way for Claude Code to react to events from MCP servers, and we’d like your feedback.Dec 14, 2026Dec 14, 2026Claude Design is now built into ClaudeYou can now go from an idea to a design in the same Claude conversation, so we closed the separate site at claude.ai/design on December 14, 2026.Dec 14, 2026Home is now available in Organization settingsHome puts next steps for your organization on one page.Dec 14, 2026Plugins API is now generally availableClaude Enterprise admins can now manage their organization's plugins from their own tools and release pipelines with the generally available Plugins API.Dec 14, 2026Move chats into projectsYou can now move your own chats into your private projects, in beta on Pro, Max, and Ultra plans.Dec 14, 2026Ask Claude for a Home Screen widgetIn the Claude app for iPhone, iPad, and Android, you can now ask Claude for a personal Home Screen widget, in beta on Pro, Max, and Ultra plans.",
+          "kind": "official"
+        },
+        {
+          "id": "P2",
+          "url": "https://platform.claude.com/docs/en/home",
+          "title": "Start building with Claude - Claude Platform Docs",
+          "text": "Claude Platform gives you programmatic access to the same Claude models used in claude.ai and Claude Code.Explore Claude modelsIf you’re unsure which model to use, start with Claude Opus 5.5 for most workloads. Use Claude Fable 5.2 for demanding reasoning and long-horizon agentic work, or when your evals on Claude Opus 5.5 at higher effort still fall short. All current models support text and image input, text output, multilingual capabilities, vision, and tool use.claude-fable-5-2For demanding reasoning and long-horizon agentic workInput / MTok $8Output / MTok $40claude-opus-5-5For long-running agentic coding and knowledge workInput / MTok $4Output / MTok $20claude-sonnet-5-5The best combination of speed and intelligenceInput / MTok $2Output / MTok $10claude-haiku-5-5For high-volume, latency-sensitive tasksInput / MTok From $0.10Output / MTok From $0.50Choose how you buildRun your own agent loop on the Messages API, or let Claude Managed Agents run the loop, tools, and sandbox for you.Messages APIWhat it is Direct access to Claude modelsBest for Single-turn responses and low-level controlAgent loop You write the tool loopState You manage the conversation historySandbox Bring your ownClaude Managed AgentsWhat it is A prebuilt agent harness that runs on managed infrastructureBest for Complex, long-running agentsAgent loop Anthropic runs the tool loop and multiagent orchestrationState Sessions keep history and files for youSandbox Linux container hosted by Anthropic, or a self-hosted sandboxInstall an SDKAnthropic offers client SDKs in many popular languages, with built-in streaming, retries, and error handling.Explore featuresConnect Claude to your tools and data, and control how it responds. See the features overview for the full list.Custom toolsClaude asks to call them; your code runs them and returns the result.Structured outputsMakes Claude’s response follow a JSON schema that you give, so the output is valid and parseable.EffortControls how many tokens Claude spends on a response, trading thoroughness for token efficiency.VisionClaude can read and analyze images that you send to it.MCP connectorConnect Claude to remote MCP servers so it can call their tools, without running your own MCP client.Use Claude on your cloudKeep the account and billing you already have.Get startedMake your first API callSet up your environment, install an SDK, and send your first message to Claude.Choose how to authenticatePick a credential by where your code runs. On your own machine, sign in with the CLI. In CI or on a server with an identity provider, use Workload Identity Federation. Use a Developer API key where neither works, such as with a tool that needs a key.Understand the Messages APILearn the core request and response structure, including multi-turn conversations, system prompts, and stop reasons.Choose the right modelCompare Claude models by capability and cost to pick the best fit for your use case.Explore features and toolsDiscover what Claude can do: thinking, web search, file handling, structured outputs, and more.What’s newDec 16OpenTelemetry export is out of betaOpenTelemetry export is out of beta, and the telemetry destinations API no longer requires the telemetry-destinations-2026-08-11 beta header.Dec 16Dec 16Dec 16Dec 16Additional resourcesCoursesInteractive courses to master ClaudeNext stepsPricingSee prices for models and features.",
+          "kind": "docs"
+        },
+        {
+          "id": "P3",
+          "url": "https://platform.claude.com/docs/en/get-started",
+          "title": "Get started with Claude - Claude Platform Docs",
+          "text": "By the end of this quickstart, you’ll have sent Claude a question and gotten its answer. You create a Claude Console account and sign in with the ant CLI or create an API key. Then, you make one request with cURL, the ant CLI, or a short program that uses an Anthropic SDK. Before you begin Create a Claude Console accountSign up for a Claude Console account, or sign in to the one you have.Choose how to authenticateSigning in with the CLI is recommended for local development.For code that runs in CI or on a server with an identity provider, set up Workload Identity Federation instead. For other ways to authenticate, see Authentication.CLIAPI keyInstall the CLIOn Windows, you can install the CLI inside Windows Subsystem for Linux (WSL) with the Linux steps. If you sign in with the CLI inside WSL, also run your code there so that it finds your sign-in.Sign inYour browser opens. The first time you sign in, select an organization if you belong to more than one, and then a workspace.After you sign in, the SDK and the CLI use your credentials automatically unless ANTHROPIC_API_KEY is set (see Which credential is used). Call the API Create your codeCreate a file called quickstart.py: Next steps You made your first API call. Next, learn the Messages API patterns you’ll use in every Claude integration. Learn multi-turn conversations, system prompts, stop reasons, and other core patterns. Once you’re comfortable with the basics, explore further: Compare Claude models by capability and cost.Browse all Claude capabilities: tools, context management, structured outputs, and more.Reference documentation for Python, TypeScript, C#, and other client libraries.Compare CLI sign-in, Workload Identity Federation, App Attest, and API keys.",
+          "kind": "docs"
+        },
+        {
+          "id": "P4",
+          "url": "https://platform.claude.com/docs/en/managed-agents/overview",
+          "title": "Claude Managed Agents overview - Claude Platform Docs",
+          "text": "Anthropic offers two ways to build with Claude, each suited to different use cases: Messages APIClaude Managed AgentsWhat it isDirect model prompting accessPre-built, configurable agent harness that runs in managed infrastructureBest forCustom agent loops and fine-grained controlLong-running tasks and asynchronous work Claude Managed Agents provides the harness and infrastructure for running Claude as an autonomous agent. Instead of building your own agent loop, tool execution, and runtime, you get a fully managed environment where Claude can read files, run commands, browse the web, and run code securely. The harness supports built-in prompt caching, compaction, and other performance optimizations for high-quality, efficient agent outputs. To build your own agent loop with direct model access instead, see Using the Messages API. Create your first agent sessionCreate a session and send your first eventEvent types, rate limits, CLI flags, and other lookup tables Core concepts Claude Managed Agents is built around four concepts: ConceptDescriptionAgentThe model, system prompt, tools, MCP servers, and skillsEnvironmentConfiguration for where sessions run: an Anthropic-managed cloud sandbox, or a self-hosted sandbox on your own infrastructureSessionA running agent instance within an environment, performing a specific task and generating outputsEventsMessages exchanged between your application and the agent (user turns, tool results, status updates) How it works Create an agentDefine the model, system prompt, tools, MCP servers, and skills. Create the agent once and reference it by ID across sessions.Create an environmentConfigure where the agent runs: a cloud sandbox, or a self-hosted sandbox on your own infrastructure.Start a sessionLaunch a session that references your agent and environment configuration.Send events and stream responsesSend user messages as events. Claude autonomously runs tools and streams back results through server-sent events (SSE). The Managed Agents service keeps the event history, and you can fetch it in full.Steer or interruptSend additional user events to guide the agent while it runs, or interrupt it to change direction. When to use Claude Managed Agents Claude Managed Agents is best for workloads that need: Long-running execution: Tasks that run for minutes or hours with multiple tool calls Cloud infrastructure: Secure sandboxes with pre-installed packages and network access Self-hosted execution: Sandboxes on infrastructure you control for compliance or data-residency requirements Self-hosted service: The whole Managed Agents service on your own infrastructure, with self-hosted Claude Managed Agents Minimal infrastructure: No need to build your own agent loop, sandbox, or tool execution layer Stateful sessions: Persistent filesystems and conversation history across multiple interactions Scheduled execution: Recurring agent runs on a cron schedule through scheduled deployments Supported tools Claude Managed Agents gives Claude access to a set of built-in tools: Bash: Run shell commands in the sandbox File operations: Read, write, edit, glob, and grep files in the sandbox Web search and fetch: Search the web and retrieve content from URLs, optionally restricted to an allowlist or blocklist of domains MCP servers: Connect to external tool providers See Tools for the full list and configuration options. Beta access To get started, you need: A Claude API key from the Claude Console. The managed-agents-2026-04-01 beta header on all requests. Access to Claude Managed Agents (enabled by default for all API accounts). Within the beta, MCP tunnels and dreaming are in a more limited research preview. To enable them, request access to the research preview. Claude Managed Agents is stateful by design: sessions are lo",
+          "kind": "docs"
+        }
+      ]
+    }
+  ],
+  "format": "walkthrough",
+  "plan": {
+    "requiresLogin": [
+      "claude.ai"
+    ],
+    "steps": [
+      {
+        "id": "r1",
+        "action": "goto",
+        "url": "https://claude.ai/new",
+        "note": "Navigate to Claude AI"
+      },
+      {
+        "id": "r2",
+        "action": "click",
+        "target": "Account menu",
+        "note": "Open account menu from the top navigation",
+        "optional": true
+      },
+      {
+        "id": "r3",
+        "action": "click",
+        "target": "Settings",
+        "note": "Access user settings",
+        "optional": true
+      },
+      {
+        "id": "r4",
+        "action": "click",
+        "target": "Plugins",
+        "note": "Open the plugins panel",
+        "optional": true
+      },
+      {
+        "id": "r5",
+        "action": "click",
+        "target": "Sign in with Claude",
+        "note": "Click to authorize a plugin directly with your Claude account credentials",
+        "optional": true
+      },
+      {
+        "id": "r6",
+        "action": "type",
+        "target": "Reply to Claude...",
+        "text": "Help me draft a prompt to test my newly connected plugin capabilities.",
+        "note": "Type a test query to verify plugin integration"
+      },
+      {
+        "id": "r7",
+        "action": "press",
+        "key": "Enter",
+        "note": "Send prompt and wait for Claude's response",
+        "waitAfter": 15
+      }
+    ]
+  },
+  "recordWhere": "station",
+  "script": {
+    "topic": "Claude: Sign in to plugins with your Claude account",
+    "episodeTitle": "How to Sign In to Plugins with Your Claude Account",
+    "description": "Learn how to use Anthropic's new direct sign-in feature to authenticate supported plugins effortlessly with your Claude account. Simplify your integration workflow without managing extra credentials.",
+    "tags": [
+      "Claude",
+      "Anthropic",
+      "Claude AI",
+      "Plugins",
+      "AI Tutorials",
+      "Claude Account",
+      "Authentication",
+      "Productivity AI"
+    ],
+    "thumbnailText": "Sign In Plugins Easily",
+    "scenes": [],
+    "shorts": []
+  },
+  "factCheck": []
+}
