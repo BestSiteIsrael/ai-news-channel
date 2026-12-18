@@ -144,6 +144,11 @@
       "url": "https://support.claude.com/en/articles/12138966-release-notes",
       "title": "Claude: Sign in to plugins with your Claude account",
       "date": "2026-12-17"
+    },
+    {
+      "url": "https://github.com/TiElixir/blender-anything",
+      "title": "TiElixir/blender-anything: Film a place on your phone, get it back in Blender at real size. An agent skill that measures first and labels its guesses.",
+      "date": "2026-12-18"
     }
   ]
 }

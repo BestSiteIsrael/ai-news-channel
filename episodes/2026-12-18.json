@@ -1,0 +1,134 @@
+{
+  "id": "2026-12-18",
+  "date": "2026-12-18",
+  "status": "awaiting_recording",
+  "createdAt": "2026-12-18T15:21:25.543Z",
+  "updatedAt": "2026-12-18T15:21:25.543Z",
+  "stories": [
+    {
+      "id": "83491f60c546",
+      "title": "TiElixir/blender-anything: Film a place on your phone, get it back in Blender at real size. An agent skill that measures first and labels its guesses.",
+      "url": "https://github.com/TiElixir/blender-anything",
+      "source": "GitHub trending",
+      "publishedAt": "2026-12-16T12:56:18Z",
+      "relatedUrls": [],
+      "sourceText": "Quick start · What to give it · How it works · Accuracy · Docs Give your coding agent a video of a real place. It works out where the camera was, measures the scene, rebuilds it in Blender, matches the light, and tells you what it measured and what it guessed. Four views of the same moment: the phone video, the Blender scene rebuilt from it, its wireframe, and the model in Workbench.It is ordinary geometry that you can select, edit and light again. This room was made with Claude Opus 5.5 at xhigh effort. What you get A solved camera The phone's position for each marked frame, worked out together with the walls, ground, roofs and objects. Real sizes Everything in metres, scaled from floor tiles, bricks or one known door height. Matched light The phone's changing exposure and lens glow are fitted, then colours are corrected against the footage. The same shot A camera in the scene follows your phone's path. The evidence Every object is listed as measured, estimated or guessed, with an error in centimetres where there is one. It is an agent skill plus ordinary Python scripts, and the scripts run on your computer. Your agent does see the frames it looks at, so its provider's privacy terms apply to them. Quick start You need Blender 5, ffmpeg and Python 3.10 or newer. 1. Install the plugin in Claude Code: /plugin marketplace add TiElixir/blender-anything /plugin install blender-anything@blender-anything 2. Ask: Rebuild this room in Blender from D:\\videos\\living-room.mp4. The floor tiles are 60 cm, and floorplan.jpg is my robot vacuum's map. Your agent installs the Python packages it needs into a .venv folder inside your project. Your other Python installs are left alone. Other agents that read SKILL.md folders can use skills/blender-anything directly. Only Claude Code has been tried so far, with Claude Opus 5.5. TipNo video to hand? Clone the repository and try a sample: \"Rebuild examples/courtyard/clip.mp4 in Blender. The paving slabs are 80 by 50 cm.\" What to give it input what it is for A phone video required Camera path, shapes, colours and light One known size recommended Sets the scale: a tile, a brick, a door. Without it, sizes are only relative A robot vacuum's floor plan optional A second opinion on the room's outline, wall angles and scale A phone LiDAR scan optional Real size with nothing to measure in the video, and a check on walls and heights A RealityScan or other photogrammetry model optional A check on the shape, or the camera solve itself with no marking The robot vacuum trick If you own a robot vacuum that maps your home, it has already drawn your floor plan. Take a screenshot of the map in its app and hand it over with the video. The room at the top of this page was made that way. Its floor tiles set the scale, and the vacuum's map was the check: Walls. One wall looked slanted in the solve, by about 19°. The map shows the same wall at about 18°. Scale. The map is built from 5 cm squares, which gives it a scale of its own. It agreed with the tiles to within about 5%. Treat the map as a check and not as the plan. It shows where the robot could drive, so furniture against a wall looks like wall. It also knows nothing about heights. With a 3D scan Hand over a scan along with the video. A PLY export is best; OBJ and LAS work too, and Blender converts GLB, FBX and USDZ. The scan can check the solve, give a video its size, or (with RealityScan) supply the cameras. How to. \"Rebuild this room from living-room.mp4. living-room.ply is a LiDAR scan of it.\" How far to trust one, measured against a survey laser scanner on public data: iPad LiDAR was 2.2 cm out on a typical wall-to-wall distance and within 5 cm for 95%. RealityScan from good stills and one known distance was 1.3 cm out in the one scene tried. Phone video is harder: on a mirrored, glossy bathroom RealityScan placed only a third of the frames. iPhone and third-party app exports are not tested yet. Film it well Five minutes of care here matters more than anything later. Walk, don't just turn. Depth comes from seeing a thing from two places. Move slowly, and keep the lights on. Blurred frames cannot be measured. Overlap. Each part of the scene should stay in view for a few seconds. Include the floor, and something of known size. Finish where you started. How it works flowchart LR V[Phone video] --> M[Mark] M --> S[Solve] K[Known size] --> S R[Vacuum floor plan] -. checks .-> S N[3D scan] -. checks or sizes .-> S S --> B[Build] B --> L[Match light] L --> C[Compare] C -. fix and repeat .-> B Loading Look. Pull frames, find out when it was filmed and what lights it. Mark. Note where corners, screws and tile joints appear in each frame. Solve. Find the cameras and surfaces that explain all the marks at once. Check them against the floor plan, if there is one. Build. A Python script makes the scene from those measurements. Match. Fit exposure and glow, then correct colours. Compare. Put renders beside frames, fix what differs, repeat. The scripts, which also work without an agent To run them yourself, set up Python first. script what it does frames.py extract frames, contact sheets, pixel grids for marking solve_scene.py cameras, surfaces and points, with standard errors measure.py turn a pixel into a position; find the sun from a shadow flatten.py look straight at any floor or wall scan.py clean a 3D scan, find its walls, compare it with the solve realityscan.py run RealityScan on the frames without its window blender/convert_scan.py GLB, FBX, USDZ or STL to PLY fit_look.py the phone's exposure and lens glow compare.py side-by-side sheets and colour ratios blender/kit.py build surfaces, objects, cloth, cushions, fur, light, cameras blender/render_views.py render from the solved cameras blender/snapshot.py see what someone changed in a .blend before replacing it How well it works The two sample scenes, film frame on the left and rebuilt scene on the right. They are made up, so their true dimensions are known and every error below ",
+      "lowConfidence": false,
+      "reason": "Extremely practical and visual: connects Claude Code agent skills with Blender to turn a phone video of a room/place into a calibrated 3D space. Perfect for everyday creators and power users to follow step-by-step.",
+      "pages": [
+        {
+          "id": "P1",
+          "url": "https://github.com/TiElixir/blender-anything",
+          "title": "GitHub - TiElixir/blender-anything: Film a place on your phone, get it back in Blender at real size. An agent skill that measures first and labels its guesses. ",
+          "text": "Quick start · What to give it · How it works · Accuracy · Docs Give your coding agent a video of a real place. It works out where the camera was, measures the scene, rebuilds it in Blender, matches the light, and tells you what it measured and what it guessed. Four views of the same moment: the phone video, the Blender scene rebuilt from it, its wireframe, and the model in Workbench.It is ordinary geometry that you can select, edit and light again. This room was made with Claude Opus 5.5 at xhigh effort. What you get A solved camera The phone's position for each marked frame, worked out together with the walls, ground, roofs and objects. Real sizes Everything in metres, scaled from floor tiles, bricks or one known door height. Matched light The phone's changing exposure and lens glow are fitted, then colours are corrected against the footage. The same shot A camera in the scene follows your phone's path. The evidence Every object is listed as measured, estimated or guessed, with an error in centimetres where there is one. It is an agent skill plus ordinary Python scripts, and the scripts run on your computer. Your agent does see the frames it looks at, so its provider's privacy terms apply to them. Quick start You need Blender 5, ffmpeg and Python 3.10 or newer. 1. Install the plugin in Claude Code: /plugin marketplace add TiElixir/blender-anything /plugin install blender-anything@blender-anything 2. Ask: Rebuild this room in Blender from D:\\videos\\living-room.mp4. The floor tiles are 60 cm, and floorplan.jpg is my robot vacuum's map. Your agent installs the Python packages it needs into a .venv folder inside your project. Your other Python installs are left alone. Other agents that read SKILL.md folders can use skills/blender-anything directly. Only Claude Code has been tried so far, with Claude Opus 5.5. TipNo video to hand? Clone the repository and try a sample: \"Rebuild examples/courtyard/clip.mp4 in Blender. The paving slabs are 80 by 50 cm.\" What to give it input what it is for A phone video required Camera path, shapes, colours and light One known size recommended Sets the scale: a tile, a brick, a door. Without it, sizes are only relative A robot vacuum's floor plan optional A second opinion on the room's outline, wall angles and scale A phone LiDAR scan optional Real size with nothing to measure in the video, and a check on walls and heights A RealityScan or other photogrammetry model optional A check on the shape, or the camera solve itself with no marking The robot vacuum trick If you own a robot vacuum that maps your home, it has already drawn your floor plan. Take a screenshot of the map in its app and hand it over with the video. The room at the top of this page was made that way. Its floor tiles set the scale, and the vacuum's map was the check: Walls. One wall looked slanted in the solve, by about 19°. The map shows the same wall at about 18°. Scale. The map is built from 5 cm squares, which gives it a scale of its own. It agreed with the tiles to within about 5%. Treat the map as a check and not as the plan. It shows where the robot could drive, so furniture against a wall looks like wall. It also knows nothing about heights. With a 3D scan Hand over a scan along with the video. A PLY export is best; OBJ and LAS work too, and Blender converts GLB, FBX and USDZ. The scan can check the solve, give a video its size, or (with RealityScan) supply the cameras. How to. \"Rebuild this room from living-room.mp4. living-room.ply is a LiDAR scan of it.\" How far to trust one, measured against a survey laser scanner on public data: iPad LiDAR was 2.2 cm out on a typical wall-to-wall distance and within 5 cm for 95%. RealityScan from good stills and one known distance was 1.3 cm out in the one scene tried. Phone video is harder: on a mirrored, glossy bathroom RealityScan placed only a third of the frames. iPhone and third-party app exports are not tested yet. Film it well Five minutes of care here matters more than anything later. Walk, don't just turn. Depth comes from seeing a thing from two places. Move slowly, and keep the lights on. Blurred frames cannot be measured. Overlap. Each part of the scene should stay in view for a few seconds. Include the floor, and something of known size. Finish where you started. How it works flowchart LR V[Phone video] --> M[Mark] M --> S[Solve] K[Known size] --> S R[Vacuum floor plan] -. checks .-> S N[3D scan] -. checks or sizes .-> S S --> B[Build] B --> L[Match light] L --> C[Compare] C -. fix and repeat .-> B Loading Look. Pull frames, find out when it was filmed and what lights it. Mark. Note where corners, screws and tile joints appear in each frame. Solve. Find the cameras and surfaces that explain all the marks at once. Check them against the floor plan, if there is one. Build. A Python script makes the scene from those measurements. Match. Fit exposure and glow, then correct colours. Compare. Put renders beside frames, fix what differs, repeat. The scripts, which also work without an agent To run them yourself, set up Python first. script what it does frames.py extract frames, contact sheets, pixel grids for marking solve_scene.py cameras, surfaces and points, with standard errors measure.py turn a pixel into a position; find the sun from a shadow flatten.py look straight at any floor or wall scan.py clean a 3D scan, find its walls, compare it with the solve realityscan.py run RealityScan on the frames without its window blender/convert_scan.py GLB, FBX, USDZ or STL to PLY fit_look.py the phone's exposure and lens glow compare.py side-by-side sheets and colour ratios blender/kit.py build surfaces, objects, cloth, cushions, fur, light, cameras blender/render_views.py render from the solved cameras blender/snapshot.py see what someone changed in a .blend before replacing it How well it works The two sample scenes, film frame on the left and rebuilt scene on the right. They are made up, so their true dimensions are known and every error below is a real measurement. night room courtyard cameras solved 24 of 24 24 of 24 typical position error 0.8 cm 1.6 cm focal length 636 px, true 640 642 px, true 640 exposure, against the true value within 0.2 stops within 0.01 stops These are clean test films where a script places the marks, with human-sized slips added. Real footage has blur and clutter. On the real 33-second clip at the top of this page, 32 of 38 frames solved from rough guesses, with marks 1.6 px off at the median. Room sizes came out within about 5% of a careful hand-tuned solve of the same clip. Works well: rooms, shops, facades, streets, courtyards, furniture, boxy objects. Works badly: trees, terrain, water, crowds, mirrors and glass walls. Use photogrammetry or Gaussian splatting for those. Stays approximate: cloth folds, small clutter and patterns are made to resemble the original, not copied. Anything the video never shows is a guess, and is labelled as one. The room at the top also went through several rounds of",
+          "kind": "repo"
+        },
+        {
+          "id": "P2",
+          "url": "https://github.com/TiElixir/blender-anything/blob/main/skills/blender-anything/SKILL.md",
+          "title": "blender-anything/skills/blender-anything/SKILL.md at main · TiElixir/blender-anything · GitHub",
+          "text": "name blender-anything description Rebuild a real scene in Blender from a phone video, at true scale, with the camera path, lighting and exposure matched to the footage. Works for rooms, shops, streets, facades, courtyards and single objects. Use this whenever someone has a video or a set of overlapping photos of a place or thing and wants it in Blender, wants a 3D model, floor plan, digital twin or set \"from this video\", wants measurements taken from footage, or wants a render or CG element to line up with or be lit like a real clip, even if they never say \"reconstruct\" or \"camera solve\". Also use it to fix a Blender scene whose scale, camera match or lighting does not agree with its reference video, and whenever a LiDAR scan, point cloud, or RealityScan or Polycam model of a place comes into it. Measure first, model second. Two people can model a chair by eye and both look fine; put them in the same shot as the video and both are visibly wrong. Solving the cameras first means every later question (\"how wide is that desk?\", \"is this lamp too warm?\") has an answer you can check against a frame. The loop: frames → marks → solve → measure → build → light → compare, then go round again on whatever the comparison shows. What you need Python 3.10 or newer; ffmpeg on PATH; Blender 5 (tested on 5.3; older versions are untested). Check before starting. The Python packages are yours to install: see \"Set up Python\" below. Optional: a 3D scan of the place (phone LiDAR or photogrammetry), or RealityScan on Windows to make one from the frames. Scripts live in scripts/ next to this file. scripts/blender/ runs inside Blender. Build in background Blender (blender -b). It is faster, and it leaves any Blender the person has open alone. A Blender MCP server is handy for showing the result, not needed for the work. Keep working files in a scratch folder. Only the .blend, the renders, the evidence table and .venv belong in the person's folder. Set up Python Do this before anything else, and do not ask the person to do it. The packages go in .venv in their project folder, never in their system or user Python. If .venv is already there, reuse it and skip the first line: making it again can wipe it. With uv: uv venv --python \">=3.10\" .venv uv pip install --python .venv \"numpy>=1.24\" \"scipy>=1.10\" \"pillow>=10\" Keep --python .venv on the install, or uv may pick another active environment. Without uv (the first python may be python3 or py): python -m venv .venv .venv/bin/python -m pip install \"numpy>=1.24\" \"scipy>=1.10\" \"pillow>=10\" On Windows, write .venv/Scripts/python wherever this skill says .venv/bin/python. Run every script that way, from the project folder, with the full path to scripts/. There is nothing to activate. Scripts run with blender -b -P use Blender's own Python and need none of this. If it fails, fix the environment or tell the person what is missing. Do not fall back to a plain pip install, --user or --break-system-packages. 1. Look before planning .venv/bin/python scripts/frames.py extract clip.mp4 work/frames --fps 4 .venv/bin/python scripts/frames.py sheet work/frames work/sheet.jpg View the sheets, then single frames at full size. Work out: When it was filmed. extract prints the UTC time; convert it. A clip from 4:47 in the morning has no sun in it, however bright it looks. What lights it. Follow shadows back to their source. Often one lamp does nearly everything. The surfaces, as a plan: ground, walls, facades, roofs. Rough sizes are fine. Do not assume right angles. Something of known size: tiles, bricks, paving, a door (about 2.0 to 2.1 m), a car, an A4 sheet. A 3D scan. If the person has a LiDAR or photogrammetry scan, or a LiDAR phone to make one, use it: see \"With a 3D scan\" below. Any second source: a floor plan, a satellite vi",
+          "kind": "docs"
+        },
+        {
+          "id": "P3",
+          "url": "https://github.com/TiElixir/blender-anything/blob/main/skills/blender-anything/references/scans.md",
+          "title": "blender-anything/skills/blender-anything/references/scans.md at main · TiElixir/blender-anything · GitHub",
+          "text": "3D scans: phone LiDAR and RealityScan A scan is optional. The video still gives the camera path, small details, colours and light. A scan adds three things: LiDAR Photogrammetry (RealityScan) Real size with nothing of known size in the video yes no, it needs one measured distance Walls, ceiling and corners with nothing to mark on them yes patchy on plain or shiny surfaces Cameras without marking points by hand no yes, when it places enough frames Getting the scan in Running RealityScan Check a solve against it Let it give the video its size Use RealityScan's cameras Building with a scan How much to trust it When it goes wrong Getting the scan in The commands use the project's own Python, from \"Set up Python\" in SKILL.md. On Windows it is .venv/Scripts/python. .venv/bin/python scripts/scan.py prepare scan.ply work/scan Ask for PLY first. prepare also reads OBJ and LAS. Turn GLB, FBX, USDZ or STL into PLY with Blender: blender -b -P scripts/blender/convert_scan.py -- scan.glb work/scan.ply It cleans the scan, levels it, stands the floor at z = 0, turns the biggest wall square to the axes and names the flat surfaces (floor, ceiling, wall-1 the biggest, and so on). It prints their sizes and the distances a tape could measure between them. Then look at plan.png. The names mean nothing until you have seen which wall is which. A wardrobe front can be a \"wall\". Check the printed size against what you know: an OBJ or FBX can be 100 times too large (--scale 0.01), and an OBJ is read as y-up unless it came from RealityScan (--up overrides). RealityScan's own PLY and OBJ are recognised as photogrammetry. For a LAS, or a model from another photogrammetry tool, say so with --kind photo, or it is taken as LiDAR in metres. A photogrammetry scan has no size until you give one: .venv/bin/python scripts/scan.py prepare mesh.ply work/scan --known wall-1:wall-3=4.20 .venv/bin/python scripts/scan.py prepare mesh.ply work/scan --known floor:ceiling=2.60 .venv/bin/python scripts/scan.py prepare mesh.ply work/scan --known 0.2,1.4,0:2.1,1.4,0=1.90 # two points read off plan.png Use the longest distance you can measure well. If the RealityScan project already had a distance defined, pass --scale 1 instead. Do not apply the .rsInfo file beside the export: it maps back to RealityScan's internal frame and can undo the scale. Running RealityScan On Windows with RealityScan installed, from frames to a mesh and cameras in a minute or a few: .venv/bin/python scripts/frames.py extract clip.mp4 work/frames --fps 8 .venv/bin/python scripts/realityscan.py work/frames work/rs Open RealityScan by hand once first. Signing in and accepting Epic's terms are the person's to do. The script runs it without a window, treats all frames as one lens, meshes the largest piece and exports mesh.ply and cameras.csv. By hand, or from another tool: set one calibration group for all frames, align, and export the model as PLY and the registration as Internal/External Camera Parameters. Not .xmp files: their camera positions were 17 cm off the mesh in our test. Use more frames than for marking (6 to 8 a second). Read how many frames it says it placed. The rest are left out of both the mesh and the cameras. Check a solve against it Solve from marks as usual, then: .venv/bin/python scripts/scan.py align work/scan work/solution.json It lines the scan up by its walls and prints, per surface and per distance, where the two disagree, with <-- check where the gap is bigger than the scan's own error. aligned.ply is the scan on top of the solve. When it cannot tell which way round the room is (it says AMBIGUOUS), or the two share too few walls: .venv/bin/python scripts/scan.py align work/scan work/solution.json --match north=wall-2 east=wall-1 .venv/bin/python scripts/scan.py align work/scan work/",
+          "kind": "docs"
+        },
+        {
+          "id": "P4",
+          "url": "https://github.com/TiElixir/blender-anything/tree/main/docs/assets",
+          "title": "blender-anything/docs/assets at main · TiElixir/blender-anything · GitHub",
+          "text": "Skip to content PlatformGitHubRepository hosting, code review, and collaborationCopilotAI coding agent for tasks, projects, and automated workBuild & ShipActionsCI/CD and automationCode QualityQuality analysis, fixes, and enforcementCodespacesCloud development environmentsSecureCode SecurityVulnerability detection and remediationSecret ProtectionSecret scanning and leak preventionBuildBuild with CopilotCustomize CopilotIntegrationsChangelogChangelogYour source for the latest features, improvements, and fixes across GitHub products, all in one place.Add-onsGitHub Advanced SecurityEnterprise-grade code securityCopilot for businessEnterprise-grade AI featuresPremium SupportEnterprise-grade 24/7 supportPricing TiElixirblender-anythingCodeIssuesPull requestsDiscussionsActionsProjectsSecurity and qualityInsights Folders and filesNameNameLast commit messageLast commit dateparent directory..examples.jpgexamples.jpghero.gifhero.gifhero.svghero.svg",
+          "kind": "docs"
+        }
+      ]
+    }
+  ],
+  "format": "walkthrough",
+  "plan": {
+    "requiresLogin": [
+      "claude.ai"
+    ],
+    "steps": [
+      {
+        "id": "r1",
+        "action": "goto",
+        "url": "https://github.com/TiElixir/blender-anything",
+        "note": "Open the blender-anything repository on GitHub"
+      },
+      {
+        "id": "r2",
+        "action": "scroll",
+        "target": "Quick start",
+        "note": "Scroll down to show the Quick start guide and prerequisites"
+      },
+      {
+        "id": "r3",
+        "action": "scroll",
+        "target": "What to give it",
+        "note": "Show input requirements including phone video, known scale, and optional vacuum floor plans"
+      },
+      {
+        "id": "r4",
+        "action": "scroll",
+        "target": "How it works",
+        "note": "Review the reconstruction loop: mark, solve, build, match light, and compare"
+      },
+      {
+        "id": "r5",
+        "action": "goto",
+        "url": "https://github.com/TiElixir/blender-anything/blob/main/skills/blender-anything/SKILL.md",
+        "note": "Navigate to the agent skill definition file SKILL.md"
+      },
+      {
+        "id": "r6",
+        "action": "scroll",
+        "target": "Set up Python",
+        "note": "Show how Claude Code automates Python virtual environment setup and script execution"
+      },
+      {
+        "id": "r7",
+        "action": "goto",
+        "url": "https://claude.ai/new",
+        "note": "Open Claude to demonstrate running a blender-anything reconstruction workflow"
+      },
+      {
+        "id": "r8",
+        "action": "type",
+        "target": "How can Claude help you today?",
+        "text": "I installed the blender-anything skill. Rebuild my living room in Blender from D:\\videos\\living-room.mp4. The floor tiles are 60 cm, and floorplan.jpg is my robot vacuum's map.",
+        "note": "Enter a calibrated reconstruction prompt with known tile size and vacuum floor plan"
+      },
+      {
+        "id": "r9",
+        "action": "press",
+        "key": "Enter",
+        "note": "Submit the request and observe Claude plan camera solving, mesh generation, and lighting matching",
+        "waitAfter": 15
+      }
+    ]
+  },
+  "recordWhere": "station",
+  "script": {
+    "topic": "blender-anything (Claude Code Agent Skill)",
+    "episodeTitle": "How to Turn Phone Video into 3D Blender Scenes with Claude",
+    "description": "Learn how to use blender-anything with Claude Code to reconstruct real-world places into scaled 3D Blender geometry. Discover how to supply reference video, calibrate measurements, and match realistic lighting automatically.",
+    "tags": [
+      "Claude Code",
+      "Blender",
+      "blender-anything",
+      "3D Reconstruction",
+      "Agent Skills",
+      "Photogrammetry",
+      "VFX",
+      "AI Tools"
+    ],
+    "thumbnailText": "Video to 3D Scene",
+    "scenes": [],
+    "shorts": []
+  },
+  "factCheck": []
+}
