@@ -149,6 +149,11 @@
       "url": "https://github.com/TiElixir/blender-anything",
       "title": "TiElixir/blender-anything: Film a place on your phone, get it back in Blender at real size. An agent skill that measures first and labels its guesses.",
       "date": "2026-12-18"
+    },
+    {
+      "url": "https://openai.com/index/introducing-gpt-live-1-2",
+      "title": "Introducing GPT-Live-1.2 with full-duplex video",
+      "date": "2026-12-19"
     }
   ]
 }
