@@ -1,0 +1,142 @@
+{
+  "id": "2026-12-20",
+  "date": "2026-12-20",
+  "status": "awaiting_recording",
+  "createdAt": "2026-12-20T14:49:44.453Z",
+  "updatedAt": "2026-12-20T14:49:44.454Z",
+  "stories": [
+    {
+      "id": "179391c36f22",
+      "title": "doorlessai/explainer-video: Recreate the visual styles of 100+ viral YouTube 3D & animation channels (Vox, Kurzgesagt, Fern, 3Blue1Brown & more) in pure Three.j",
+      "url": "https://github.com/doorlessai/explainer-video",
+      "source": "GitHub trending",
+      "publishedAt": "2026-12-06T11:32:02Z",
+      "relatedUrls": [],
+      "sourceText": "🇺🇸 EN · 🇨🇳 简中 · 🇯🇵 日本語 · 🇰🇷 한국어 · 🇫🇷 FR · 🇧🇷 PT-BR · 🇹🇷 TR · 🇮🇩 ID · 🇪🇸 ES Recreate the visual styles of 100+ viral YouTube channels in pure code — $0 AI video cost. 💬 One prompt → 🎨 Pick from 100+ viral YouTube styles → 🎬 Finished 1080p MP4 (voice, captions & sound) 132 deterministic Three.js, WebGL & Canvas templates — 100+ inspired by top YouTube explainer channels (Vox, Kurzgesagt, Fern, 3Blue1Brown & more) plus 32 for SaaS 3D launches, CLI demos & Shorts. Render crisp 1080p MP4s locally with Claude Code, Codex, Google Antigravity or Cursor. Quick Start · X Guide · 132 Styles · FAQ · Community ▶ Watch with Sound & Try 100+ Styles Live ↗ Why Explainer Video? Approach Text & Data Accuracy Cost per Video Effort & Style Library AI Video Models (Sora / Runway / Kling) Garbled text, hallucinated numbers & charts $5 – $30 / video (gacha retries) Unpredictable look; changing 1 word means re-rolling Coding from Scratch (Remotion / Manim) Crisp programmatic text $0 Hours of manual scene & camera scaffolding Explainer Video (This Skill) Crisp 1080p 3D & Canvas + auto overlap QA $0 API bills 1 prompt picks from 100+ battle-tested YouTube channel styles Viral YouTube Styles, Recreated in Code The signature 3D & motion aesthetics behind YouTube's biggest faceless and explainer channels — built 100% in Three.js and Canvas with zero AI video hallucinations. Click any card to preview live and grab the prompt: Desktop Stickman Animation A stick figure steals the marquee tool and turns the tables on a very pushy cursor. Inspired by @alanbecker (30M) Flat Vector Science Cosmos A seaside expedition follows a beam of white light through a crystal and into a sky full of color. Inspired by @kurzgesagt (25.9M) Storybook Paper-Cut Animation A breeze turns a dandelion's white filaments into a tiny traveler's parachute. Inspired by @TEDEd (21M) Editorial Halftone & Relief Map Trace Vancouver’s shoreline from orbit, then see how a slender tower meets the street. Inspired by @Vox (12.7M) 3D Neural & Math Matrix Follow four tokens through a stack of matrices to see how context shapes the next word. Inspired by @3blue1brown (8.83M) 3D Geopolitical Map & Globe Dive from a paper globe to tanker level, measure a strait and follow the oil east. Inspired by @johnnyharris (6.4M) Dark Minimalist Mystery Dossier An ink portrait leads to a single red landing and two witnesses, seventy-five minutes apart. Inspired by @LEMMiNO (5.8M) 3D Isometric Crime Scene A steel door swings open. Follow a seven-second walk through the vault, then read the route on the floor plan. Inspired by @fern-tv (5.77M) 3D Engineering Cutaway Follow a moving part from the whole machine into a working cross section and back. Inspired by @JaredOwen (4.45M) 3D Subsea & Orbital Network Trace a signal across the Atlantic, inside an armored fiber cable and through low Earth orbit. Inspired by @neoexplains (3.05M) 3D Microchip & Silicon Cutaway Follow a processor from its voltage regulators down to a single conducting channel. Inspired by @BranchEducation (2.78M) 3D City-Scale Size Comparison Stand beside a million-dollar cube, then watch a thousand of them rise above the city. Inspired by @MetaBallStudios (1.98M) Sponsors · Support this project ↗ Renoise Realistic footage, AI presenters or product ads? Drop in a reference or idea: top AI video models, one subscription, consistent characters.Cutting Room auto-edits captions and sound in minutes on Web, mobile, or Claude Code / Codex via MCP — with 1080p video from $0.033/s.🔥 Advanced annual 79% off for a limited time — under $1.40/day, unlimited popular models for new members. Unlock Unlimited + 79% Off → OpenSpeaker OpenSpeaker is an affordable multi-provider AI voiceover & audio API built for creators and AI agents — access ElevenLabs, MiniMax, Fish Audio, Vbee, and Edge voices through one unified API or MCP server (Claude Code / Codex / Cursor), with built-in SRT transcript alignment.Pay as you go with no monthly subscription required — starting at $5 for 1,000,000 credits. Get Started with OpenSpeaker → Quick Start Works locally with Claude Code, OpenAI Codex, Google Antigravity, and Cursor — no paid image or video API keys needed. 1. Install via your coding agent Send this single prompt to your agent: Help me install https://github.com/doorlessai/explainer-video — clone it, run npm install, connect skills/explainer-video, and read SKILL.md. Or install in one command via skills.sh: npx skills add doorlessai/explainer-video 2. Describe the film you want YouTube 3D & Animation Explainer: Using explainer-video, create a 25-second 16:9 film in the wealth-scale-skyscraper style comparing $1M vs $1B in physical height, with narration, captions, Foley, and -14 LUFS 1080p MP4 output. Developer Product / Open-Source 3D Launch: Using explainer-video, read the core highlights of my project and direct a 20-second 16:9 3D product launch film in the saas-spatial-tour or macbook-3d-showcase style, export 1080p MP4. Manual CLI setup (Antigravity / Claude Code / Codex / Cursor) # One-line CLI install via skills.sh (Claude Code / Codex / Cursor / Antigravity) npx skills add doorlessai/explainer-video # Or manual full-engine clone git clone https://github.com/doorlessai/explainer-video.git cd explainer-video npm install # Google Antigravity (loads Skill + Explainer Studio side-pane + director agent) agy plugin install . # Claude Code ln -s \"$PWD/skills/explainer-video\" ~/.claude/skills/explainer-video # OpenAI Codex / Cursor ln -s \"$PWD/skills/explainer-video\" ~/.codex/skills/explainer-video Full Catalog — 132 Styles Across 8 Collections Every template natively reframes for 16:9 and 9:16 — click any collection below to expand animated previews: 01 · Product & Launches 10 styles 3D MacBook · Spatial Glass · Commit Skyline 02 · Viral Shorts & Hooks 11 styles @TheInfographicsShow · @CasuallyExplained · @theangryexplainer Percussion Type Stomp Full-bleed color inversions and beat-synced typographic slams",
+      "lowConfidence": false,
+      "reason": "Extremely practical and visually engaging for everyday creators: lets users prompt Claude or Cursor using ready-made skill templates to generate 3D explainer animations in the style of Vox or Kurzgesagt, perfect for step-by-step screen walkthroughs.",
+      "pages": [
+        {
+          "id": "P1",
+          "url": "https://github.com/doorlessai/explainer-video",
+          "title": "GitHub - doorlessai/explainer-video: Recreate the visual styles of 100+ viral YouTube 3D & animation channels (Vox, Kurzgesagt, Fern, 3Blue1Brown & more) in pur",
+          "text": "🇺🇸 EN · 🇨🇳 简中 · 🇯🇵 日本語 · 🇰🇷 한국어 · 🇫🇷 FR · 🇧🇷 PT-BR · 🇹🇷 TR · 🇮🇩 ID · 🇪🇸 ES Recreate the visual styles of 100+ viral YouTube channels in pure code — $0 AI video cost. 💬 One prompt → 🎨 Pick from 100+ viral YouTube styles → 🎬 Finished 1080p MP4 (voice, captions & sound) 132 deterministic Three.js, WebGL & Canvas templates — 100+ inspired by top YouTube explainer channels (Vox, Kurzgesagt, Fern, 3Blue1Brown & more) plus 32 for SaaS 3D launches, CLI demos & Shorts. Render crisp 1080p MP4s locally with Claude Code, Codex, Google Antigravity or Cursor. Quick Start · X Guide · 132 Styles · FAQ · Community ▶ Watch with Sound & Try 100+ Styles Live ↗ Why Explainer Video? Approach Text & Data Accuracy Cost per Video Effort & Style Library AI Video Models (Sora / Runway / Kling) Garbled text, hallucinated numbers & charts $5 – $30 / video (gacha retries) Unpredictable look; changing 1 word means re-rolling Coding from Scratch (Remotion / Manim) Crisp programmatic text $0 Hours of manual scene & camera scaffolding Explainer Video (This Skill) Crisp 1080p 3D & Canvas + auto overlap QA $0 API bills 1 prompt picks from 100+ battle-tested YouTube channel styles Viral YouTube Styles, Recreated in Code The signature 3D & motion aesthetics behind YouTube's biggest faceless and explainer channels — built 100% in Three.js and Canvas with zero AI video hallucinations. Click any card to preview live and grab the prompt: Desktop Stickman Animation A stick figure steals the marquee tool and turns the tables on a very pushy cursor. Inspired by @alanbecker (30M) Flat Vector Science Cosmos A seaside expedition follows a beam of white light through a crystal and into a sky full of color. Inspired by @kurzgesagt (25.9M) Storybook Paper-Cut Animation A breeze turns a dandelion's white filaments into a tiny traveler's parachute. Inspired by @TEDEd (21M) Editorial Halftone & Relief Map Trace Vancouver’s shoreline from orbit, then see how a slender tower meets the street. Inspired by @Vox (12.7M) 3D Neural & Math Matrix Follow four tokens through a stack of matrices to see how context shapes the next word. Inspired by @3blue1brown (8.83M) 3D Geopolitical Map & Globe Dive from a paper globe to tanker level, measure a strait and follow the oil east. Inspired by @johnnyharris (6.4M) Dark Minimalist Mystery Dossier An ink portrait leads to a single red landing and two witnesses, seventy-five minutes apart. Inspired by @LEMMiNO (5.8M) 3D Isometric Crime Scene A steel door swings open. Follow a seven-second walk through the vault, then read the route on the floor plan. Inspired by @fern-tv (5.77M) 3D Engineering Cutaway Follow a moving part from the whole machine into a working cross section and back. Inspired by @JaredOwen (4.45M) 3D Subsea & Orbital Network Trace a signal across the Atlantic, inside an armored fiber cable and through low Earth orbit. Inspired by @neoexplains (3.05M) 3D Microchip & Silicon Cutaway Follow a processor from its voltage regulators down to a single conducting channel. Inspired by @BranchEducation (2.78M) 3D City-Scale Size Comparison Stand beside a million-dollar cube, then watch a thousand of them rise above the city. Inspired by @MetaBallStudios (1.98M) Sponsors · Support this project ↗ Renoise Realistic footage, AI presenters or product ads? Drop in a reference or idea: top AI video models, one subscription, consistent characters.Cutting Room auto-edits captions and sound in minutes on Web, mobile, or Claude Code / Codex via MCP — with 1080p video from $0.033/s.🔥 Advanced annual 79% off for a limited time — under $1.40/day, unlimited popular models for new members. Unlock Unlimited + 79% Off → OpenSpeaker OpenSpeaker is an affordable multi-provider AI voiceover & audio API built for creators and AI agents — access ElevenLabs, MiniMax, Fish Audio, Vbee, and Edge voices through one unified API or MCP server (Claude Code / Codex / Cursor), with built-in SRT transcript alignment.Pay as you go with no monthly subscription required — starting at $5 for 1,000,000 credits. Get Started with OpenSpeaker → Quick Start Works locally with Claude Code, OpenAI Codex, Google Antigravity, and Cursor — no paid image or video API keys needed. 1. Install via your coding agent Send this single prompt to your agent: Help me install https://github.com/doorlessai/explainer-video — clone it, run npm install, connect skills/explainer-video, and read SKILL.md. Or install in one command via skills.sh: npx skills add doorlessai/explainer-video 2. Describe the film you want YouTube 3D & Animation Explainer: Using explainer-video, create a 25-second 16:9 film in the wealth-scale-skyscraper style comparing $1M vs $1B in physical height, with narration, captions, Foley, and -14 LUFS 1080p MP4 output. Developer Product / Open-Source 3D Launch: Using explainer-video, read the core highlights of my project and direct a 20-second 16:9 3D product launch film in the saas-spatial-tour or macbook-3d-showcase style, export 1080p MP4. Manual CLI setup (Antigravity / Claude Code / Codex / Cursor) # One-line CLI install via skills.sh (Claude Code / Codex / Cursor / Antigravity) npx skills add doorlessai/explainer-video # Or manual full-engine clone git clone https://github.com/doorlessai/explainer-video.git cd explainer-video npm install # Google Antigravity (loads Skill + Explainer Studio side-pane + director agent) agy plugin install . # Claude Code ln -s \"$PWD/skills/explainer-video\" ~/.claude/skills/explainer-video # OpenAI Codex / Cursor ln -s \"$PWD/skills/explainer-video\" ~/.codex/skills/explainer-video Full Catalog — 132 Styles Across 8 Collections Every template natively reframes for 16:9 and 9:16 — click any collection below to expand animated previews: 01 · Product & Launches 10 styles 3D MacBook · Spatial Glass · Commit Skyline 02 · Viral Shorts & Hooks 11 styles @TheInfographicsShow · @CasuallyExplained · @theangryexplainer Percussion Type Stomp Full-bleed color inversions and beat-synced typographic slams built for fast-paced teasers. Thread & Chat Breakdown 3D-angled social post thread paired with team chat excerpts and optical highlight zoom. Annual Wrapped Reel Kinetic geometric ribbons, rolling milestone odometers, ranked highlights, and summary persona card. Satire Punch Explainer A smug stick figure makes one tiny change. Hand-lettered punchlines and a row of toppling dominoes do the rest. Inspired by @theangryexplainer (350K) 5-Second Brain-Teaser Quiz Reel Three folds, one hole, and five seconds to call the result. Itemized Cost Receipt Unroll An adding machine follows a cabin quote all the way to checkout. 30-Day Experiment Scoreboard A printmaker's order log stamps every sale and every quiet day. Editorial Book Quote Highlighter An open clothbound book becomes a two-color pull quote you can pass on. 3-Second Pattern-Interrupt Hook A drop jumps back into the pipette, posing a question that holds the cut together. Deadpan Minimalist Stick Doodle A crooked marker line, an uncomf",
+          "kind": "repo"
+        },
+        {
+          "id": "P2",
+          "url": "https://doorlessai.github.io/explainer-video",
+          "title": "100+ YouTube 3D & Animation Styles in Pure Code | Explainer Video",
+          "text": "MIT Open Source · 100+ YouTube styles · $0 API cost Replicate the styles of 100+ iconic YouTube 3D & animation channels in pure code. From Vox and Kurzgesagt to Fern and 3Blue1Brown, explore 132 deterministic templates, including 32 for developer 3D launches, CLI demos and Shorts. $0 AI generation cost.",
+          "kind": "official"
+        },
+        {
+          "id": "P3",
+          "url": "https://github.com/doorlessai/explainer-video/tree/main/docs",
+          "title": "explainer-video/docs at main · doorlessai/explainer-video · GitHub",
+          "text": "Skip to content PlatformGitHubRepository hosting, code review, and collaborationCopilotAI coding agent for tasks, projects, and automated workBuild & ShipActionsCI/CD and automationCode QualityQuality analysis, fixes, and enforcementCodespacesCloud development environmentsSecureCode SecurityVulnerability detection and remediationSecret ProtectionSecret scanning and leak preventionBuildBuild with CopilotCustomize CopilotIntegrationsChangelogChangelogYour source for the latest features, improvements, and fixes across GitHub products, all in one place.Add-onsGitHub Advanced SecurityEnterprise-grade code securityCopilot for businessEnterprise-grade AI featuresPremium SupportEnterprise-grade 24/7 supportPricing doorlessaiexplainer-videoCodeIssues (1)Pull requests (2)ActionsProjectsSecurity and qualityInsights Folders and filesNameNameLast commit messageLast commit dateparent directory..cardscardsdemosdemosi18ni18nreadmereadmeruntimeruntimethumbnailsthumbnailstrailertrailervendorvendor.nojekyll.nojekyllARCHITECTURE.mdARCHITECTURE.mdCHANGELOG.mdCHANGELOG.mdCONTRIBUTING.mdCONTRIBUTING.mdindex.htmlindex.htmllogo.svglogo.svgog-cover.pngog-cover.pngrobots.txtrobots.txtsitemap.xmlsitemap.xmlstyles-data.jsstyles-data.js",
+          "kind": "docs"
+        },
+        {
+          "id": "P4",
+          "url": "https://github.com/doorlessai/explainer-video/blob/main/README.md",
+          "title": "explainer-video/README.md at main · doorlessai/explainer-video · GitHub",
+          "text": "🇺🇸 EN · 🇨🇳 简中 · 🇯🇵 日本語 · 🇰🇷 한국어 · 🇫🇷 FR · 🇧🇷 PT-BR · 🇹🇷 TR · 🇮🇩 ID · 🇪🇸 ES Recreate the visual styles of 100+ viral YouTube channels in pure code — $0 AI video cost. 💬 One prompt → 🎨 Pick from 100+ viral YouTube styles → 🎬 Finished 1080p MP4 (voice, captions & sound) 132 deterministic Three.js, WebGL & Canvas templates — 100+ inspired by top YouTube explainer channels (Vox, Kurzgesagt, Fern, 3Blue1Brown & more) plus 32 for SaaS 3D launches, CLI demos & Shorts. Render crisp 1080p MP4s locally with Claude Code, Codex, Google Antigravity or Cursor. Quick Start · X Guide · 132 Styles · FAQ · Community ▶ Watch with Sound & Try 100+ Styles Live ↗ Why Explainer Video? Approach Text & Data Accuracy Cost per Video Effort & Style Library AI Video Models (Sora / Runway / Kling) Garbled text, hallucinated numbers & charts $5 – $30 / video (gacha retries) Unpredictable look; changing 1 word means re-rolling Coding from Scratch (Remotion / Manim) Crisp programmatic text $0 Hours of manual scene & camera scaffolding Explainer Video (This Skill) Crisp 1080p 3D & Canvas + auto overlap QA $0 API bills 1 prompt picks from 100+ battle-tested YouTube channel styles Viral YouTube Styles, Recreated in Code The signature 3D & motion aesthetics behind YouTube's biggest faceless and explainer channels — built 100% in Three.js and Canvas with zero AI video hallucinations. Click any card to preview live and grab the prompt: Desktop Stickman Animation A stick figure steals the marquee tool and turns the tables on a very pushy cursor. Inspired by @alanbecker (30M) Flat Vector Science Cosmos A seaside expedition follows a beam of white light through a crystal and into a sky full of color. Inspired by @kurzgesagt (25.9M) Storybook Paper-Cut Animation A breeze turns a dandelion's white filaments into a tiny traveler's parachute. Inspired by @TEDEd (21M) Editorial Halftone & Relief Map Trace Vancouver’s shoreline from orbit, then see how a slender tower meets the street. Inspired by @Vox (12.7M) 3D Neural & Math Matrix Follow four tokens through a stack of matrices to see how context shapes the next word. Inspired by @3blue1brown (8.83M) 3D Geopolitical Map & Globe Dive from a paper globe to tanker level, measure a strait and follow the oil east. Inspired by @johnnyharris (6.4M) Dark Minimalist Mystery Dossier An ink portrait leads to a single red landing and two witnesses, seventy-five minutes apart. Inspired by @LEMMiNO (5.8M) 3D Isometric Crime Scene A steel door swings open. Follow a seven-second walk through the vault, then read the route on the floor plan. Inspired by @fern-tv (5.77M) 3D Engineering Cutaway Follow a moving part from the whole machine into a working cross section and back. Inspired by @JaredOwen (4.45M) 3D Subsea & Orbital Network Trace a signal across the Atlantic, inside an armored fiber cable and through low Earth orbit. Inspired by @neoexplains (3.05M) 3D Microchip & Silicon Cutaway Follow a processor from its voltage regulators down to a single conducting channel. Inspired by @BranchEducation (2.78M) 3D City-Scale Size Comparison Stand beside a million-dollar cube, then watch a thousand of them rise above the city. Inspired by @MetaBallStudios (1.98M) Sponsors · Support this project ↗ Renoise Realistic footage, AI presenters or product ads? Drop in a reference or idea: top AI video models, one subscription, consistent characters.Cutting Room auto-edits captions and sound in minutes on Web, mobile, or Claude Code / Codex via MCP — with 1080p video from $0.033/s.🔥 Advanced annual 79% off for a limited time — under $1.40/day, unlimited popular models for new members. Unlock Unlimited + 79% Off → OpenSpeaker OpenSpeaker is an affordable multi-provider AI voiceover & audio API built for creators and AI agents — access El",
+          "kind": "docs"
+        },
+        {
+          "id": "P5",
+          "url": "https://github.com/doorlessai/explainer-video/blob/main/docs/i18n/README.zh-CN.md",
+          "title": "explainer-video/docs/i18n/README.zh-CN.md at main · doorlessai/explainer-video · GitHub",
+          "text": "为什么用它？ 方案 画面与文字精准度 单条成本 上手门槛与画风库 AI 视频大模型（Sora / 可灵 / Runway） 文字、数字与图表经常乱码变形 $5 – $30 / 条（反复抽卡） 风格不可控，改一个字要重新生成 从零手写代码（Remotion / Manim） 文字锐利精准 $0 需自己写几百行场景与镜头代码 Explainer Video（本仓库） 1080p 纯代码矢量/3D，文字零乱码 + 自动防遮挡质检 $0 API 账单 1 句提示词直接套用 100+ 成熟油管频道画风 热门 YouTube 画风实机展示 百万至千万级订阅频道的标志性 3D 与动画视觉，全部由纯代码实时渲染，零乱码、零抽卡。点击任意动图即可在线预览并复制提示词： 桌面交互火柴人动画 火柴人从工具栏拽下选框，反手框住了追着它跑的光标。 视觉对标 @alanbecker（30M 订阅） 高饱和扁平矢量科普 一场海上探险，追着一束白光穿过晶体，看它如何分成满天彩虹。 视觉对标 @kurzgesagt（25.9M 订阅） 绘本插画与纸艺动画 一阵风把蒲公英的白绒毛撑成了小旅客的降落伞。 视觉对标 @TEDEd（21M 订阅） 新闻地形图与荧光批注 从卫星地形图推近温哥华海岸，拆解细高塔楼如何与街道衔接。 视觉对标 @Vox（12.7M 订阅） 三维矩阵与数学可视化 跟随四个词元穿过层层矩阵，看上下文如何影响下一个词的预测。 视觉对标 @3blue1brown（8.83M 订阅） 三维地缘地图与航道 从纸质地球仪俯冲至油轮航道，量出海峡最窄处，追踪石油东运路线。 视觉对标 @johnnyharris（6.4M 订阅） 极简暗黑悬案档案 从一幅黑白版画走进红色楼梯平台，追溯两次目击之间的七十五分钟。 视觉对标 @LEMMiNO（5.8M 订阅） 三维案件空间还原 钢门开启，镜头跟随人影走过金库走廊。七秒后，俯视蓝图显出完整路径。 视觉对标 @fern-tv（5.77M 订阅） 三维机械剖视拆解 从整机追到运动部件，剖开外壳看清原理，再回到现场看它如何做功。 视觉对标 @JaredOwen（4.45M 订阅） 三维全球网络与光缆 跟随信号跨越大西洋，剖开铠装海缆，再升至近地轨道。 视觉对标 @neoexplains（3.05M 订阅） 三维芯片与硬件剖视 从主板供电区推向芯片内部，看晶体管的导电沟道如何形成。 视觉对标 @BranchEducation（2.78M 订阅） 三维城市尺度对比 从一块代表百万美元的金色立方体出发，看一千块如何叠成高楼。 视觉对标 @MetaBallStudios（1.98M 订阅） 项目赞助 · 支持本项目 ↗ Renoise 想要真人实拍感画面、数字人口播或带货短片？把参考视频或需求丢给 Renoise AI，一个订阅调遍全球顶流视频大模型，超长单镜一次生成，角色全程一致。Cutting Room 自动剪气口、配字幕音效，几小时的活几分钟搞定；网页、App 及 Claude Code、Codex（MCP）都能直接做，1080p 视频低至 ¥0.22/秒。🔥 Advanced 年付首年限时 2.1 折，每天不到 ¥10，新会员热门模型不限量生成。 解锁无限生成 + 2.1 折 → OpenSpeaker OpenSpeaker 是专为创作者与 AI Agent 打造的高性价比多引擎配音与音频平台——通过一套统一 API 或 MCP 服务（支持 Claude Code / Codex / Cursor），即可调用 ElevenLabs、MiniMax、Fish Audio、Vbee 与 Edge 音色库，并原生输出对齐好的 SRT 字幕。按量付费、无需绑定月费订阅，低至 $5 起享 1,000,000 积分。立即体验 OpenSpeaker → 快速上手 原生适配 Claude Code、OpenAI Codex、Google Antigravity 与 Cursor，无需配置任何付费生图或生视频 API Key。 1. 发一句话交给编程 Agent 安装 复制以下内容直接发给你的 AI 助手： 帮我安装 https://github.com/doorlessai/explainer-video ，克隆仓库并执行 npm install，挂载 skills/explainer-video 后读取 SKILL.md。 或通过 skills.sh 在终端一行命令安装： npx skills add doorlessai/explainer-video 2. 用自然语言描述你要拍的短片 场景 A · 油管爆款 3D / 动画科普短片： 用 explainer-video 的 wealth-scale-skyscraper（百万与十亿美元三维高塔）风格做一条 25 秒 16:9 短片，直观对比 100 万与 10 亿美元的物理高度差，包含旁白、同步字幕与拟音混音，导出 1080p MP4。 场景 B · 开发者产品 / 开源项目 3D 发布短片： 用 explainer-video 读取我这个项目的核心亮点，选 saas-spatial-tour 或 macbook-3d-showcase 画风定制拍一条 20 秒 16:9 的 3D 产品发布短片，导出 1080p MP4。 手动命令行安装（Antigravity / Claude Code / Codex / Cursor） # One-line CLI install via skills.sh (Claude Code / Codex / Cursor / Antigravity) npx skills add doorlessai/explainer-video # Or manual full-engine clone git clone https://github.com/doorlessai/explainer-video.git cd explainer-video npm install # Google Antigravity (loads Skill + Explainer Studio side-pane + director agent) agy plugin install . # Claude Code ln -s \"$PWD/skills/explainer-video\" ~/.claude/skills/explainer-video # OpenAI Codex / Cursor ln -s \"$PWD/skills/explainer-video\" ~/.codex/skills/explainer-video 完整目录 — 8 大系列共 132 款纯代码风格 全部 132 款模板原生适配 16:9 横屏 与 9:16 竖屏——点击下方任意分类即可展开动图预览： 01 · 产品发布与独立开发 10 款 3D MacBook · 空间毛玻璃 · 开源天际线 02 · 爆款短片与盘点钩子 11 款 @TheInfographicsShow · @CasuallyExplained · @theangryexplainer 节奏撞色满版字卡 随节拍切换的高饱和撞色背景与满屏动态排印，适合快节奏概念预告。 社媒长帖与对话拆解 微倾三维视角呈现热门推文串、团队对话记录与关键细节放大批注。 年度盘点几何画报 高饱和几何色带、滚动里程碑计数器、年度榜单与总结卡片。 高能吐槽硬核科普 火柴人自作聪明动了一个开关，手写大字和倒下的骨牌接连揭晓后果。 视觉对标 @theangryexplainer（350K 订阅） 5 秒倒计时互动竞猜短片 三次对折，打一个孔。给你五秒猜展开后的图案。 长账单逐项暴击揭秘 从小木屋报价一路追到账单底部，逐笔圈出加收费用。 30 天副业挑战实测榜 看版画工作室逐日盖章，把每次开单和零单都记进挑战日历。 精装金句荧光笔划线短片 精装书在桌面摊开，双色笔迹把一句原创短诗留给下一位读者。 黄金 3 秒完播钩子解剖 水滴倒跳回滴管，反常的一帧抛出问题，牵引观众看到揭晓。 极简涂鸦冷幽默科普 歪歪扭扭的黑线、尴尬的对视，最后让图表说出笑点。 视觉对标 @CasuallyExplained（4.1M 订阅） 高饱和扁平矢量科普剧场 跟着经纪人手中的四美元息票，从银行门前走进交易市场和教室。 视觉对标 @TheInfographicsShow（15.5M 订阅） 03 · AI 工作流与科技横评 18 款 @3blue1brown · @BranchEducation · @ByteByteGo 多智能体协同拓扑 中枢节点向六个实时沙盒窗口并发分发任务，呈现自动质检与闭环合流。 代码重构与性能火焰图 深色编辑器逐行呈现算法精简过程，右侧同步联动延迟骤降曲线。 毛玻璃终端工具演示 极光桌面上的半透明现代终端，演示一行命令并行构建与实时预览联动。 三维矩阵与数学可视化 跟随四个词元穿过层层矩阵，看上下文如何影响下一个词的预测。 视觉对标 @3blue1brown（8.83M ",
+          "kind": "docs"
+        }
+      ]
+    }
+  ],
+  "format": "walkthrough",
+  "plan": {
+    "requiresLogin": [
+      "claude.ai"
+    ],
+    "steps": [
+      {
+        "id": "r1",
+        "action": "goto",
+        "url": "https://github.com/doorlessai/explainer-video",
+        "note": "Open the doorlessai/explainer-video GitHub repository"
+      },
+      {
+        "id": "r2",
+        "action": "scroll",
+        "target": "Why Explainer Video?",
+        "note": "Inspect comparison showing $0 API cost and crisp text rendering over hallucinated video models"
+      },
+      {
+        "id": "r3",
+        "action": "scroll",
+        "target": "Viral YouTube Styles, Recreated in Code",
+        "note": "Explore the viral YouTube channel aesthetics recreated in pure Three.js and Canvas"
+      },
+      {
+        "id": "r4",
+        "action": "scroll",
+        "target": "Quick Start",
+        "note": "View the Quick Start guide for Claude Code, Cursor, and Codex agents"
+      },
+      {
+        "id": "r5",
+        "action": "goto",
+        "url": "https://doorlessai.github.io/explainer-video",
+        "note": "Open the live interactive catalog of 100+ YouTube animation templates"
+      },
+      {
+        "id": "r6",
+        "action": "scroll",
+        "note": "Browse the collection of ready-to-render 3D styles and visual demos"
+      },
+      {
+        "id": "r7",
+        "action": "goto",
+        "url": "https://claude.ai/new",
+        "note": "Open Claude to prepare the prompt for directing an explainer video"
+      },
+      {
+        "id": "r8",
+        "action": "type",
+        "target": "How can I help you today?",
+        "text": "Using doorlessai/explainer-video, create a 25-second 16:9 film comparing $1M vs $1B in physical height in the 3D wealth-scale-skyscraper style (inspired by MetaBallStudios), with voiceover narration, captions, and 1080p MP4 export script.",
+        "note": "Enter prompt directing an explainer video using the repo skill template"
+      },
+      {
+        "id": "r9",
+        "action": "press",
+        "key": "Enter",
+        "note": "Generate the full Three.js scene architecture and rendering script",
+        "waitAfter": 15
+      }
+    ]
+  },
+  "recordWhere": "station",
+  "script": {
+    "topic": "doorlessai/explainer-video",
+    "episodeTitle": "How to Create Viral 3D Explainer Videos with AI & Pure Code",
+    "description": "Generate zero-cost, 1080p 3D explainer animations in the visual styles of Vox, Kurzgesagt, and 3Blue1Brown using open-source Three.js templates. Learn how to preview styles and trigger video creation prompts directly with AI coding agents.",
+    "tags": [
+      "AI Video",
+      "Three.js",
+      "Claude Code",
+      "Explainer Video",
+      "Cursor AI",
+      "Web Development",
+      "Data Visualization",
+      "Content Creation",
+      "Open Source AI",
+      "3D Animation"
+    ],
+    "thumbnailText": "Viral 3D AI Videos",
+    "scenes": [],
+    "shorts": []
+  },
+  "factCheck": []
+}

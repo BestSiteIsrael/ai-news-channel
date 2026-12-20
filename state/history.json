@@ -154,6 +154,11 @@
       "url": "https://openai.com/index/introducing-gpt-live-1-2",
       "title": "Introducing GPT-Live-1.2 with full-duplex video",
       "date": "2026-12-19"
+    },
+    {
+      "url": "https://github.com/doorlessai/explainer-video",
+      "title": "doorlessai/explainer-video: Recreate the visual styles of 100+ viral YouTube 3D & animation channels (Vox, Kurzgesagt, Fern, 3Blue1Brown & more) in pure Three.j",
+      "date": "2026-12-20"
     }
   ]
 }
