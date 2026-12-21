@@ -1,0 +1,158 @@
+{
+  "id": "2026-12-21",
+  "date": "2026-12-21",
+  "status": "awaiting_recording",
+  "createdAt": "2026-12-21T18:13:33.353Z",
+  "updatedAt": "2026-12-21T18:13:33.353Z",
+  "stories": [
+    {
+      "id": "89367fca232f",
+      "title": "scheduler410/react-nextjs-kit: Production Agent Skills for React 19, Next.js 15 App Router, Server Actions, and Vercel deployments (Claude Code, Cursor, Codex, ",
+      "url": "https://github.com/scheduler410/react-nextjs-kit",
+      "source": "GitHub trending",
+      "publishedAt": "2026-12-21T08:16:32Z",
+      "relatedUrls": [
+        "https://github.com/RexGould77/cd-ci-kit",
+        "https://github.com/checksumsilverline3788/ai-agent-dart-kit",
+        "https://github.com/falconer1340/vector-search-rag-kit",
+        "https://github.com/trailansible/rust-golang-kit"
+      ],
+      "sourceText": "Production Agent Skills for React 19, Next.js 15 App Router, Server Actions, and Vercel deployments (Claude Code, Cursor, Codex, Windsurf). Quick Start Install any individual skill directly with the skills CLI: npx skills add scheduler410/react-nextjs-kit@react Or install interactively across all skills in this repository: npx skills add scheduler410/react-nextjs-kit Included Skills (12) Skill Install Command Description react npx skills add scheduler410/react-nextjs-kit@react Production engineering guide, patterns, and best practices for react in React, Next.js & Vercel. nextjs npx skills add scheduler410/react-nextjs-kit@nextjs Production engineering guide, patterns, and best practices for nextjs in React, Next.js & Vercel. vercel npx skills add scheduler410/react-nextjs-kit@vercel Production Vercel architecture patterns, configuration rules, type safety, and verification guidelines. find-skills npx skills add scheduler410/react-nextjs-kit@find-skills Production engineering guide, configuration verification rules, and strict runtime patterns for find-skills. react-best-practices npx skills add scheduler410/react-nextjs-kit@react-best-practices Production engineering guide, patterns, and best practices for react best practices in React, Next.js & Vercel. vercel-react-best-practices npx skills add scheduler410/react-nextjs-kit@vercel-react-best-practices Production engineering guide, patterns, and best practices for vercel react best practices in React, Next.js &... frontend-design npx skills add scheduler410/react-nextjs-kit@frontend-design Build distinctive, atmospheric web interfaces with intentional typography, tactile micro-interactions, and cri... nextjs-app-router npx skills add scheduler410/react-nextjs-kit@nextjs-app-router Production Nextjs App Router architecture patterns, configuration rules, type safety, and verification guideli... vite npx skills add scheduler410/react-nextjs-kit@vite Production Vite architecture patterns, configuration rules, type safety, and verification guidelines. javascript npx skills add scheduler410/react-nextjs-kit@javascript Production Javascript architecture patterns, configuration rules, type safety, and verification guidelines. frontend npx skills add scheduler410/react-nextjs-kit@frontend Production Frontend architecture patterns, configuration rules, type safety, and verification guidelines. web-design-guidelines npx skills add scheduler410/react-nextjs-kit@web-design-guidelines Enforce keyboard accessibility, URL state synchronization, optimistic feedback, and zero-CLS responsive grids. Repository Structure Each skill follows the standardized skills/<skill-name>/ layout compatible with Claude Code, Cursor, OpenAI Codex, Windsurf, GitHub Copilot, Cline, and Roo Code: react-nextjs-kit/ ├── skills/ │ └── <skill-name>/ │ ├── SKILL.md │ └── references/ │ ├── architecture-rules.md │ └── verification-checklist.md ├── LICENSE └── README.md License Released under the MIT License.\n\nskillsscheduler410react-nextjs-kit34 skills46.4K total installsGitHubSkillInstallsreact3.9Knextjs3.9Kfind-skills3.9Kvite3.9Kfrontend3.9Kvercel3.9Knextjs-app-router3.9Kreact-best-practices3.9Kweb-design-guidelines3.9Kjavascript3.9Kfrontend-design3.9Kvercel-react-best-practices3.9Kfastapi1claude1mcp1git1tailwind1python1auth1astro1cursor1docker1shadcn1svelte1ui1typescript1prisma1openai1nextjs-151playwright1supabase1rust1vue1react-191\n\nReact 19, Next.js 15 App Router & Vercel Agent Skills Production Agent Skills for React 19, Next.js 15 App Router, Server Actions, and Vercel deployments (Claude Code, Cursor, Codex, Windsurf). Quick Start Install any individual skill directly with the skills CLI: npx skills add scheduler410/react-nextjs-kit@react Or install interactively across all skills in this repository: npx skills add scheduler410/react-nextjs-kit Included Skills (12) Skill Install Command Description react npx skills add scheduler410/react-nextjs-kit@react Production engineering guide, patterns, and best practices for react in React, Next.js & Vercel. nextjs npx skills add scheduler410/react-nextjs-kit@nextjs Production engineering guide, patterns, and best practices for nextjs in React, Next.js & Vercel. vercel npx skills add scheduler410/react-nextjs-kit@vercel Production Vercel architecture patterns, configuration rules, type safety, and verification guidelines. find-skills npx skills add scheduler410/react-nextjs-kit@find-skills Production engineering guide, configuration verification rules, and strict runtime patterns for find-skills. react-best-practices npx skills add scheduler410/react-nextjs-kit@react-best-practices Production engineering guide, patterns, and best practices for react best practices in React, Next.js & Vercel. vercel-react-best-practices npx skills add scheduler410/react-nextjs-kit@vercel-react-best-practices Production engineering guide, patterns, and best practices for vercel react best practices in React, Next.js &... frontend-design npx skills add scheduler410/react-nextjs-kit@frontend-design Build distinctive, atmospheric web interfaces with intentional typography, tactile micro-interactions, and cri... nextjs-app-router npx skills add scheduler410/react-nextjs-kit@nextjs-app-router Production Nextjs App Router architecture patterns, configuration rules, type safety, and verification guideli... vite npx skills add scheduler410/react-nextjs-kit@vite Production Vite architecture patterns, configuration rules, type safety, and verification guidelines. javascript npx skills add scheduler410/react-nextjs-kit@javascript Production Javascript architecture patterns, configuration rules, type safety, and verification guidelines. frontend npx skills add scheduler410/react-nextjs-kit@frontend Production Frontend architecture patterns, configuration rules, type safety, and verification guidelines. web-design-guidelines npx skills add scheduler410/react-nextjs-kit@web-design-guidelines Enforce keyboard accessibility, URL state synchronization, optimistic fe",
+      "lowConfidence": false,
+      "reason": "Fresh (10h old) and highly actionable for Claude Code, Cursor, and Codex users. Shows step-by-step how to plug specialized production agent skills into your AI assistant to build Next.js/React applications effortlessly.",
+      "pages": [
+        {
+          "id": "P1",
+          "url": "https://github.com/scheduler410/react-nextjs-kit",
+          "title": "GitHub - scheduler410/react-nextjs-kit: Production Agent Skills for React 19, Next.js 15 App Router, Server Actions, and Vercel deployments (Claude Code, Cursor",
+          "text": "Production Agent Skills for React 19, Next.js 15 App Router, Server Actions, and Vercel deployments (Claude Code, Cursor, Codex, Windsurf). Quick Start Install any individual skill directly with the skills CLI: npx skills add scheduler410/react-nextjs-kit@react Or install interactively across all skills in this repository: npx skills add scheduler410/react-nextjs-kit Included Skills (12) Skill Install Command Description react npx skills add scheduler410/react-nextjs-kit@react Production engineering guide, patterns, and best practices for react in React, Next.js & Vercel. nextjs npx skills add scheduler410/react-nextjs-kit@nextjs Production engineering guide, patterns, and best practices for nextjs in React, Next.js & Vercel. vercel npx skills add scheduler410/react-nextjs-kit@vercel Production Vercel architecture patterns, configuration rules, type safety, and verification guidelines. find-skills npx skills add scheduler410/react-nextjs-kit@find-skills Production engineering guide, configuration verification rules, and strict runtime patterns for find-skills. react-best-practices npx skills add scheduler410/react-nextjs-kit@react-best-practices Production engineering guide, patterns, and best practices for react best practices in React, Next.js & Vercel. vercel-react-best-practices npx skills add scheduler410/react-nextjs-kit@vercel-react-best-practices Production engineering guide, patterns, and best practices for vercel react best practices in React, Next.js &... frontend-design npx skills add scheduler410/react-nextjs-kit@frontend-design Build distinctive, atmospheric web interfaces with intentional typography, tactile micro-interactions, and cri... nextjs-app-router npx skills add scheduler410/react-nextjs-kit@nextjs-app-router Production Nextjs App Router architecture patterns, configuration rules, type safety, and verification guideli... vite npx skills add scheduler410/react-nextjs-kit@vite Production Vite architecture patterns, configuration rules, type safety, and verification guidelines. javascript npx skills add scheduler410/react-nextjs-kit@javascript Production Javascript architecture patterns, configuration rules, type safety, and verification guidelines. frontend npx skills add scheduler410/react-nextjs-kit@frontend Production Frontend architecture patterns, configuration rules, type safety, and verification guidelines. web-design-guidelines npx skills add scheduler410/react-nextjs-kit@web-design-guidelines Enforce keyboard accessibility, URL state synchronization, optimistic feedback, and zero-CLS responsive grids. Repository Structure Each skill follows the standardized skills/<skill-name>/ layout compatible with Claude Code, Cursor, OpenAI Codex, Windsurf, GitHub Copilot, Cline, and Roo Code: react-nextjs-kit/ ├── skills/ │ └── <skill-name>/ │ ├── SKILL.md │ └── references/ │ ├── architecture-rules.md │ └── verification-checklist.md ├── LICENSE └── README.md License Released under the MIT License.",
+          "kind": "repo"
+        },
+        {
+          "id": "P2",
+          "url": "https://skills.sh/scheduler410/react-nextjs-kit",
+          "title": "scheduler410/react-nextjs-kit — Agent skills",
+          "text": "skillsscheduler410react-nextjs-kit34 skills46.4K total installsGitHubSkillInstallsreact3.9Knextjs3.9Kfind-skills3.9Kvite3.9Kfrontend3.9Kvercel3.9Knextjs-app-router3.9Kreact-best-practices3.9Kweb-design-guidelines3.9Kjavascript3.9Kfrontend-design3.9Kvercel-react-best-practices3.9Kfastapi1claude1mcp1git1tailwind1python1auth1astro1cursor1docker1shadcn1svelte1ui1typescript1prisma1openai1nextjs-151playwright1supabase1rust1vue1react-191",
+          "kind": "official"
+        },
+        {
+          "id": "P3",
+          "url": "https://github.com/scheduler410/react-nextjs-kit/blob/main/README.md",
+          "title": "react-nextjs-kit/README.md at main · scheduler410/react-nextjs-kit · GitHub",
+          "text": "React 19, Next.js 15 App Router & Vercel Agent Skills Production Agent Skills for React 19, Next.js 15 App Router, Server Actions, and Vercel deployments (Claude Code, Cursor, Codex, Windsurf). Quick Start Install any individual skill directly with the skills CLI: npx skills add scheduler410/react-nextjs-kit@react Or install interactively across all skills in this repository: npx skills add scheduler410/react-nextjs-kit Included Skills (12) Skill Install Command Description react npx skills add scheduler410/react-nextjs-kit@react Production engineering guide, patterns, and best practices for react in React, Next.js & Vercel. nextjs npx skills add scheduler410/react-nextjs-kit@nextjs Production engineering guide, patterns, and best practices for nextjs in React, Next.js & Vercel. vercel npx skills add scheduler410/react-nextjs-kit@vercel Production Vercel architecture patterns, configuration rules, type safety, and verification guidelines. find-skills npx skills add scheduler410/react-nextjs-kit@find-skills Production engineering guide, configuration verification rules, and strict runtime patterns for find-skills. react-best-practices npx skills add scheduler410/react-nextjs-kit@react-best-practices Production engineering guide, patterns, and best practices for react best practices in React, Next.js & Vercel. vercel-react-best-practices npx skills add scheduler410/react-nextjs-kit@vercel-react-best-practices Production engineering guide, patterns, and best practices for vercel react best practices in React, Next.js &... frontend-design npx skills add scheduler410/react-nextjs-kit@frontend-design Build distinctive, atmospheric web interfaces with intentional typography, tactile micro-interactions, and cri... nextjs-app-router npx skills add scheduler410/react-nextjs-kit@nextjs-app-router Production Nextjs App Router architecture patterns, configuration rules, type safety, and verification guideli... vite npx skills add scheduler410/react-nextjs-kit@vite Production Vite architecture patterns, configuration rules, type safety, and verification guidelines. javascript npx skills add scheduler410/react-nextjs-kit@javascript Production Javascript architecture patterns, configuration rules, type safety, and verification guidelines. frontend npx skills add scheduler410/react-nextjs-kit@frontend Production Frontend architecture patterns, configuration rules, type safety, and verification guidelines. web-design-guidelines npx skills add scheduler410/react-nextjs-kit@web-design-guidelines Enforce keyboard accessibility, URL state synchronization, optimistic feedback, and zero-CLS responsive grids. Repository Structure Each skill follows the standardized skills/<skill-name>/ layout compatible with Claude Code, Cursor, OpenAI Codex, Windsurf, GitHub Copilot, Cline, and Roo Code: react-nextjs-kit/ ├── skills/ │ └── <skill-name>/ │ ├── SKILL.md │ └── references/ │ ├── architecture-rules.md │ └── verification-checklist.md ├── LICENSE └── README.md License Released under the MIT License.",
+          "kind": "docs"
+        },
+        {
+          "id": "P4",
+          "url": "https://skills.sh/docs",
+          "title": "Documentation | Skills",
+          "text": "DocumentationLearn how to discover, install, and use skills with your AI agents.The skills CLI that powers this leaderboard is open source at github.com/vercel-labs/skills.What are skills?Skills are reusable capabilities for AI agents. They provide procedural knowledge that helps agents accomplish specific tasks more effectively. Think of them as plugins or extensions that enhance what your AI agent can do.Getting startedTo install a skill, use the skills CLI:npx skills add vercel-labs/agent-skillsThis will install the skill and make it available to your AI agent.Browse skillsVisit the homepage to browse the skills leaderboard and discover new capabilities for your agents.How skills are rankedThe skills leaderboard ranks skills based on anonymous telemetry data collected from the skills CLI. When users install skills, aggregated usage data helps surface the most popular and useful skills in the ecosystem.This telemetry is completely anonymous and only tracks which skills are being installed—no personal information or usage patterns are collected.Skill packsPacks let you bundle public and private skills into one shareable install command. Learn how to create and manage packs in the packs documentation.BadgeAdd an install count badge to your README:[![skills.sh](https://skills.sh/b/owner/repo)](https://skills.sh/owner/repo)Replace owner/repo with your GitHub source. For example:[![skills.sh](https://skills.sh/b/anthropics/skills)](https://skills.sh/anthropics/skills)How are you securing skills?There are routine security audits that assess skills and their contents for malicious content. To report security issues, please visit security.vercel.com.We do our best to maintain a safe ecosystem, but we cannot guarantee the quality or security of every skill listed on skills.sh. We encourage you to review skills before installing and use your own judgment.",
+          "kind": "docs"
+        },
+        {
+          "id": "P5",
+          "url": "https://skills.sh/scheduler410/react-nextjs-kit/web-design-guidelines",
+          "title": "web-design-guidelines — scheduler410/react-nextjs-kit",
+          "text": "Web Design Guidelines — Architecture & Implementation Guide Apply these engineering rules when designing, implementing, or refactoring web-design-guidelines modules inside React 19, Next.js 15 App Router & Vercel Agent Skills projects. Core Architectural Rules Strict Boundary Validation: Validate external inputs, configuration objects, and environment parameters at the module boundary before executing domain logic. Deterministic Error Handling: Propagate explicit typed errors with actionable context rather than swallowing exceptions in empty catch blocks. Zero-Regression Verification: Keep compiler and linter strictness flags enabled across all workspace packages and verify configuration alignment before shipping changes. TypeScript & Workspace Config Check To compare the project's tsconfig.json against @tsconfig/strictest and workspace module resolution rules: node .agents/skills/web-design-guidelines/scripts/check-tsconfig.mjs --json Reference Implementation",
+          "kind": "docs"
+        },
+        {
+          "id": "P6",
+          "url": "https://github.com/RexGould77/cd-ci-kit",
+          "title": "GitHub - RexGould77/cd-ci-kit: Production Agent Skills for Cd & Ci Agent Skills Kit (Claude Code, Cursor, Codex, Windsurf). · GitHub",
+          "text": "Production Agent Skills for Cd & Ci Agent Skills Kit (Claude Code, Cursor, Codex, Windsurf). Quick Start Install any individual skill directly with the skills CLI: npx skills add RexGould77/cd-ci-kit@cd Or install interactively across all skills in this repository: npx skills add RexGould77/cd-ci-kit Included Skills (12) Skill Install Command Description cd npx skills add RexGould77/cd-ci-kit@cd Production Cd architecture patterns, configuration rules, type safety, and verification guidelines. ci npx skills add RexGould77/cd-ci-kit@ci Production Ci architecture patterns, configuration rules, type safety, and verification guidelines. remotion-saas npx skills add RexGould77/cd-ci-kit@remotion-saas Production Remotion Saas architecture patterns, configuration rules, type safety, and verification guidelines. remotion-to-hyperframes npx skills add RexGould77/cd-ci-kit@remotion-to-hyperframes Production Remotion To Hyperframes architecture patterns, configuration rules, type safety, and verification g... remotion-upgrade npx skills add RexGould77/cd-ci-kit@remotion-upgrade Production Remotion Upgrade architecture patterns, configuration rules, type safety, and verification guidelines. reverse-any-video npx skills add RexGould77/cd-ci-kit@reverse-any-video Production Reverse Any Video architecture patterns, configuration rules, type safety, and verification guideli... rollback-netcode-ggpo npx skills add RexGould77/cd-ci-kit@rollback-netcode-ggpo Production Rollback Netcode Ggpo architecture patterns, configuration rules, type safety, and verification gui... simd-avx2-intrinsics npx skills add RexGould77/cd-ci-kit@simd-avx2-intrinsics Production Simd Avx2 Intrinsics architecture patterns, configuration rules, type safety, and verification guid... slideshow npx skills add RexGould77/cd-ci-kit@slideshow Production Slideshow architecture patterns, configuration rules, type safety, and verification guidelines. style-sampling npx skills add RexGould77/cd-ci-kit@style-sampling Production Style Sampling architecture patterns, configuration rules, type safety, and verification guidelines. svg npx skills add RexGould77/cd-ci-kit@svg Production Svg architecture patterns, configuration rules, type safety, and verification guidelines. talking-head-recut npx skills add RexGould77/cd-ci-kit@talking-head-recut Production Talking Head Recut architecture patterns, configuration rules, type safety, and verification guidel... Repository Structure Each skill follows the standardized skills/<skill-name>/ layout compatible with Claude Code, Cursor, OpenAI Codex, Windsurf, GitHub Copilot, Cline, and Roo Code: cd-ci-kit/ ├── skills/ │ └── <skill-name>/ │ ├── SKILL.md │ └── references/ │ ├── architecture-rules.md │ └── verification-checklist.md ├── LICENSE └── README.md License Released under the MIT License.",
+          "kind": "article"
+        },
+        {
+          "id": "P7",
+          "url": "https://github.com/checksumsilverline3788/ai-agent-dart-kit",
+          "title": "GitHub - checksumsilverline3788/ai-agent-dart-kit: Production Agent Skills for Ai Agent & Dart Agent Skills Kit (Claude Code, Cursor, Codex, Windsurf). · GitHub",
+          "text": "Production Agent Skills for Ai Agent & Dart Agent Skills Kit (Claude Code, Cursor, Codex, Windsurf). Quick Start Install any individual skill directly with the skills CLI: npx skills add checksumsilverline3788/ai-agent-dart-kit@ai-agent Or install interactively across all skills in this repository: npx skills add checksumsilverline3788/ai-agent-dart-kit Included Skills (12) Skill Install Command Description ai-agent npx skills add checksumsilverline3788/ai-agent-dart-kit@ai-agent Production Ai Agent architecture patterns, configuration rules, type safety, and verification guidelines. dart npx skills add checksumsilverline3788/ai-agent-dart-kit@dart Production Dart architecture patterns, configuration rules, type safety, and verification guidelines. remotion-fonts-google npx skills add checksumsilverline3788/ai-agent-dart-kit@remotion-fonts-google Production engineering guide, patterns, and best practices for remotion fonts google in Remotion & Programmati... remotion-offthread-video npx skills add checksumsilverline3788/ai-agent-dart-kit@remotion-offthread-video Production engineering guide, patterns, and best practices for remotion offthread video in Remotion & Programm... remotion-gif-export npx skills add checksumsilverline3788/ai-agent-dart-kit@remotion-gif-export Production engineering guide, patterns, and best practices for remotion gif export in Remotion & Programmatic ... remotion-transparent-webm npx skills add checksumsilverline3788/ai-agent-dart-kit@remotion-transparent-webm Production engineering guide, patterns, and best practices for remotion transparent webm in Remotion & Program... remotion-prores-export npx skills add checksumsilverline3788/ai-agent-dart-kit@remotion-prores-export Production engineering guide, patterns, and best practices for remotion prores export in Remotion & Programmat... remotion-batch-render npx skills add checksumsilverline3788/ai-agent-dart-kit@remotion-batch-render Production engineering guide, patterns, and best practices for remotion batch render in Remotion & Programmati... remotion-render-progress npx skills add checksumsilverline3788/ai-agent-dart-kit@remotion-render-progress Production engineering guide, patterns, and best practices for remotion render progress in Remotion & Programm... remotion-memory-tuning npx skills add checksumsilverline3788/ai-agent-dart-kit@remotion-memory-tuning Production engineering guide, patterns, and best practices for remotion memory tuning in Remotion & Programmat... remotion-ffmpeg-flags npx skills add checksumsilverline3788/ai-agent-dart-kit@remotion-ffmpeg-flags Production engineering guide, patterns, and best practices for remotion ffmpeg flags in Remotion & Programmati... remotion-motion-blur npx skills add checksumsilverline3788/ai-agent-dart-kit@remotion-motion-blur Production engineering guide, patterns, and best practices for remotion motion blur in Remotion & Programmatic... Repository Structure Each skill follows the standardized skills/<skill-name>/ layout compatible with Claude Code, Cursor, OpenAI Codex, Windsurf, GitHub Copilot, Cline, and Roo Code: ai-agent-dart-kit/ ├── skills/ │ └── <skill-name>/ │ ├── SKILL.md │ └── references/ │ ├── architecture-rules.md │ └── verification-checklist.md ├── LICENSE └── README.md License Released under the MIT License.",
+          "kind": "article"
+        }
+      ]
+    }
+  ],
+  "format": "walkthrough",
+  "plan": {
+    "requiresLogin": [
+      "claude.ai"
+    ],
+    "steps": [
+      {
+        "id": "r1",
+        "action": "goto",
+        "url": "https://skills.sh/scheduler410/react-nextjs-kit",
+        "note": "Open the react-nextjs-kit skills catalog on skills.sh to inspect available agent capabilities"
+      },
+      {
+        "id": "r2",
+        "action": "scroll",
+        "note": "Browse the list of 12 production agent skills including react, nextjs, and vercel"
+      },
+      {
+        "id": "r3",
+        "action": "click",
+        "target": "web-design-guidelines",
+        "note": "Inspect the web-design-guidelines skill specifications"
+      },
+      {
+        "id": "r4",
+        "action": "scroll",
+        "note": "Review the core architectural rules and verification checklist"
+      },
+      {
+        "id": "r5",
+        "action": "goto",
+        "url": "https://github.com/scheduler410/react-nextjs-kit",
+        "note": "Navigate to the official GitHub repository for installation instructions"
+      },
+      {
+        "id": "r6",
+        "action": "scroll",
+        "target": "Quick Start",
+        "note": "View the CLI install commands for Claude Code, Cursor, Codex, and Windsurf"
+      },
+      {
+        "id": "r7",
+        "action": "goto",
+        "url": "https://claude.ai/new",
+        "note": "Open Claude to test applying these production architectural guidelines in practice"
+      },
+      {
+        "id": "r8",
+        "action": "type",
+        "target": "Message Claude",
+        "text": "Apply the react-nextjs-kit production rules: Write a Next.js 15 App Router Server Action with strict boundary validation, typed deterministic error handling, and optimistic UI feedback for a subscription toggle.",
+        "note": "Ask Claude to write code adhering strictly to the React/Next.js agent skills framework"
+      },
+      {
+        "id": "r9",
+        "action": "press",
+        "key": "Enter",
+        "note": "Generate the production-grade Next.js 15 Server Action implementation",
+        "waitAfter": 18
+      }
+    ]
+  },
+  "recordWhere": "station",
+  "script": {
+    "topic": "react-nextjs-kit Agent Skills",
+    "episodeTitle": "How to Supercharge AI Coding with React & Next.js Agent Skills",
+    "description": "Equip Claude Code, Cursor, and other AI coding assistants with specialized production skills for React 19, Next.js 15 App Router, and Vercel. Learn how to discover, inspect, and prompt AI agents using standardized agent skills.",
+    "tags": [
+      "Next.js 15",
+      "React 19",
+      "Claude Code",
+      "Cursor AI",
+      "Agent Skills",
+      "AI Coding",
+      "Vercel",
+      "Web Development"
+    ],
+    "thumbnailText": "Boost AI Next.js",
+    "scenes": [],
+    "shorts": []
+  },
+  "factCheck": []
+}
