@@ -1,9 +1,9 @@
 {
   "id": "2026-12-23",
   "date": "2026-12-23",
-  "status": "awaiting_recording",
+  "status": "pending_approval",
   "createdAt": "2026-12-23T16:00:14.498Z",
-  "updatedAt": "2026-12-23T16:00:14.498Z",
+  "updatedAt": "2026-12-23T16:14:35.517Z",
   "stories": [
     {
       "id": "d85eb631e8d0",
@@ -86,21 +86,170 @@
   "recordWhere": "cloud",
   "script": {
     "topic": "maobao-ai/banana3-25d-parallax",
-    "episodeTitle": "How to Turn a Flat Image into a 60fps 2.5D Parallax Video with AI",
-    "description": "Learn how to transform any flat picture or artwork into a cinematic 60fps 2.5D multi-plane parallax animation. Discover how the banana3-25d-parallax AI skill uses automatic layer splitting and original pixel grafting to produce stunning visual reels.",
+    "episodeTitle": "Turn Any Still Image into a 60fps 2.5D Parallax Video with AI",
+    "description": "Learn how to convert any 2D illustration or photo into a smooth 60fps 2.5D multi-plane parallax animation using the open-source banana3-25d-parallax AI skill.",
     "tags": [
-      "AI Parallax",
-      "2.5D Animation",
-      "Nano Banana 3",
-      "AI Video Generation",
-      "Image to Video",
-      "GitHub AI Skills",
-      "Antigravity AI",
-      "OpenCV 3D"
+      "AI video",
+      "parallax",
+      "image to video",
+      "banana3",
+      "OpenCV",
+      "AI animation",
+      "motion graphics",
+      "open source AI"
     ],
-    "thumbnailText": "Flat Photo To 2.5D",
-    "scenes": [],
-    "shorts": []
+    "thumbnailText": "2D Image to 60fps Parallax",
+    "scenes": [
+      {
+        "id": "s1",
+        "role": "hook",
+        "title": "Turn Stills into 60fps Parallax",
+        "narration": "This free AI skill turns any flat picture into a cinematic 60fps 2.5D parallax video without warping your subject. Here is how to set it up in two minutes.",
+        "visual": {
+          "kind": "rec",
+          "steps": [
+            "r2"
+          ],
+          "cues": {
+            "r2": "cinematic 60fps 2.5D parallax video"
+          }
+        }
+      },
+      {
+        "id": "s2",
+        "role": "intro",
+        "title": "Explore the Repository",
+        "narration": "Head over to the banana3-25d-parallax repo on GitHub. It uses native RGBA layer extraction and sub-pixel grafting to retain original character details without edge distortion.",
+        "visual": {
+          "kind": "rec",
+          "steps": [
+            "r1"
+          ],
+          "cues": {
+            "r1": "banana3-25d-parallax repo on GitHub"
+          }
+        }
+      },
+      {
+        "id": "s3",
+        "role": "step",
+        "title": "Choose Camera Presets",
+        "label": "Step 1",
+        "narration": "Scroll down past the benchmarks to inspect the camera movements. You get six presets like figure-eight loops, aerial rolls, and Hitchcock dolly zooms, or let the AI automatically pick the best angle.",
+        "visual": {
+          "kind": "rec",
+          "steps": [
+            "r3"
+          ],
+          "cues": {
+            "r3": "inspect the camera movements"
+          }
+        }
+      },
+      {
+        "id": "s4",
+        "role": "step",
+        "title": "Install Dependencies",
+        "label": "Step 2",
+        "narration": "Scroll to environment requirements. Clone the repository into your agent skills folder, then install the lightweight Python packages and ensure FFmpeg is in your path.",
+        "visual": {
+          "kind": "rec",
+          "steps": [
+            "r4"
+          ],
+          "cues": {
+            "r4": "environment requirements"
+          }
+        }
+      },
+      {
+        "id": "s5",
+        "role": "result",
+        "title": "Run Parallax Generation",
+        "narration": "Scroll to usage instructions. Just drop any image into your Antigravity agent chat and ask it to make a 2.5D video. It splits native transparent layers, verifies pixel fidelity, and exports a buttery smooth 60fps MP4 reel.",
+        "visual": {
+          "kind": "rec",
+          "steps": [
+            "r5"
+          ],
+          "cues": {
+            "r5": "usage instructions"
+          }
+        }
+      },
+      {
+        "id": "s6",
+        "role": "tip",
+        "title": "Ideal Use Cases",
+        "narration": "This works best on finished concept art, portraits, and wallpapers. If you need speaking characters or large body movement, stick to traditional image-to-video generators.",
+        "visual": {
+          "kind": "card",
+          "text": "Best for Art & Portraits"
+        }
+      },
+      {
+        "id": "s7",
+        "role": "outro",
+        "title": "Wrap Up",
+        "narration": "Now you can bring any still artwork to life. Follow for a new AI how-to every day.",
+        "visual": {
+          "kind": "card",
+          "text": "Instant 60fps 2.5D Parallax"
+        }
+      }
+    ],
+    "shorts": [
+      {
+        "id": "t1",
+        "title": "Instant 60fps Parallax from 1 Image",
+        "hook": "Turn any flat illustration into a cinematic 60fps parallax loop in seconds.",
+        "narration": "Turn any flat illustration into a cinematic 60fps parallax loop in seconds. Using the open-source banana3-25d-parallax project, your AI agent automatically slices your artwork into depth layers. Then it grafts back the original pixels to prevent blurry edges. Pick from six camera moves like Hitchcock dolly zooms or slow push-ins. Drop in your image, run the command, and get a rendered 60 frames per second masterpiece.",
+        "visual": {
+          "kind": "rec",
+          "steps": [
+            "r2",
+            "r3",
+            "r5"
+          ],
+          "cues": {
+            "r2": "slices your artwork into depth layers",
+            "r3": "six camera moves",
+            "r5": "run the command"
+          }
+        },
+        "tips": []
+      },
+      {
+        "id": "t2",
+        "title": "Better Than Normal Image-to-Video?",
+        "hook": "Stop letting AI video models melt your character faces when animating stills.",
+        "narration": "Stop letting AI video models melt your character faces when animating stills. Check out banana3-25d-parallax on GitHub. Instead of warping depth maps like rubber, it creates true 2.5D multi-plane projections with 96 percent pixel fidelity. Install the skill, choose dynamic camera presets like aerial roll or figure-eight loop, and prompt your agent. It renders out full 1080p 60fps video with zero facial distortion.",
+        "visual": {
+          "kind": "rec",
+          "steps": [
+            "r1",
+            "r3",
+            "r4"
+          ],
+          "cues": {
+            "r1": "banana3-25d-parallax on GitHub",
+            "r3": "aerial roll or figure-eight loop",
+            "r4": "Install the skill"
+          }
+        },
+        "tips": []
+      }
+    ]
   },
-  "factCheck": []
+  "factCheck": [],
+  "recordedAt": "2026-12-23T16:03:09.036Z",
+  "outputs": {
+    "longVideo": "/home/runner/work/ai-news-channel/ai-news-channel/out/2026-12-23/2026-12-23-tutorial.mp4",
+    "shorts": [
+      "/home/runner/work/ai-news-channel/ai-news-channel/out/2026-12-23/2026-12-23-short-1.mp4",
+      "/home/runner/work/ai-news-channel/ai-news-channel/out/2026-12-23/2026-12-23-short-2.mp4"
+    ],
+    "thumbnail": "/home/runner/work/ai-news-channel/ai-news-channel/out/2026-12-23/2026-12-23-thumbnail.jpg",
+    "releaseUrl": "https://github.com/BestSiteIsrael/ai-news-channel/releases/tag/preview-2026-12-23"
+  }
 }
