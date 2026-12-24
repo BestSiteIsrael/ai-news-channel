@@ -1,0 +1,163 @@
+{
+  "id": "2026-12-24",
+  "date": "2026-12-24",
+  "status": "awaiting_recording",
+  "createdAt": "2026-12-24T16:00:01.380Z",
+  "updatedAt": "2026-12-24T16:00:01.381Z",
+  "stories": [
+    {
+      "id": "fa8ced3cde6f",
+      "title": "HyunSeob/droidpod: Give your AI agent a real phone. Turn a spare Android into a remote MCP server — one APK, no PC, no root.",
+      "url": "https://github.com/HyunSeob/droidpod",
+      "source": "GitHub trending",
+      "publishedAt": "2026-12-10T03:10:12Z",
+      "relatedUrls": [],
+      "sourceText": "Give your AI agent a real phone.One APK. No PC. No root. Turn a spare Android phone into a remote MCP server. Your agent can open native apps, read the screen and reply to notifications. Install & connect · Explore all three demos · Documentation Simulated demo · An agent finds a dinner reservation and shares it in a WhatsApp family chat. What can it do? Try these prompts with a paired agent. The examples depend on the apps and accounts on your phone. Ask your agent What happens on Android “What did I miss while I was away?” The agent reads recent notifications and summarizes them. “Use the Open button on the report download.” It checks the active notification and sends the selected button without opening the shade. “Reply to Mina that I’ll be ten minutes late.” It uses the notification’s inline reply if the app offers one. “Find tonight’s reservation and send the address to Family.” It reads the booking, switches to the chat app and sends the details. “Compare the two coupons and show me the total before I order.” It checks the cart and reports the discounted price. “Which calendar apps are installed?” It searches the list of launchable apps without opening them. For event-driven workflows, a notification webhook can forward new alerts from selected apps to your own endpoint. Why DroidPod? The phone runs its own server. No USB debugging or computer needs to stay on. Use Public Funnel for cloud connectors or Tailnet Only for private access. Quick start Use a spare Android 9+ device (64-bit ARM, 32-bit ARM or x86_64), a Tailscale account and a client that supports remote MCP over Streamable HTTP with OAuth. Review what an agent can access before pairing. Check device compatibility if you use a custom ROM or an older phone. Scan on Android to install · GitHub Releases Install the APK. Scan the QR code or open Install & connect on the phone. For x86_64, choose the -x86_64.apk file when you download the APK and checksums. Complete the in-app checks. Allow notifications, Accessibility and notification access, then exempt DroidPod from battery optimization. On Android 13+, you may need App info → ⋮ → Allow restricted settings first. Sign in to Tailscale. Enable MagicDNS and HTTPS certificates. For a cloud connector, also enable Public Funnel in your tailnet policy. If the client runs inside your tailnet, choose Tailnet Only to keep the endpoint private. Wait for LIVE. Choose protected apps on the Home tab before pairing. New installs start with an empty list. Pair your agent. Add the phone’s MCP URL to your client as a remote connector. Review the requested permissions and enter the six-digit code only on the DroidPod consent page at the same HTTPS host as the MCP URL. Never paste the pairing code into chat. Check the connection. Ask the agent to call phone_status. If you granted control, unlock the phone and try the following prompt. Open Calculator on my phone, calculate 123 × 456 and read back the result. You should see 56,088. For Tailscale policy examples, client-specific instructions and help with blocked callbacks, see the full setup guide. If a client loses its connection, open Connection diagnostics under Settings → Network on the phone before restarting the server. Have your agent walk you through setup Paste this into your agent: Read https://hyunseob.github.io/droidpod/agent-setup.md and guide me through setup. If the connector is missing or fails, check whether your shell or HTTP tool can use OAuth Device Flow and store tokens privately. I’ll enter the pairing code only on the consent page. Verify with phone_status. Ask before installing the optional skill. If blocked, explain the failed step and what to try next. Already connected? Install the optional DroidPod skill in your agent’s skills directory as droidpod/SKILL.md for screen navigation, inline replies and recovery from interrupted actions. Screenshots How it works The embedded server terminates HTTPS on the phone and talks to Android services over an encrypted local connection. Agents can read the screen as text or request a screenshot. Take Control Use a trusted browser to operate the phone yourself, including protected apps and DroidPod settings. After five minutes without input, DroidPod tries to go Home and restore agent access, even if you close the tab. Security and privacy Use a spare phone. Read-only clients can see screens and notifications. Control also allows sending messages and starting updates. On-screen text can mislead an agent. Public Funnel exposes the endpoint to the internet. Both modes require OAuth. The app guard cannot identify websites inside a browser. Pause persists across restarts. Revoke All disconnects clients, signs out owner browsers and removes passkeys. Review calls under Recent activity on Home. Documentation I want to… Guide Install, pair a client or update the app Setup Fix pairing, connection or device issues Troubleshooting Operate the phone from a browser Take Control Control what agents can see and do Security and privacy Look up tools, selectors and results MCP tools Automate several steps in one call Scripts Fix a rejected call after an update Input migration Forward notifications to a server Webhook Guide a user through pairing or use a connected phone Agent setup · DroidPod skill Build, test or document DroidPod Development · Documentation guidelines Known limitations DroidPod cannot enter a PIN, pattern or password. Wake and screenshot support vary by device. Contributing Reports from other phones are especially useful. Open an issue with the device model, Android version, network mode and steps to reproduce the problem. Remove pairing codes, tokens and private notification content before sharing logs or screenshots. Translations of the Android app UI, OAuth consent pages, and website are also welcome — see TRANSLATING.md. Please report vulnerabilities through a private GitHub security advisory, as described in SECURITY.md. MCP Registry: io.github.HyunSeob/droidpod Star History L",
+      "lowConfidence": false,
+      "reason": "Droidpod allows users to turn any Android phone into an MCP server with a simple APK install, letting Claude or ChatGPT agents control Android phone features without coding.",
+      "pages": [
+        {
+          "id": "P1",
+          "url": "https://github.com/HyunSeob/droidpod",
+          "title": "GitHub - HyunSeob/droidpod: Give your AI agent a real phone. Turn a spare Android into a remote MCP server — one APK, no PC, no root. · GitHub",
+          "text": "Give your AI agent a real phone.One APK. No PC. No root. Turn a spare Android phone into a remote MCP server. Your agent can open native apps, read the screen and reply to notifications. Install & connect · Explore all three demos · Documentation Simulated demo · An agent finds a dinner reservation and shares it in a WhatsApp family chat. What can it do? Try these prompts with a paired agent. The examples depend on the apps and accounts on your phone. Ask your agent What happens on Android “What did I miss while I was away?” The agent reads recent notifications and summarizes them. “Use the Open button on the report download.” It checks the active notification and sends the selected button without opening the shade. “Reply to Mina that I’ll be ten minutes late.” It uses the notification’s inline reply if the app offers one. “Find tonight’s reservation and send the address to Family.” It reads the booking, switches to the chat app and sends the details. “Compare the two coupons and show me the total before I order.” It checks the cart and reports the discounted price. “Which calendar apps are installed?” It searches the list of launchable apps without opening them. For event-driven workflows, a notification webhook can forward new alerts from selected apps to your own endpoint. Why DroidPod? The phone runs its own server. No USB debugging or computer needs to stay on. Use Public Funnel for cloud connectors or Tailnet Only for private access. Quick start Use a spare Android 9+ device (64-bit ARM, 32-bit ARM or x86_64), a Tailscale account and a client that supports remote MCP over Streamable HTTP with OAuth. Review what an agent can access before pairing. Check device compatibility if you use a custom ROM or an older phone. Scan on Android to install · GitHub Releases Install the APK. Scan the QR code or open Install & connect on the phone. For x86_64, choose the -x86_64.apk file when you download the APK and checksums. Complete the in-app checks. Allow notifications, Accessibility and notification access, then exempt DroidPod from battery optimization. On Android 13+, you may need App info → ⋮ → Allow restricted settings first. Sign in to Tailscale. Enable MagicDNS and HTTPS certificates. For a cloud connector, also enable Public Funnel in your tailnet policy. If the client runs inside your tailnet, choose Tailnet Only to keep the endpoint private. Wait for LIVE. Choose protected apps on the Home tab before pairing. New installs start with an empty list. Pair your agent. Add the phone’s MCP URL to your client as a remote connector. Review the requested permissions and enter the six-digit code only on the DroidPod consent page at the same HTTPS host as the MCP URL. Never paste the pairing code into chat. Check the connection. Ask the agent to call phone_status. If you granted control, unlock the phone and try the following prompt. Open Calculator on my phone, calculate 123 × 456 and read back the result. You should see 56,088. For Tailscale policy examples, client-specific instructions and help with blocked callbacks, see the full setup guide. If a client loses its connection, open Connection diagnostics under Settings → Network on the phone before restarting the server. Have your agent walk you through setup Paste this into your agent: Read https://hyunseob.github.io/droidpod/agent-setup.md and guide me through setup. If the connector is missing or fails, check whether your shell or HTTP tool can use OAuth Device Flow and store tokens privately. I’ll enter the pairing code only on the consent page. Verify with phone_status. Ask before installing the optional skill. If blocked, explain the failed step and what to try next. Already connected? Install the optional DroidPod skill in your agent’s skills directory as droidpod/SKILL.md for screen navigation, inline replies and recovery from interrupted actions. Screenshots How it works The embedded server terminates HTTPS on the phone and talks to Android services over an encrypted local connection. Agents can read the screen as text or request a screenshot. Take Control Use a trusted browser to operate the phone yourself, including protected apps and DroidPod settings. After five minutes without input, DroidPod tries to go Home and restore agent access, even if you close the tab. Security and privacy Use a spare phone. Read-only clients can see screens and notifications. Control also allows sending messages and starting updates. On-screen text can mislead an agent. Public Funnel exposes the endpoint to the internet. Both modes require OAuth. The app guard cannot identify websites inside a browser. Pause persists across restarts. Revoke All disconnects clients, signs out owner browsers and removes passkeys. Review calls under Recent activity on Home. Documentation I want to… Guide Install, pair a client or update the app Setup Fix pairing, connection or device issues Troubleshooting Operate the phone from a browser Take Control Control what agents can see and do Security and privacy Look up tools, selectors and results MCP tools Automate several steps in one call Scripts Fix a rejected call after an update Input migration Forward notifications to a server Webhook Guide a user through pairing or use a connected phone Agent setup · DroidPod skill Build, test or document DroidPod Development · Documentation guidelines Known limitations DroidPod cannot enter a PIN, pattern or password. Wake and screenshot support vary by device. Contributing Reports from other phones are especially useful. Open an issue with the device model, Android version, network mode and steps to reproduce the problem. Remove pairing codes, tokens and private notification content before sharing logs or screenshots. Translations of the Android app UI, OAuth consent pages, and website are also welcome — see TRANSLATING.md. Please report vulnerabilities through a private GitHub security advisory, as described in SECURITY.md. MCP Registry: io.github.HyunSeob/droidpod Star History License MIT © 2026 HyunSeob DroidPod embeds Tailscale (BSD-3-Clause). It is not affiliated with or endorsed by Tailscale Inc., Anthropic, OpenAI, Meta, xAI or Kakao. Product names mentioned in this repository are trademarks of their respective owners.",
+          "kind": "repo"
+        },
+        {
+          "id": "P2",
+          "url": "https://hyunseob.github.io/droidpod",
+          "title": "DroidPod: give your AI agent a real Android phone",
+          "text": "DroidPod plugs a spare Android phone straight into Muse, Dots or Grok Bot. Your agent replies on WhatsApp and KakaoTalk, uses real apps, and forwards alerts. Plug a spare Android phone straight into Muse, Dots or Grok Bot. One APK. No PC, no server, no root. Download APK View on GitHub Free and open source · Android 9+ (arm64 / armeabi-v7a / x86_64) Works with Muse Dots Grok Bot Claude ChatGPT Demo Muse Watching for new alerts…Family’s asking about dinner. Your delivery is due at 6:40. Suggest 7? Yes, tell them 7 and that food’s on the way. DroidPodReplied from the notification Sent to Family. Your phone stayed locked. Message Felipe Find yesterday’s booking for tonight. Send the time and address to Family. Hansik Table, 7 PM for four. I’ll include a map. Sent the time, address and map to Family on WhatsApp. Send a message Phone Bot Thursday 11:54 AM Reorder my usual pizza. Look for coupons and keep it under $25 with delivery. It’s $26.50 with delivery. I found two offers. The $5 coupon beats free delivery. Total $21.50, ETA 30 min. Place the order? Message 11:54 Thursday, December 10☀ 41°F Gmail Maps YouTube Photos OpenTable WhatsApp Uber Eats DroidPod My reservations Upcoming · 1Past visits Korean · Bukchon ConfirmedHansik TableThu, Dec 10 · 7:00 PMTable for 4 Hansik Table12, Bukchon-ro, Seoulmaps.google.comPlease arrive by 7:10 PM. View reservation › Reservation reminderWe’ll remind you an hour before dinner. Search chats Family× All Unread Groups PhotosChats · 1 Family · 4Mom · Where should we meet? 11:54 FamilyDad, Mom, Jun, You Today DadWhat time is dinner tonight?11:52 AM MomWhere should we meet?11:53 AM Tonight at 7, Hansik Table · 4 people. 12, Bukchon-ro, Seoul.Hansik Table12, Bukchon-ro, Seoulmaps.google.com11:54 AM 11:54 Family4 Thursday, December 10, 2026 DadWhat time is dinner tonight?오전 11:52 MomWhere should we meet?오전 11:53 오전 11:54Tonight at 7, Hansik Table · 4 people. 12, Bukchon-ro, Seoul.Hansik Table12, Bukchon-ro, Seoulmaps.google.com 11:54 Your orders1 Past ordersFavorites Delivered Slice HouseDec 5 · 12:18 PM Large pepperoni pizza · Garlic dip $24.50ReorderAdded Delivered Parkside BurgersDec 1 · 6:42 PM Cheeseburger · Fries $19.80Reorder View cart$24.50 Your cart HomeContactless delivery › Slice House Large pepperoni pizza · Garlic dip − 1 + Items$24.50 Delivery$2.00 Promotions2 available ›−$5.00 Total$26.50$26.50 Saved $5 · 30 min delivery Review order Choose a promotion Free deliverySave $2.00 Pizza specialSave $5.00 Only one promotion per order.Apply coupon Mobile Thu, Dec 1018:12 FamilyWhatsApp · nowDad: What time are we eating?YouFood’s on the way. Let’s eat at 7! Slice HouseUber Eats · nowOn the way · Arriving at 6:40 PM Swipe up to unlock Try the MCP tools Pick a tool to try it on a simulated Android phone. No device connected. Screen4 Input4 Apps3 Notifications2 phone_get_treeThe current screen as a compact text tree Settings Search settings7001 7002Network & internetMobile, Wi-Fi, hotspot7004 Connected devicesBluetooth, pairing AppsRecent apps, default apps phone_get_treeExample screen: package=com.android.settings screen_on=true is_locked=false windows: system com.android.systemui | app com.android.settings active [7001] LinearLayout \"Search settings\" #search_action_bar click [7002] ScrollView #main_content_scrollable_container scroll [7004] LinearLayout \"Network & internet | Mobile, Wi-Fi, hotspot\" click sentDelivered once not_sentNothing reached the phone unknownCheck before retrying Everything runs on the phone The tunnel, the login and the tools all live inside one APK. Your agent Muse Dots Grok Bot Claude ChatGPT Needs one URL and a 6-digit code. HTTPS all the way. TLS ends on the phone. Direct encrypted tunnel No PC No relay server No root DroidPod One Android APK Tailscale tunnel OAuth login",
+          "kind": "official"
+        },
+        {
+          "id": "P3",
+          "url": "https://github.com/HyunSeob/droidpod/blob/main/docs/setup.md",
+          "title": "droidpod/docs/setup.md at main · HyunSeob/droidpod · GitHub",
+          "text": "DroidPod / Documentation Set up DroidPod Quick start You need an Android 9+ device (arm64-v8a, armeabi-v7a or x86_64) and a free Tailscale account. A spare phone is strongly recommended; see Security and privacy. 1. Install the APK Choose the APK for your Android system from the latest release. Only the latest release receives security fixes. 64-bit ARM (arm64-v8a, most phones) — droidpod-<version>.apk 32-bit ARM (armeabi-v7a) — droidpod-<version>-armeabi-v7a.apk 64-bit x86 (x86_64, including Android emulators) — droidpod-<version>-x86_64.apk Check the file against SHA256SUMS.txt before installing it, or build it yourself. Android will ask you to allow installs from your browser or file manager. 2. Allow restricted settings (Android 13+) Android blocks Accessibility and Notification access for apps installed outside the Play Store until you lift the restriction by hand: Open DroidPod and tap Open App Info in the setup prompt (or long-press the app icon → App info). Open the ⋮ menu in the top right and choose Allow restricted settings, then confirm with your PIN. If the menu entry is missing, try to switch on DroidPod under Accessibility once, dismiss the \"Restricted setting\" dialog, and look again. The entry only appears after Android has blocked you once. 3. Grant the permissions The first-run setup flow walks through five checks one step at a time and moves to Home automatically once all five are ready (re-accessible anytime under Settings → System checks): Step Why DroidPod needs it Notifications Shows the status notification that keeps the server alive Accessibility service Reads the screen and performs taps, typing and scrolling Notification access Reads notifications and sends inline replies Battery optimization Stops Android from freezing the server in the background Tailscale & Funnel Puts the phone online (next step). Reads Tailscale (Tailnet only) in that mode 4. Sign in to Tailscale and enable Funnel (once per tailnet) If all clients run inside your tailnet, choose Settings → Network → Tailnet Only and skip step 3 below. Tap Open Tailscale Login to add the phone to your tailnet. In the Tailscale admin console: DNS → MagicDNS: enable it. DNS → HTTPS Certificates: enable them. Public Funnel only. In Access controls, add the Funnel attribute to the existing policy. This example covers all members. Merge the rule into the existing nodeAttrs list and restrict the target as appropriate. Keep your other policy rules intact. { \"nodeAttrs\": [ { \"target\": [\"autogroup:member\"], \"attr\": [\"funnel\"] } ] } If setup stalls, tap Configure on the Home banner or use the setup checklist: Network mode Home banner Checklist button Public Funnel Funnel setup required Open Funnel Settings Tailnet Only HTTPS setup required Open DNS Settings Wait for Live and the MCP URL. The first certificate can take a minute. 5. Connect a client Before pairing, open Home → Protected apps and select any apps the agent should never access. New installs start with an empty list. Review the guard rules after upgrading or moving to another phone. On your computer, open Connect your agent. Once Live, read Device and Tailnet under MCP URL on your phone. Match both names on the page, including suffixes like -1. The browser builds the URL locally. Check it against the phone, then choose Copy setup prompt for chat or Copy URL for connector settings. If your agent is on the same phone, you can copy the prompt directly from DroidPod. Keep the pairing code out of chat. If the client cannot register servers in chat or the button is unavailable, add the MCP URL from the app as a remote MCP server (often called a custom connector): Claude (claude.ai, desktop, mobile): Settings → Connectors → Add custom connector, paste the URL. Claude Code: claude mcp add --transport http dr",
+          "kind": "docs"
+        },
+        {
+          "id": "P4",
+          "url": "https://github.com/HyunSeob/droidpod/tree/main/docs",
+          "title": "droidpod/docs at main · HyunSeob/droidpod · GitHub",
+          "text": "Skip to content PlatformGitHubRepository hosting, code review, and collaborationCopilotAI coding agent for tasks, projects, and automated workBuild & ShipActionsCI/CD and automationCode QualityQuality analysis, fixes, and enforcementCodespacesCloud development environmentsSecureCode SecurityVulnerability detection and remediationSecret ProtectionSecret scanning and leak preventionBuildBuild with CopilotCustomize CopilotIntegrationsChangelogChangelogYour source for the latest features, improvements, and fixes across GitHub products, all in one place.Add-onsGitHub Advanced SecurityEnterprise-grade code securityCopilot for businessEnterprise-grade AI featuresPremium SupportEnterprise-grade 24/7 supportPricing HyunSeobdroidpodCodeIssues (6)Pull requests (1)ActionsProjectsSecurity and qualityInsights Folders and filesNameNameLast commit messageLast commit dateparent directory..assetsassetsi18ni18nscreenshotsscreenshots.nojekyll.nojekyllagent-setup.mdagent-setup.mddevelopment.mddevelopment.mdindex.htmlindex.htmlinstall.htmlinstall.htmlscripts.mdscripts.mdsecurity.mdsecurity.mdsetup.mdsetup.mdtake-control.mdtake-control.mdtools.mdtools.mdtroubleshooting.mdtroubleshooting.mdwebhook.mdwebhook.md",
+          "kind": "docs"
+        },
+        {
+          "id": "P5",
+          "url": "https://github.com/HyunSeob/droidpod/blob/main/DOCUMENTATION.md",
+          "title": "droidpod/DOCUMENTATION.md at main · HyunSeob/droidpod · GitHub",
+          "text": "Documentation guidelines Document current behavior in English. Update the relevant guide with the change. Replace obsolete text and link to one detailed explanation per topic. Before adding a page, check whether an existing section answers the same question. Keep release history in Git and release notes. Use tools/list and the latest release instead of copying counts and version numbers. Keep prerequisites, exact UI labels, working examples, expected results and safe recovery steps. Preserve Android differences and upgrade actions. Distinguish tests from user reports. Warn about exposure or data loss before the relevant step. Use fictional data. Check links, anchors and examples. Use full URLs in the standalone agent guide. Keep pointers at shared anchors. Run git diff --check and, for localized copy, python3 scripts/check-i18n.py. Match HTML fallback text to English. For MCP changes, follow API design. Keep the skill body identical to guide.md. Put migration examples in caller docs and the on-demand resource. The server embeds tsfunnel/guides/*.md. Run (cd tsfunnel && go test ./...) and check the release choice.",
+          "kind": "docs"
+        },
+        {
+          "id": "P6",
+          "url": "https://github.com/login?return_to=https%3A%2F%2Fgithub.com%2FHyunSeob%2Fdroidpod%2Fblob%2Fmain%2Fdocs%2Fsetup.md",
+          "title": "Sign in to GitHub · GitHub",
+          "text": "Sign in to GitHub · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert Sign in to GitHub {{ message }} --> Username or email address Password Forgot password? Uh oh! There was an error while loading. Please reload this page . New to GitHub? Create an account Sign in with a passkey Terms Privacy Docs Contact GitHub Support Manage cookies Do not share my personal information You can’t perform that action at this time.",
+          "kind": "docs"
+        }
+      ]
+    }
+  ],
+  "format": "walkthrough",
+  "plan": {
+    "requiresLogin": [
+      "chatgpt.com"
+    ],
+    "steps": [
+      {
+        "id": "r1",
+        "action": "goto",
+        "url": "https://github.com/HyunSeob/droidpod/releases",
+        "note": "Open the DroidPod GitHub releases page"
+      },
+      {
+        "id": "r2",
+        "action": "click",
+        "target": "Latest release",
+        "note": "Open the latest release details"
+      },
+      {
+        "id": "r3",
+        "action": "click",
+        "target": "droidpod-*.apk",
+        "note": "Download the appropriate APK for your device (e.g., arm64)"
+      },
+      {
+        "id": "r4",
+        "action": "goto",
+        "url": "https://chatgpt.com/",
+        "note": "Open the ChatGPT web app"
+      },
+      {
+        "id": "r5",
+        "action": "click",
+        "target": "Settings",
+        "note": "Open the Settings menu (gear icon)"
+      },
+      {
+        "id": "r6",
+        "action": "click",
+        "target": "Connectors",
+        "note": "Navigate to the Connectors page"
+      },
+      {
+        "id": "r7",
+        "action": "click",
+        "target": "Add custom connector",
+        "note": "Start adding a new remote MCP connector"
+      },
+      {
+        "id": "r8",
+        "action": "type",
+        "target": "Connector URL",
+        "text": "https://your-phone.mcp.droidpod",
+        "note": "Paste the DroidPod MCP URL shown on the phone (replace with your actual URL)"
+      },
+      {
+        "id": "r9",
+        "action": "press",
+        "key": "Enter",
+        "note": "Save the connector"
+      },
+      {
+        "id": "r10",
+        "action": "type",
+        "target": "Message ChatGPT",
+        "text": "Open Calculator on my phone, calculate 123 × 456 and read back the result.",
+        "note": "Ask the agent to use the connected Android phone"
+      },
+      {
+        "id": "r11",
+        "action": "press",
+        "key": "Enter",
+        "note": "Wait for the agent to control the phone and reply with the calculation result",
+        "waitAfter": 22
+      }
+    ]
+  },
+  "recordWhere": "station",
+  "script": {
+    "topic": "DroidPod – Turn Android Phone into an AI‑controlled MCP Server",
+    "episodeTitle": "How to Control a Real Android Phone with ChatGPT using DroidPod",
+    "description": "Learn how to turn a spare Android phone into a remote MCP server and let ChatGPT control it. We'll download the APK, connect the phone via Tailscale, add a custom connector, and ask ChatGPT to run a calculation on the phone.",
+    "tags": [
+      "DroidPod",
+      "ChatGPT",
+      "AI agent",
+      "Android phone",
+      "MCP",
+      "Tailscale",
+      "no‑code automation",
+      "mobile control",
+      "Claude",
+      "AI connectors"
+    ],
+    "thumbnailText": "Phone AI Control",
+    "scenes": [],
+    "shorts": []
+  },
+  "factCheck": []
+}
