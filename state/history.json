@@ -204,6 +204,11 @@
       "url": "https://github.com/aimrdy/dotta-experiments",
       "title": "aimrdy/dotta-experiments: A Claude Code skill for hi-bit style: real 3D objects drawn as crisp pixel art. Comes with a katana, a pistol that comes apart and an ",
       "date": "2026-12-25"
+    },
+    {
+      "url": "https://github.com/Abomination81/magic-scraper",
+      "title": "Abomination81/magic-scraper: A local Python web scraper for your terminal or AI assistant. Extract JSON and CSV from websites, APIs and documents, trace product",
+      "date": "2026-12-26"
     }
   ]
 }

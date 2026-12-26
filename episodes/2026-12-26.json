@@ -1,0 +1,130 @@
+{
+  "id": "2026-12-26",
+  "date": "2026-12-26",
+  "status": "awaiting_recording",
+  "createdAt": "2026-12-26T15:22:42.284Z",
+  "updatedAt": "2026-12-26T15:22:42.284Z",
+  "stories": [
+    {
+      "id": "18838731e940",
+      "title": "Abomination81/magic-scraper: A local Python web scraper for your terminal or AI assistant. Extract JSON and CSV from websites, APIs and documents, trace product",
+      "url": "https://github.com/Abomination81/magic-scraper",
+      "source": "GitHub trending",
+      "publishedAt": "2026-12-24T22:23:31Z",
+      "relatedUrls": [],
+      "sourceText": "Built by Abomination81 · X @Abomination81 · GitHub Magic Scraper is a local Python web scraper that turns web pages, APIs and documents into JSON and CSV. Run it from your terminal or connect an AI assistant through the Model Context Protocol (MCP). Collect a catalog across multiple pages, check which rows are missing prices and pick up where a run stopped. For a product like the mug below, you can trace the price to the exact offer and see why the SKU still starts with two zeros. Inspect the example · Install · Download v3 alpha · CLI guide · MCP setup · Documentation Try it offline With Python 3.11+ and Git installed, run these commands in a terminal. The example reads a saved product page. It needs no browser, API key, or network access after installation. git clone https://github.com/Abomination81/magic-scraper.git cd magic-scraper python3 -m venv .venv source .venv/bin/activate python -m pip install . python -m examples.offline_demo On Windows, use py -3.12 -m venv .venv and .venv\\Scripts\\Activate.ps1 in PowerShell, then run the same two Python commands. Field Value Source name Tidepool Mug open_graph sku 00427 visible price 18.50 microdata price_currency USD microdata availability InStock visible 0 HTTP requests | Record and evidence checksums verified The SKU keeps its leading zeros. The price and currency come from the same offer. The example reads the record and its evidence back from disk and checks both files. A checksum confirms the saved data is intact. A merchant reference can independently check the offer. Scrape a listing This example makes live requests to a practice site. It reads up to two pages, checks each row for an author, and publishes a folder containing JSON and CSV under runs/quotes. magic-scraper scrape https://quotes.toscrape.com/ \\ --render off --max-pages 2 \\ --row '.quote' --field 'quote=.text' --field 'author=.author' \\ --next-selector 'li.next a' --required author --out runs/quotes Read stop, coverage and warnings before treating the result as complete. A page_limit stop means the chosen budget ended the crawl. Add --strict to hold uncertain results for review before export. Strict holds still apply when you reopen a run. You can inspect held rows in review_records. For large exports, the writer streams rows and keeps the CSV column names in memory. See export formats for nested fields. To inspect the saved rows offline, replace RUN_ID with the returned run_id. magic-scraper read RUN_ID --section records --limit 5 --verify-full Choose a workflow Task Start here Read a dynamic page Install Chromium and use scrape --render always Check the product, variant and price Product review Map a site and inspect the APIs it uses Discovery Collect a paginated API or resume a file download API collection · Files Follow links across APIs, documents and downloads Resumable acquisition Investigate an incomplete run Diagnostics and replay Use MCP Point a local MCP client at the installed magic-scraper-mcp executable. Use its absolute path if the client runs outside your virtual environment. The server communicates over standard input and output. { \"mcpServers\": { \"magic-scraper\": { \"command\": \"magic-scraper-mcp\", \"args\": [\"--compact\"] } } } The compact server exposes seven tools. Start with scrape for a page or collect_site for a collection. Use find_tools to inspect specialists on demand. The full configuration exposes them directly. Data and access Use sources you have permission to read. A site can return a login prompt, rate limit or different product even with HTTP 200. Magic Scraper reports what it observed within the requested scope. Keep saved pages, profiles and exports private. See local storage and security. Development Set up the tests · Browse examples · Report a security issue Magic Scraper is available under the MIT License. Optional dependencies and external datasets have their own terms.\n\nTurn web pages, APIs and documents into JSON and CSV. Run this local Python scraper from your terminal or AI assistant (MCP). v3 alpha for Python 3.11+ · MIT license Tidepool Mug $18.50 USD SKU 00427 / In stock FieldValueSource nameTidepool Mugopen_graph sku00427visible price18.50microdata price_currencyUSDmicrodata availabilityInStockvisible Offline example Try it offline. Requires Git and Python 3.11+. Extract the saved page without network access. git clone https://github.com/Abomination81/magic-scraper.git cd magic-scraper python3 -m venv .venv source .venv/bin/activate python -m pip install . python -m examples.offline_demo Go beyond one page. Check for missing fields and resume interrupted collections from a checkpoint. Scrape a listing Export quotes and authors from two pages. Check product prices Match the seller, size and SKU. Review uncertain offers. Connect an AI assistant Inspect saved runs through the local Model Context Protocol server.\n\nMagic Scraper guides Install and try the offline example · CLI · MCP · Example files · Contributing From a page to a dataset Goal Guides Extract rows, follow pagination and check totals Page extraction · Quality checks · Product review Understand what the site publishes Site maps · JavaScript values · OpenAPI · Response links Investigate moved or missing URLs Resolution · Error responses Collect many resources and resume later Acquisition · Resource discovery · Associated files Read APIs and exports Collection recipes · POST and GraphQL · Captured requests · Background exports Compare two collections Reconciliation · Coverage · Local replay Browsers and sessions Navigation · Rendering setup · Exploration · Tabs and frames · Field discovery Authorized sessions · Profiles · Native access · Renewal · Local data Downloads · Browser exports · HTTP downloads · Form responses · Content checks Visual data · Image and SVG regions · Canvas and OCR Files and streams Acquisition · Files · Hugging Face · Replay after session expiry Formats · CSV and TSV · JSON · JSON Lines · Spreadsheets · Parquet · PDF Containers · ZIP · gzip · TAR Li",
+      "lowConfidence": false,
+      "reason": "Adds a local web scraper MCP server to your AI assistant, allowing non-coders and power users to turn any website or document into structured JSON/CSV data right inside their AI chat.",
+      "pages": [
+        {
+          "id": "P1",
+          "url": "https://github.com/Abomination81/magic-scraper",
+          "title": "GitHub - Abomination81/magic-scraper: A local Python web scraper for your terminal or AI assistant. Extract JSON and CSV from websites, APIs and documents, trac",
+          "text": "Built by Abomination81 · X @Abomination81 · GitHub Magic Scraper is a local Python web scraper that turns web pages, APIs and documents into JSON and CSV. Run it from your terminal or connect an AI assistant through the Model Context Protocol (MCP). Collect a catalog across multiple pages, check which rows are missing prices and pick up where a run stopped. For a product like the mug below, you can trace the price to the exact offer and see why the SKU still starts with two zeros. Inspect the example · Install · Download v3 alpha · CLI guide · MCP setup · Documentation Try it offline With Python 3.11+ and Git installed, run these commands in a terminal. The example reads a saved product page. It needs no browser, API key, or network access after installation. git clone https://github.com/Abomination81/magic-scraper.git cd magic-scraper python3 -m venv .venv source .venv/bin/activate python -m pip install . python -m examples.offline_demo On Windows, use py -3.12 -m venv .venv and .venv\\Scripts\\Activate.ps1 in PowerShell, then run the same two Python commands. Field Value Source name Tidepool Mug open_graph sku 00427 visible price 18.50 microdata price_currency USD microdata availability InStock visible 0 HTTP requests | Record and evidence checksums verified The SKU keeps its leading zeros. The price and currency come from the same offer. The example reads the record and its evidence back from disk and checks both files. A checksum confirms the saved data is intact. A merchant reference can independently check the offer. Scrape a listing This example makes live requests to a practice site. It reads up to two pages, checks each row for an author, and publishes a folder containing JSON and CSV under runs/quotes. magic-scraper scrape https://quotes.toscrape.com/ \\ --render off --max-pages 2 \\ --row '.quote' --field 'quote=.text' --field 'author=.author' \\ --next-selector 'li.next a' --required author --out runs/quotes Read stop, coverage and warnings before treating the result as complete. A page_limit stop means the chosen budget ended the crawl. Add --strict to hold uncertain results for review before export. Strict holds still apply when you reopen a run. You can inspect held rows in review_records. For large exports, the writer streams rows and keeps the CSV column names in memory. See export formats for nested fields. To inspect the saved rows offline, replace RUN_ID with the returned run_id. magic-scraper read RUN_ID --section records --limit 5 --verify-full Choose a workflow Task Start here Read a dynamic page Install Chromium and use scrape --render always Check the product, variant and price Product review Map a site and inspect the APIs it uses Discovery Collect a paginated API or resume a file download API collection · Files Follow links across APIs, documents and downloads Resumable acquisition Investigate an incomplete run Diagnostics and replay Use MCP Point a local MCP client at the installed magic-scraper-mcp executable. Use its absolute path if the client runs outside your virtual environment. The server communicates over standard input and output. { \"mcpServers\": { \"magic-scraper\": { \"command\": \"magic-scraper-mcp\", \"args\": [\"--compact\"] } } } The compact server exposes seven tools. Start with scrape for a page or collect_site for a collection. Use find_tools to inspect specialists on demand. The full configuration exposes them directly. Data and access Use sources you have permission to read. A site can return a login prompt, rate limit or different product even with HTTP 200. Magic Scraper reports what it observed within the requested scope. Keep saved pages, profiles and exports private. See local storage and security. Development Set up the tests · Browse examples · Report a security issue Magic Scraper is available under the MIT License. Optional dependencies and external datasets have their own terms.",
+          "kind": "repo"
+        },
+        {
+          "id": "P2",
+          "url": "https://abomination81.com/magic-scraper",
+          "title": "Magic Scraper | Web scraping for Python and MCP | Abomination81",
+          "text": "Turn web pages, APIs and documents into JSON and CSV. Run this local Python scraper from your terminal or AI assistant (MCP). v3 alpha for Python 3.11+ · MIT license Tidepool Mug $18.50 USD SKU 00427 / In stock FieldValueSource nameTidepool Mugopen_graph sku00427visible price18.50microdata price_currencyUSDmicrodata availabilityInStockvisible Offline example Try it offline. Requires Git and Python 3.11+. Extract the saved page without network access. git clone https://github.com/Abomination81/magic-scraper.git cd magic-scraper python3 -m venv .venv source .venv/bin/activate python -m pip install . python -m examples.offline_demo Go beyond one page. Check for missing fields and resume interrupted collections from a checkpoint. Scrape a listing Export quotes and authors from two pages. Check product prices Match the seller, size and SKU. Review uncertain offers. Connect an AI assistant Inspect saved runs through the local Model Context Protocol server.",
+          "kind": "official"
+        },
+        {
+          "id": "P3",
+          "url": "https://github.com/Abomination81/magic-scraper/blob/main/docs/README.md",
+          "title": "magic-scraper/docs/README.md at main · Abomination81/magic-scraper · GitHub",
+          "text": "Magic Scraper guides Install and try the offline example · CLI · MCP · Example files · Contributing From a page to a dataset Goal Guides Extract rows, follow pagination and check totals Page extraction · Quality checks · Product review Understand what the site publishes Site maps · JavaScript values · OpenAPI · Response links Investigate moved or missing URLs Resolution · Error responses Collect many resources and resume later Acquisition · Resource discovery · Associated files Read APIs and exports Collection recipes · POST and GraphQL · Captured requests · Background exports Compare two collections Reconciliation · Coverage · Local replay Browsers and sessions Navigation · Rendering setup · Exploration · Tabs and frames · Field discovery Authorized sessions · Profiles · Native access · Renewal · Local data Downloads · Browser exports · HTTP downloads · Form responses · Content checks Visual data · Image and SVG regions · Canvas and OCR Files and streams Acquisition · Files · Hugging Face · Replay after session expiry Formats · CSV and TSV · JSON · JSON Lines · Spreadsheets · Parquet · PDF Containers · ZIP · gzip · TAR Live data · SSE and WebSocket · Fetch and XHR · Line streams · Observed APIs · AsyncAPI Data platforms ArcGIS · Layers · Relationships · Attachments Tableau · Workbooks · Access · Acquisition · Batches · Dependent filters · Adaptive collection Public catalogs · Socrata · Book and journal metadata Implementation notes Historical observations describe the sites and software at the time of each experiment. Use them to understand edge cases. Recheck the current source before relying on a count. Attachment inventory · Tableau and PDF payloads · California workbook · Dialogs · Parameter changes · Field verification",
+          "kind": "docs"
+        },
+        {
+          "id": "P4",
+          "url": "https://github.com/Abomination81/magic-scraper/tree/main/docs",
+          "title": "magic-scraper/docs at main · Abomination81/magic-scraper · GitHub",
+          "text": "Magic Scraper guides Install and try the offline example · CLI · MCP · Example files · Contributing From a page to a dataset Goal Guides Extract rows, follow pagination and check totals Page extraction · Quality checks · Product review Understand what the site publishes Site maps · JavaScript values · OpenAPI · Response links Investigate moved or missing URLs Resolution · Error responses Collect many resources and resume later Acquisition · Resource discovery · Associated files Read APIs and exports Collection recipes · POST and GraphQL · Captured requests · Background exports Compare two collections Reconciliation · Coverage · Local replay Browsers and sessions Navigation · Rendering setup · Exploration · Tabs and frames · Field discovery Authorized sessions · Profiles · Native access · Renewal · Local data Downloads · Browser exports · HTTP downloads · Form responses · Content checks Visual data · Image and SVG regions · Canvas and OCR Files and streams Acquisition · Files · Hugging Face · Replay after session expiry Formats · CSV and TSV · JSON · JSON Lines · Spreadsheets · Parquet · PDF Containers · ZIP · gzip · TAR Live data · SSE and WebSocket · Fetch and XHR · Line streams · Observed APIs · AsyncAPI Data platforms ArcGIS · Layers · Relationships · Attachments Tableau · Workbooks · Access · Acquisition · Batches · Dependent filters · Adaptive collection Public catalogs · Socrata · Book and journal metadata Implementation notes Historical observations describe the sites and software at the time of each experiment. Use them to understand edge cases. Recheck the current source before relying on a count. Attachment inventory · Tableau and PDF payloads · California workbook · Dialogs · Parameter changes · Field verification",
+          "kind": "docs"
+        },
+        {
+          "id": "P5",
+          "url": "https://github.com/Abomination81/magic-scraper/tree/main/examples",
+          "title": "magic-scraper/examples at main · Abomination81/magic-scraper · GitHub",
+          "text": "parent directory..fixturesfixturesaccess-discovery-california.jsonaccess-discovery-california.jsonaccess-discovery.jsonaccess-discovery.jsonaccuracy_benchmark.pyaccuracy_benchmark.pyaccuracy_fixtures.pyaccuracy_fixtures.pyacquisition-arcgis-associated.jsonacquisition-arcgis-associated.jsonacquisition-arcgis-bulk-auto.jsonacquisition-arcgis-bulk-auto.jsonacquisition-arcgis-bulk-empty.jsonacquisition-arcgis-bulk-empty.jsonacquisition-arcgis-graph-attachments.jsonacquisition-arcgis-graph-attachments.jsonacquisition-archive-huggingface.jsonacquisition-archive-huggingface.jsonacquisition-browser-files.jsonacquisition-browser-files.jsonacquisition-browser.jsonacquisition-browser.jsonacquisition-gzip-huggingface.jsonacquisition-gzip-huggingface.jsonacquisition-hub-mnist.jsonacquisition-hub-mnist.jsonacquisition-huggingface-csv.jsonacquisition-huggingface-csv.jsonacquisition-huggingface-export.jsonacquisition-huggingface-export.jsonacquisition-json-documents-huggingface.jsonacquisition-json-documents-huggingface.jsonacquisition-jsonlines-huggingface.jsonacquisition-jsonlines-huggingface.jsonacquisition-popup-windows.jsonacquisition-popup-windows.jsonacquisition-resumable.jsonacquisition-resumable.jsonacquisition-spreadsheet.jsonacquisition-spreadsheet.jsonacquisition-tableau-montana.jsonacquisition-tableau-montana.jsonacquisition-tar-huggingface.jsonacquisition-tar-huggingface.jsonadaptive-petroleum.jsonadaptive-petroleum.jsonarcgis-attachment-source.recipe.jsonarcgis-attachment-source.recipe.jsonarcgis-attachments.jsonarcgis-attachments.jsonarcgis-form-states.recipe.jsonarcgis-form-states.recipe.jsonarcgis-relationships.jsonarcgis-relationships.jsonarcgis-states.recipe.jsonarcgis-states.recipe.jsonarchive-files.jsonarchive-files.jsonbatch-collection-options.jsonbatch-collection-options.jsonbrowser-renewal.jsonbrowser-renewal.jsoncompare_extractors.pycompare_extractors.pycountries-graphql.recipe.jsoncountries-graphql.recipe.jsondelimited-iris.jsondelimited-iris.jsonevent-capture.options.jsonevent-capture.options.jsonexpired-replay-batch.options.jsonexpired-replay-batch.options.jsonexplore-resumable.jsonexplore-resumable.jsonexplore-values.jsonexplore-values.jsonexport-huggingface.jsonexport-huggingface.jsonexport-json-job.jsonexport-json-job.jsonfetch-streams.options.jsonfetch-streams.options.jsonfile-batch-options.jsonfile-batch-options.jsonform-export.jsonform-export.jsonfrontier-resumable.jsonfrontier-resumable.jsonhub-mnist-scoped.jsonhub-mnist-scoped.jsonhub-mnist.jsonhub-mnist.jsonjson-vega-array.jsonjson-vega-array.jsonjsonlines-files.jsonjsonlines-files.jsonline-streams.options.jsonline-streams.options.jsonmcp-keychain.jsonmcp-keychain.jsonmcp-v3.jsonmcp-v3.jsonmcp_recovery.pymcp_recovery.pymcp_soak.pymcp_soak.pymcp_stress.pymcp_stress.pymontana-counties.axes.jsonmontana-counties.axes.jsonmontana-employers.recipe.jsonmontana-employers.recipe.jsonmontana-idaho-paths.axes.jsonmontana-idaho-paths.axes.jsonnative-downloads.jsonnative-downloads.jsonnative-replay-download.options.jsonnative-replay-download.options.jsonoffline_demo.pyoffline_demo.pyparquet-mnist.jsonparquet-mnist.jsonpdf-documents.jsonpdf-documents.jsonproduct_benchmark.pyproduct_benchmark.pyproduct_identity_benchmark.pyproduct_identity_benchmark.pyreconcile-datasets.jsonreconcile-datasets.jsonsearch-actions.jsonsearch-actions.jsonsession-arcgis.recipe.jsonsession-arcgis.recipe.jsonsession-probes-arcgis.jsonsession-probes-arcgis.jsonsession-probes-file.jsonsession-probes-file.jsonsession-probes-hub-mnist.jsonsession-probes-hub-mnist.jsonsession-probes-tableau.jsonsession-probes-tableau.jsonsession-probes-worldbank.jsonsession-probes-worldbank.jsonsession-repair-worldbank.jsonsession-repair-worldbank.jsonsession-worldbank.recipe.jsonsession-worldbank.recipe.jsonsocrata-ea",
+          "kind": "docs"
+        },
+        {
+          "id": "P6",
+          "url": "https://github.com/login?return_to=https%3A%2F%2Fgithub.com%2FAbomination81%2Fmagic-scraper%2Fblob%2Fmain%2Fdocs%2FREADME.md",
+          "title": "Sign in to GitHub · GitHub",
+          "text": "Sign in to GitHub · GitHub Skip to content You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert Sign in to GitHub {{ message }} --> Username or email address Password Forgot password? Uh oh! There was an error while loading. Please reload this page . New to GitHub? Create an account Sign in with a passkey Terms Privacy Docs Contact GitHub Support Manage cookies Do not share my personal information You can’t perform that action at this time.",
+          "kind": "docs"
+        }
+      ]
+    }
+  ],
+  "format": "walkthrough",
+  "plan": {
+    "requiresLogin": [
+      "claude.ai"
+    ],
+    "steps": [
+      {
+        "id": "r1",
+        "action": "goto",
+        "url": "https://github.com/Abomination81/magic-scraper",
+        "note": "Open the Magic Scraper GitHub repository page"
+      },
+      {
+        "id": "r2",
+        "action": "scroll",
+        "target": "Try it offline",
+        "note": "Scroll down to check installation instructions"
+      },
+      {
+        "id": "r3",
+        "action": "scroll",
+        "target": "Use MCP",
+        "note": "Review the Model Context Protocol (MCP) setup configuration"
+      },
+      {
+        "id": "r4",
+        "action": "goto",
+        "url": "https://claude.ai/new",
+        "note": "Navigate to Claude to connect the local MCP scraper server"
+      },
+      {
+        "id": "r5",
+        "action": "type",
+        "target": "Message Claude",
+        "text": "Scrape the listing on https://quotes.toscrape.com/ using magic-scraper and extract the top 5 quotes with their authors into a clean JSON format.",
+        "note": "Enter prompt asking Claude to extract structured data using Magic Scraper"
+      },
+      {
+        "id": "r6",
+        "action": "press",
+        "key": "Enter",
+        "note": "Send the prompt and wait for Claude to execute the MCP tool and extract JSON",
+        "waitAfter": 20
+      }
+    ]
+  },
+  "recordWhere": "station",
+  "script": {
+    "topic": "magic-scraper MCP Server",
+    "episodeTitle": "How to Turn Web Pages into Clean Data with Magic Scraper",
+    "description": "Learn how to use Magic Scraper as an MCP server to turn website tables, product catalogs, and web pages into clean JSON or CSV right inside your AI assistant. Connect your assistant directly to web sources with zero manual copy-pasting.",
+    "tags": [
+      "Magic Scraper",
+      "Model Context Protocol",
+      "MCP Server",
+      "Python Web Scraper",
+      "AI Data Extraction",
+      "ChatGPT MCP",
+      "Claude MCP",
+      "Web Scraping AI"
+    ],
+    "thumbnailText": "AI Web Scraper MCP",
+    "scenes": [],
+    "shorts": []
+  },
+  "factCheck": []
+}
