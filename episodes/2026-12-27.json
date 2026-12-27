@@ -1,0 +1,138 @@
+{
+  "id": "2026-12-27",
+  "date": "2026-12-27",
+  "status": "awaiting_recording",
+  "createdAt": "2026-12-27T15:36:30.594Z",
+  "updatedAt": "2026-12-27T15:36:30.594Z",
+  "stories": [
+    {
+      "id": "e5b98728d44a",
+      "title": "Motionsites-AI/cinematic-scroll: Cinematic Scroll Websites: make your AI agent build cinematic websites that play as you scroll. A free skill for Claude Code, C",
+      "url": "https://github.com/Motionsites-AI/cinematic-scroll",
+      "source": "GitHub trending",
+      "publishedAt": "2026-12-25T04:56:32Z",
+      "relatedUrls": [
+        "https://github.com/Motionsites-AI/walk-in-skill"
+      ],
+      "sourceText": "Make your AI agent build cinematic websites that play as you scroll. Scrolling is the play button: a burger floats apart, a watch gets repaired, a camera dives into an espresso, and the words arrive at the right moment. Scroll back and it all plays in reverse. A free skill for Claude Code, Codex, Cursor or any coding agent. It comes with ten scroll designs from MotionSites and the full prompt that builds each one. Cinematic websites to start from Emberbun A burger floats apart into labelled layers, closes again and joins the whole menu. See it live · Prompt Ambrel Strands of light change shape scene after scene and end in a dashboard. All code, no film. See it live · Prompt Coffee Spiral The camera dives into a spinning espresso and comes out at the coffee bags. See it live · Prompt Stone Mill Matcha A stone mill grinds the tea, it pours down the page, and you land in the shop. See it live · Prompt Knitwear A ball of red yarn rolls across a world of wool that turns out to be a jumper. See it live · Prompt Stride One 3D bar turns, travels down the page and lands in the shop. See it live · Prompt Haulpoint A container is lifted onto a truck, then the services slide past. See it live · Prompt Novu A fox in a varsity jacket walks like a model while the camera moves around it. See it live · Prompt Mossline Fly over a floating moss island and land where the information is. See it live · Prompt Renaissance Film One long pull back: every picture turns out to be inside a bigger one. See it live · Prompt How it works It picks the closest of the ten designs for your kind of business and tells you which one. It reads that design's full prompt: the scroll moves, the timing, the layout. It makes it yours: your story, pictures, words, colours and fonts. It builds the page with the scroll engine included in the skill, so the film follows the scroll both ways. It checks the site on desktop and phone, then lists everything it invented so you can replace it. The film needs a picture and video tool your agent can use, or your own clips. Without one, it builds with coded scenes and gives you a list of the pictures and clips to make. Install Claude Code /plugin marketplace add Motionsites-AI/cinematic-scroll /plugin install cinematic-scroll-websites@cinematic-scroll-websites-skill No GitHub SSH key? Use /plugin marketplace add https://github.com/Motionsites-AI/cinematic-scroll.git instead. Claude.ai and Claude desktop Download cinematic-scroll-websites.zip from the latest release. In Claude, open Customize → Skills → + → Create skill → Upload a skill, choose the zip, and switch the skill on. Codex, Cursor or any other agent Tell it: Clone https://github.com/Motionsites-AI/cinematic-scroll, read plugins/cinematic-scroll-websites/skills/cinematic-scroll-websites/SKILL.md and follow it. Then make a cinematic scroll website for my [business]. By hand Copy plugins/cinematic-scroll-websites/skills/cinematic-scroll-websites into ~/.claude/skills/. Try it \"Make a cinematic scroll website for my coffee roastery.\" \"Build a cinematic scroll website for our running shoe. Show what it's made of.\" \"A cinematic scroll website for my moving company, from the first box to the new home.\" Made with one sentence \"Make a scroll story website for my watch repair shop.\" \"Make a scroll story website for my scroll web design agency.\" More like this These are ten of 1,000+ prompts, 3D sites and templates on MotionSites. Want people to walk into your place instead? Try the Walk-In Skill. License MIT. See LICENSE.\n\nFind and copy the best award-level website templates, dashboards and backgroundsOfficial website: MotionSites.aiMotionSites.ai is the only official domain of MotionSites. We are not affiliated with any other website using our name or variations of it.ProductsWebsite templatesLanding pagesDashboardsBackgrounds3D websitesMotionSites StudioMCP for ClaudeSkillsGet startedFree templatesAcademyPricingSubmit & earnCompanyAboutAffiliatesContactTerms of usePrivacy policyRefund policyCookie policyGet in touchhi@motionsites.aiYouTubeXGitHub© 2026 MotionSites.ai · Operated by Viktor Oddy, sole trader\n\nCinematic Scroll Websites Make your AI agent build cinematic websites that play as you scroll. Scrolling is the play button: a burger floats apart, a watch gets repaired, a camera dives into an espresso, and the words arrive at the right moment. Scroll back and it all plays in reverse. A free skill for Claude Code, Codex, Cursor or any coding agent. It comes with ten scroll designs from MotionSites and the full prompt that builds each one. Cinematic websites to start from Emberbun A burger floats apart into labelled layers, closes again and joins the whole menu. See it live · Prompt Ambrel Strands of light change shape scene after scene and end in a dashboard. All code, no film. See it live · Prompt Coffee Spiral The camera dives into a spinning espresso and comes out at the coffee bags. See it live · Prompt Stone Mill Matcha A stone mill grinds the tea, it pours down the page, and you land in the shop. See it live · Prompt Knitwear A ball of red yarn rolls across a world of wool that turns out to be a jumper. See it live · Prompt Stride One 3D bar turns, travels down the page and lands in the shop. See it live · Prompt Haulpoint A container is lifted onto a truck, then the services slide past. See it live · Prompt Novu A fox in a varsity jacket walks like a model while the camera moves around it. See it live · Prompt Mossline Fly over a floating moss island and land where the information is. See it live · Prompt Renaissance Film One long pull back: every picture turns out to be inside a bigger one. See it live · Prompt How it works It picks the closest of the ten designs for your kind of business and tells you which one. It reads that design's full prompt: the scroll moves, the timing, the layout. It makes it yours: your story, pictures, words, colours and fonts. It builds the page with the scroll engine included in the skill, so the film ",
+      "lowConfidence": false,
+      "reason": "Offers an impressive, visual end result by adding a free skill to Claude Code that generates interactive scrollytelling/cinematic websites step-by-step.",
+      "pages": [
+        {
+          "id": "P1",
+          "url": "https://github.com/Motionsites-AI/cinematic-scroll",
+          "title": "GitHub - Motionsites-AI/cinematic-scroll: Cinematic Scroll Websites: make your AI agent build cinematic websites that play as you scroll. A free skill for Claud",
+          "text": "Make your AI agent build cinematic websites that play as you scroll. Scrolling is the play button: a burger floats apart, a watch gets repaired, a camera dives into an espresso, and the words arrive at the right moment. Scroll back and it all plays in reverse. A free skill for Claude Code, Codex, Cursor or any coding agent. It comes with ten scroll designs from MotionSites and the full prompt that builds each one. Cinematic websites to start from Emberbun A burger floats apart into labelled layers, closes again and joins the whole menu. See it live · Prompt Ambrel Strands of light change shape scene after scene and end in a dashboard. All code, no film. See it live · Prompt Coffee Spiral The camera dives into a spinning espresso and comes out at the coffee bags. See it live · Prompt Stone Mill Matcha A stone mill grinds the tea, it pours down the page, and you land in the shop. See it live · Prompt Knitwear A ball of red yarn rolls across a world of wool that turns out to be a jumper. See it live · Prompt Stride One 3D bar turns, travels down the page and lands in the shop. See it live · Prompt Haulpoint A container is lifted onto a truck, then the services slide past. See it live · Prompt Novu A fox in a varsity jacket walks like a model while the camera moves around it. See it live · Prompt Mossline Fly over a floating moss island and land where the information is. See it live · Prompt Renaissance Film One long pull back: every picture turns out to be inside a bigger one. See it live · Prompt How it works It picks the closest of the ten designs for your kind of business and tells you which one. It reads that design's full prompt: the scroll moves, the timing, the layout. It makes it yours: your story, pictures, words, colours and fonts. It builds the page with the scroll engine included in the skill, so the film follows the scroll both ways. It checks the site on desktop and phone, then lists everything it invented so you can replace it. The film needs a picture and video tool your agent can use, or your own clips. Without one, it builds with coded scenes and gives you a list of the pictures and clips to make. Install Claude Code /plugin marketplace add Motionsites-AI/cinematic-scroll /plugin install cinematic-scroll-websites@cinematic-scroll-websites-skill No GitHub SSH key? Use /plugin marketplace add https://github.com/Motionsites-AI/cinematic-scroll.git instead. Claude.ai and Claude desktop Download cinematic-scroll-websites.zip from the latest release. In Claude, open Customize → Skills → + → Create skill → Upload a skill, choose the zip, and switch the skill on. Codex, Cursor or any other agent Tell it: Clone https://github.com/Motionsites-AI/cinematic-scroll, read plugins/cinematic-scroll-websites/skills/cinematic-scroll-websites/SKILL.md and follow it. Then make a cinematic scroll website for my [business]. By hand Copy plugins/cinematic-scroll-websites/skills/cinematic-scroll-websites into ~/.claude/skills/. Try it \"Make a cinematic scroll website for my coffee roastery.\" \"Build a cinematic scroll website for our running shoe. Show what it's made of.\" \"A cinematic scroll website for my moving company, from the first box to the new home.\" Made with one sentence \"Make a scroll story website for my watch repair shop.\" \"Make a scroll story website for my scroll web design agency.\" More like this These are ten of 1,000+ prompts, 3D sites and templates on MotionSites. Want people to walk into your place instead? Try the Walk-In Skill. License MIT. See LICENSE.",
+          "kind": "repo"
+        },
+        {
+          "id": "P2",
+          "url": "https://motionsites.ai",
+          "title": "MotionSites.ai: Premium AI Website Prompts & 3D Templates | Official Website",
+          "text": "Find and copy the best award-level website templates, dashboards and backgroundsOfficial website: MotionSites.aiMotionSites.ai is the only official domain of MotionSites. We are not affiliated with any other website using our name or variations of it.ProductsWebsite templatesLanding pagesDashboardsBackgrounds3D websitesMotionSites StudioMCP for ClaudeSkillsGet startedFree templatesAcademyPricingSubmit & earnCompanyAboutAffiliatesContactTerms of usePrivacy policyRefund policyCookie policyGet in touchhi@motionsites.aiYouTubeXGitHub© 2026 MotionSites.ai · Operated by Viktor Oddy, sole trader",
+          "kind": "official"
+        },
+        {
+          "id": "P3",
+          "url": "https://github.com/Motionsites-AI/cinematic-scroll/blob/main/README.md",
+          "title": "cinematic-scroll/README.md at main · Motionsites-AI/cinematic-scroll · GitHub",
+          "text": "Cinematic Scroll Websites Make your AI agent build cinematic websites that play as you scroll. Scrolling is the play button: a burger floats apart, a watch gets repaired, a camera dives into an espresso, and the words arrive at the right moment. Scroll back and it all plays in reverse. A free skill for Claude Code, Codex, Cursor or any coding agent. It comes with ten scroll designs from MotionSites and the full prompt that builds each one. Cinematic websites to start from Emberbun A burger floats apart into labelled layers, closes again and joins the whole menu. See it live · Prompt Ambrel Strands of light change shape scene after scene and end in a dashboard. All code, no film. See it live · Prompt Coffee Spiral The camera dives into a spinning espresso and comes out at the coffee bags. See it live · Prompt Stone Mill Matcha A stone mill grinds the tea, it pours down the page, and you land in the shop. See it live · Prompt Knitwear A ball of red yarn rolls across a world of wool that turns out to be a jumper. See it live · Prompt Stride One 3D bar turns, travels down the page and lands in the shop. See it live · Prompt Haulpoint A container is lifted onto a truck, then the services slide past. See it live · Prompt Novu A fox in a varsity jacket walks like a model while the camera moves around it. See it live · Prompt Mossline Fly over a floating moss island and land where the information is. See it live · Prompt Renaissance Film One long pull back: every picture turns out to be inside a bigger one. See it live · Prompt How it works It picks the closest of the ten designs for your kind of business and tells you which one. It reads that design's full prompt: the scroll moves, the timing, the layout. It makes it yours: your story, pictures, words, colours and fonts. It builds the page with the scroll engine included in the skill, so the film follows the scroll both ways. It checks the site on desktop and phone, then lists everything it invented so you can replace it. The film needs a picture and video tool your agent can use, or your own clips. Without one, it builds with coded scenes and gives you a list of the pictures and clips to make. Install Claude Code /plugin marketplace add Motionsites-AI/cinematic-scroll /plugin install cinematic-scroll-websites@cinematic-scroll-websites-skill No GitHub SSH key? Use /plugin marketplace add https://github.com/Motionsites-AI/cinematic-scroll.git instead. Claude.ai and Claude desktop Download cinematic-scroll-websites.zip from the latest release. In Claude, open Customize → Skills → + → Create skill → Upload a skill, choose the zip, and switch the skill on. Codex, Cursor or any other agent Tell it: Clone https://github.com/Motionsites-AI/cinematic-scroll, read plugins/cinematic-scroll-websites/skills/cinematic-scroll-websites/SKILL.md and follow it. Then make a cinematic scroll website for my [business]. By hand Copy plugins/cinematic-scroll-websites/skills/cinematic-scroll-websites into ~/.claude/skills/. Try it \"Make a cinematic scroll website for my coffee roastery.\" \"Build a cinematic scroll website for our running shoe. Show what it's made of.\" \"A cinematic scroll website for my moving company, from the first box to the new home.\" Made with one sentence \"Make a scroll story website for my watch repair shop.\" \"Make a scroll story website for my scroll web design agency.\" More like this These are ten of 1,000+ prompts, 3D sites and templates on MotionSites. Want people to walk into your place instead? Try the Walk-In Skill. License MIT. See LICENSE.",
+          "kind": "docs"
+        },
+        {
+          "id": "P4",
+          "url": "https://github.com/Motionsites-AI/cinematic-scroll/blob/main/docs/made-watch.webp",
+          "title": "cinematic-scroll/docs/made-watch.webp at main · Motionsites-AI/cinematic-scroll · GitHub",
+          "text": "cinematic-scroll/docs/made-watch.webp at main · Motionsites-AI/cinematic-scroll · GitHub Skip to content Navigation Menu Sign in Products Platform GitHub Repository hosting, code review, and collaboration Copilot AI coding agent for tasks, projects, and automated work Build & Ship Actions CI/CD and automation Code Quality Quality analysis, fixes, and enforcement Codespaces Cloud development environments Secure Code Security Vulnerability detection and remediation Secret Protection Secret scanning and leak prevention All Features Developers Learn Documentation Training Certifications Build Build with Copilot Customize Copilot Integrations Explore Trending repos GitHub Sponsors Developer articles Changelog Changelog Your source for the latest features, improvements, and fixes across GitHub products, all in one place. Businesses By Stage Enterprises Small and medium teams Startups Nonprofits By Industry Healthcare Financial services Manufacturing Government See all industries Evaluate GitHub Why GitHub Customer Stories Business insights Trust Center Add-ons GitHub Advanced Security Enterprise-grade code security Copilot for business Enterprise-grade AI features Premium Support Enterprise-grade 24/7 support Resources Learn & Connect Documentation Resource center Blog Events & webinars Community Forum Customer Stories Integrations Support Customer support Training GitHub Status Company About Partners Changelog GitHub Universe GitHub Universe The event for developers, by developers — talks, workshops, and what’s next for GitHub. Pricing Search / Sign in Sign up Appearance settings You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ message }} Motionsites-AI cinematic-scroll Repository navigation Code Issues Pull requests Actions Projects Security and quality Insights More items Files Expand file tree main Breadcrumbs cinematic-scroll / docs / made-watch.webp Copy path More file actions More file actions Latest commit History History History 645 KB main Breadcrumbs cinematic-scroll / docs / made-watch.webp Copy path Top File metadata and controls 645 KB Download raw file Edit and raw actions Footer &copy; 2026 GitHub, Inc. Footer navigation Terms Privacy Security Status Community Docs Contact Manage cookies Do not share my personal information You can’t perform that action at this time.",
+          "kind": "docs"
+        },
+        {
+          "id": "P5",
+          "url": "https://github.com/Motionsites-AI/cinematic-scroll/blob/main/docs/made-watch2.webp",
+          "title": "cinematic-scroll/docs/made-watch2.webp at main · Motionsites-AI/cinematic-scroll · GitHub",
+          "text": "cinematic-scroll/docs/made-watch2.webp at main · Motionsites-AI/cinematic-scroll · GitHub Skip to content Navigation Menu Sign in Products Platform GitHub Repository hosting, code review, and collaboration Copilot AI coding agent for tasks, projects, and automated work Build & Ship Actions CI/CD and automation Code Quality Quality analysis, fixes, and enforcement Codespaces Cloud development environments Secure Code Security Vulnerability detection and remediation Secret Protection Secret scanning and leak prevention All Features Developers Learn Documentation Training Certifications Build Build with Copilot Customize Copilot Integrations Explore Trending repos GitHub Sponsors Developer articles Changelog Changelog Your source for the latest features, improvements, and fixes across GitHub products, all in one place. Businesses By Stage Enterprises Small and medium teams Startups Nonprofits By Industry Healthcare Financial services Manufacturing Government See all industries Evaluate GitHub Why GitHub Customer Stories Business insights Trust Center Add-ons GitHub Advanced Security Enterprise-grade code security Copilot for business Enterprise-grade AI features Premium Support Enterprise-grade 24/7 support Resources Learn & Connect Documentation Resource center Blog Events & webinars Community Forum Customer Stories Integrations Support Customer support Training GitHub Status Company About Partners Changelog GitHub Universe GitHub Universe The event for developers, by developers — talks, workshops, and what’s next for GitHub. Pricing Search / Sign in Sign up Appearance settings You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ message }} Motionsites-AI cinematic-scroll Repository navigation Code Issues Pull requests Actions Projects Security and quality Insights More items Files Expand file tree main Breadcrumbs cinematic-scroll / docs / made-watch2.webp Copy path More file actions More file actions Latest commit History History History 780 KB main Breadcrumbs cinematic-scroll / docs / made-watch2.webp Copy path Top File metadata and controls 780 KB Download raw file Edit and raw actions Footer &copy; 2026 GitHub, Inc. Footer navigation Terms Privacy Security Status Community Docs Contact Manage cookies Do not share my personal information You can’t perform that action at this time.",
+          "kind": "docs"
+        },
+        {
+          "id": "P6",
+          "url": "https://github.com/Motionsites-AI/walk-in-skill",
+          "title": "GitHub - Motionsites-AI/walk-in-skill: Walk-In Skill: make your AI agent build websites people walk into. A free skill for Claude Code, Codex and Cursor, plus s",
+          "text": "Make your AI agent build websites people walk into. Your customers stop scrolling past photos and start walking into your place: down the aisle, through the doors, up the tower. One scroll and they're inside. Seven finished sites and a free skill for Claude Code, Codex, Cursor or any coding agent. Take a site as it is, or let the skill build one for your place. Everything is open source: the code, the pictures, the films and the exact prompt that builds each site. Bakery Tour Walk through a Paris bakery. Flip the light and oven switches, follow the minimap and fill a croissant box. See it live · Code · Prompt Gym Flythrough Scrolling flies a camera down the gym floor, past the plan cards and up to an overhead view of the whole gym. See it live · Code · Prompt Ghost Gallery Walk a curved, candle-lit hall of ghost paintings. Open a print, pick its options and add it to the bag. See it live · Code · Prompt Chaverse Tea House A short film walks down a lantern-lit lane into a Japanese tea house, then six teas switch with an ink-brush sweep. See it live · Code · Prompt Barbershop Walk-In Scrolling walks you from the night street, through the brass doors and down the aisle to the barber's chair. See it live · Code · Prompt Alpine Tower Ride Scrolling rides the elevator of an alpine tower, from the lobby to the penthouse and the rooftop pool. See it live · Code · Prompt Climbing Gym Open a climbing gym like a dollhouse, switch the lights and holds, then walk in wall by wall and build a day pass. See it live · Code · Prompt Two ways to use it Option 1: Take one of the seven sites Copy one line, paste it into Claude Code (or Codex, Cursor, any coding agent), and the whole site is on your computer with a preview open. Bakery Tour Clone https://github.com/Motionsites-AI/bakery-tour and preview it. Gym Flythrough Clone https://github.com/Motionsites-AI/gym-flythrough and preview it. Ghost Gallery Clone https://github.com/Motionsites-AI/ghost-gallery and preview it. Chaverse Tea House Clone https://github.com/Motionsites-AI/chaverse-tea-house and preview it. Barbershop Walk-In Clone https://github.com/Motionsites-AI/barbershop-walk-in and preview it. Alpine Tower Ride Clone https://github.com/Motionsites-AI/alpine-tower-ride and preview it. Climbing Gym Clone https://github.com/Motionsites-AI/climbing-gym and preview it. Then just tell it what to change: \"Make it my barbershop, Kings & Co, in Austin. Change the prices to mine.\" \"Swap the film for my own video: walk.mp4 in my Downloads.\" Every site is one HTML file, so you can also open it and edit it by hand. Option 2: Let the skill build yours Ask your agent for a site for your shop, cafe, gym, salon, hotel or showroom, and it will: Pick the right walk out of the seven above for your kind of place. Plan your walk stop by stop: where it starts, what you pass, where it ends, and the button waiting there. Sort out the film. It uses your own walk-through video, tells you exactly which pictures and clips to make, or builds with stand-in footage so you see a working site today. Build it with the same scroll engine the seven sites use, so the film follows the scroll frame by frame, forwards and back. Check it like a visitor, then tell you what to swap in. Install Claude Code /plugin marketplace add Motionsites-AI/walk-in-skill /plugin install walk-in@walk-in-skill No GitHub SSH key? Use /plugin marketplace add https://github.com/Motionsites-AI/walk-in-skill.git instead. Claude.ai and Claude desktop Download walk-in.zip from the latest release. In Claude, open Customize → Skills → + → Create skill → Upload a skill, choose the zip, and switch the skill on. Codex, Cursor or any other agent Tell it: Read https://github.com/Motionsites-AI/walk-in-skill/blob/main/plugins/walk-in/skills/walk-in/SKILL.md and",
+          "kind": "article"
+        }
+      ]
+    }
+  ],
+  "format": "walkthrough",
+  "plan": {
+    "requiresLogin": [
+      "claude.ai"
+    ],
+    "steps": [
+      {
+        "id": "r1",
+        "action": "goto",
+        "url": "https://github.com/Motionsites-AI/cinematic-scroll",
+        "note": "Open the official Motionsites-AI cinematic-scroll repository on GitHub"
+      },
+      {
+        "id": "r2",
+        "action": "scroll",
+        "target": "Cinematic websites to start from",
+        "note": "Explore the featured scroll designs like Emberbun, Ambrel, and Coffee Spiral"
+      },
+      {
+        "id": "r3",
+        "action": "scroll",
+        "target": "How it works",
+        "note": "Review how the skill maps story, scroll timing, and visual layout"
+      },
+      {
+        "id": "r4",
+        "action": "scroll",
+        "target": "Install",
+        "note": "View installation instructions for Claude Code and Claude.ai"
+      },
+      {
+        "id": "r5",
+        "action": "goto",
+        "url": "https://claude.ai/new",
+        "note": "Navigate to Claude.ai to configure the skill manually"
+      },
+      {
+        "id": "r6",
+        "action": "type",
+        "target": "Message Claude",
+        "text": "Make a cinematic scroll website for my coffee roastery.",
+        "note": "Enter a sample prompt to trigger the cinematic website scroll skill"
+      },
+      {
+        "id": "r7",
+        "action": "press",
+        "key": "Enter",
+        "note": "Send prompt and wait for Claude to generate the scrollytelling code and structure",
+        "waitAfter": 20
+      }
+    ]
+  },
+  "recordWhere": "station",
+  "script": {
+    "topic": "Motionsites-AI Cinematic Scroll Skill",
+    "episodeTitle": "How to Build Cinematic AI Websites with Claude Code Skill",
+    "description": "Learn how to use the free Cinematic Scroll skill by MotionSites to generate interactive scrollytelling websites using AI coding agents like Claude Code or Claude.ai. Transform simple prompts into full visual web experiences where scrolling plays interactive animations in reverse and forward.",
+    "tags": [
+      "Claude Code",
+      "Claude AI",
+      "MotionSites",
+      "Cinematic Scroll",
+      "Web Design AI",
+      "AI Skills",
+      "Front End AI",
+      "Scrollytelling"
+    ],
+    "thumbnailText": "AI Cinematic Websites Skill",
+    "scenes": [],
+    "shorts": []
+  },
+  "factCheck": []
+}
