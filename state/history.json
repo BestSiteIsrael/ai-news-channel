@@ -1,71 +1,6 @@
 {
   "covered": [
     {
-      "url": "https://openai.com/index/joint-statement-recent-advances-cryptography",
-      "title": "Joint statement from OpenAI and Anthropic on recent advances in cryptography",
-      "date": "2026-12-06"
-    },
-    {
-      "url": "https://simonwillison.net/2026/Dec/5/joint-statement-from-openai-and-anthropic",
-      "title": "Joint statement from OpenAI and Anthropic on recent advances in cryptography",
-      "date": "2026-12-06"
-    },
-    {
-      "url": "https://anthropic.com/news/joint-statement-cryptography",
-      "title": "Joint statement from OpenAI and Anthropic on recent advances in cryptography",
-      "date": "2026-12-06"
-    },
-    {
-      "url": "https://techcrunch.com/2026/12/05/openai-and-anthropic-say-newfound-cryptography-vulnerabilities-arent-an-immediate-threat",
-      "title": "Joint statement from OpenAI and Anthropic on recent advances in cryptography",
-      "date": "2026-12-06"
-    },
-    {
-      "url": "https://theverge.com/ai-artificial-intelligence/1050928/openai-anthropic-weaknesses-internet-cryptography",
-      "title": "Joint statement from OpenAI and Anthropic on recent advances in cryptography",
-      "date": "2026-12-06"
-    },
-    {
-      "url": "https://wsj.com/finance/regulation/nvidia-delays-quarterly-report-due-to-material-weaknesses-in-internal-controls-4543b645",
-      "title": "Nvidia Delays Quarterly Report Due to Material Weaknesses in Internal Controls",
-      "date": "2026-12-06"
-    },
-    {
-      "url": "https://techcrunch.com/2026/12/04/in-new-sec-filing-nvidia-faults-its-own-bosses-as-huang-probe-continues",
-      "title": "Nvidia Delays Quarterly Report Due to Material Weaknesses in Internal Controls",
-      "date": "2026-12-06"
-    },
-    {
-      "url": "https://techcrunch.com/2026/12/04/tsmc-adds-100b-to-arizona-factory-because-everyone-is-thirsty-for-chips",
-      "title": "TSMC adds $100B to Arizona factory because everyone is thirsty for chips",
-      "date": "2026-12-06"
-    },
-    {
-      "url": "https://mistral.ai/products/vibe",
-      "title": "Mistral Vibe: The coding agent for chonky codebases",
-      "date": "2026-12-06"
-    },
-    {
-      "url": "https://simonwillison.net/2026/Dec/5/datasette-agent",
-      "title": "Datasette Agent - an AI assistant for analyzing data in SQLite (Datasette Advent Day 4)",
-      "date": "2026-12-06"
-    },
-    {
-      "url": "https://simonwillison.net/2026/Dec/5/datasette-llm",
-      "title": "Datasette Agent - an AI assistant for analyzing data in SQLite (Datasette Advent Day 4)",
-      "date": "2026-12-06"
-    },
-    {
-      "url": "https://hatchery.build/blog/the-bitter-lesson-for-agent-memory",
-      "title": "The bitter lesson for agent memory",
-      "date": "2026-12-06"
-    },
-    {
-      "url": "https://github.com/openai/mcpfs",
-      "title": "OpenAI mcpfs: MCP Filesystem Tools",
-      "date": "2026-12-06"
-    },
-    {
       "url": "https://oleksgorpynich.com/blog/claude-drone",
       "title": "I gave Claude a $100 drone and some instructions",
       "date": "2026-12-07"
@@ -219,6 +154,11 @@
       "url": "https://github.com/Motionsites-AI/walk-in-skill",
       "title": "Motionsites-AI/cinematic-scroll: Cinematic Scroll Websites: make your AI agent build cinematic websites that play as you scroll. A free skill for Claude Code, C",
       "date": "2026-12-27"
+    },
+    {
+      "url": "https://github.com/farrashaykar/not-just-x",
+      "title": "farrashaykar/not-just-x: Anti-slop and humanizer skill for every medium, in English, Indonesian and Mandarin (beta). Detects machine-made habits, keeps facts an",
+      "date": "2026-12-28"
     }
   ]
 }
