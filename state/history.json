@@ -1,16 +1,6 @@
 {
   "covered": [
     {
-      "url": "https://oleksgorpynich.com/blog/claude-drone",
-      "title": "I gave Claude a $100 drone and some instructions",
-      "date": "2026-12-07"
-    },
-    {
-      "url": "https://potluria.com/blog/local-models-are-good-enough-now",
-      "title": "Local models are good enough now",
-      "date": "2026-12-07"
-    },
-    {
       "url": "https://cohere.com/blog/transcribe-2",
       "title": "Cohere Transcribe 2: Open-Weight Speech Recognition",
       "date": "2026-12-08"
@@ -159,6 +149,11 @@
       "url": "https://github.com/farrashaykar/not-just-x",
       "title": "farrashaykar/not-just-x: Anti-slop and humanizer skill for every medium, in English, Indonesian and Mandarin (beta). Detects machine-made habits, keeps facts an",
       "date": "2026-12-28"
+    },
+    {
+      "url": "https://github.com/andrew-babo/gflow4ai",
+      "title": "andrew-babo/gflow4ai: GFlow for AI Agents — a free, open-source Windows studio that lets Claude, ChatGPT, Cursor or any MCP/REST agent create images and videos ",
+      "date": "2026-12-29"
     }
   ]
 }
