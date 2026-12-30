@@ -1,9 +1,9 @@
 {
   "id": "2026-12-30",
   "date": "2026-12-30",
-  "status": "awaiting_recording",
+  "status": "pending_approval",
   "createdAt": "2026-12-30T17:45:09.571Z",
-  "updatedAt": "2026-12-30T17:45:09.572Z",
+  "updatedAt": "2026-12-30T17:58:13.145Z",
   "stories": [
     {
       "id": "5c0dc9c22adf",
@@ -131,20 +131,224 @@
   "script": {
     "topic": "Bungee: The Open-Source Desktop Agent You Can Rewind",
     "episodeTitle": "How to Use Bungee: The AI Desktop Agent You Can Undo",
-    "description": "Discover Bungee, an open-source desktop AI agent for macOS and Linux that controls your apps and lets you rewind any task. Explore its safety-first architecture, local model setup, and one-click 'snap back' capabilities.",
+    "description": "Discover Bungee, an open-source desktop AI agent for macOS and Linux that controls your apps and lets you rewind any task. Explore its safety architecture, local model setup, and one-click 'snap back' undo.",
     "tags": [
+      "AI",
+      "desktop agent",
+      "open source",
+      "macOS",
+      "automation",
       "Bungee",
-      "AI desktop agent",
-      "open source AI",
-      "Claude Code",
       "Ollama",
-      "AI automation",
-      "computer use",
-      "macOS AI tools"
+      "Claude Code",
+      "productivity"
     ],
-    "thumbnailText": "Rewind Your AI Agent",
-    "scenes": [],
-    "shorts": []
+    "thumbnailText": "AI Desktop Agent You Can UNDO",
+    "scenes": [
+      {
+        "id": "s1",
+        "role": "hook",
+        "title": "Desktop agent with undo",
+        "narration": "From today, you can let an AI agent control your desktop apps without fear of mistakes. Bungee records every click first so you can rewind it instantly. Here is how to set it up in two minutes.",
+        "visual": {
+          "kind": "rec",
+          "steps": [
+            "r6"
+          ],
+          "cues": {
+            "r6": "rewind it instantly"
+          }
+        }
+      },
+      {
+        "id": "s2",
+        "role": "intro",
+        "title": "Meet Bungee",
+        "narration": "Bungee is an open-source desktop agent built for macOS and Linux. It listens to your voice or keyboard shortcuts, operates directly inside your open windows, and sends zero telemetry home.",
+        "visual": {
+          "kind": "rec",
+          "steps": [
+            "r1"
+          ],
+          "cues": {}
+        }
+      },
+      {
+        "id": "s3",
+        "role": "step",
+        "title": "Explore Safety Features",
+        "label": "Step 1",
+        "narration": "Scroll through the project overview on GitHub. Bungee logs every desktop action before running it. In real-world benchmarks, it scored zero harmful actions across hundreds of tests.",
+        "visual": {
+          "kind": "rec",
+          "steps": [
+            "r2"
+          ],
+          "cues": {
+            "r2": "Scroll through the project overview"
+          }
+        }
+      },
+      {
+        "id": "s4",
+        "role": "step",
+        "title": "Review Snap Back",
+        "label": "Step 2",
+        "narration": "Keep scrolling down to examine task execution and the Snap Back journal. You can tell it to book rooms, edit notes, or rename batches of photos, then undo everything with one key command.",
+        "visual": {
+          "kind": "rec",
+          "steps": [
+            "r3"
+          ],
+          "cues": {
+            "r3": "Keep scrolling down"
+          }
+        }
+      },
+      {
+        "id": "s5",
+        "role": "step",
+        "title": "Check Install Command",
+        "label": "Step 3",
+        "narration": "Scroll to the quick setup. You just run npx bungee-irci in your terminal. It installs cleanly into your user directory without needing root permissions.",
+        "visual": {
+          "kind": "rec",
+          "steps": [
+            "r4"
+          ],
+          "cues": {
+            "r4": "Scroll to the quick setup"
+          }
+        }
+      },
+      {
+        "id": "s6",
+        "role": "step",
+        "title": "Launch Live Demo",
+        "label": "Step 4",
+        "narration": "Navigate over to Bungee's interactive demo site. It shows how voice prompts trigger instant actions right inside standard desktop apps while keeping you fully in control.",
+        "visual": {
+          "kind": "rec",
+          "steps": [
+            "r5"
+          ],
+          "cues": {
+            "r5": "interactive demo site"
+          }
+        }
+      },
+      {
+        "id": "s7",
+        "role": "step",
+        "title": "Open Documentation",
+        "label": "Step 5",
+        "narration": "Click Read the docs to view the full command reference. Scroll through the hotkey list to see how you hold Option to speak, press Command-Shift-Space to type, or hit Escape twice to stop everything.",
+        "visual": {
+          "kind": "rec",
+          "steps": [
+            "r7",
+            "r8"
+          ],
+          "cues": {
+            "r7": "Click Read the docs",
+            "r8": "Scroll through the hotkey list"
+          }
+        }
+      },
+      {
+        "id": "s8",
+        "role": "result",
+        "title": "Configure Permissions and Models",
+        "narration": "Click Install in the docs sidebar and scroll down to model setup. Bungee prompts you to toggle macOS Accessibility and Screen Recording switches. Then pick your brain: run local models completely private with Ollama or LM Studio, or connect cloud keys from Anthropic, OpenAI, or Gemini.",
+        "visual": {
+          "kind": "rec",
+          "steps": [
+            "r9",
+            "r10"
+          ],
+          "cues": {
+            "r9": "Click Install",
+            "r10": "scroll down to model setup"
+          }
+        }
+      },
+      {
+        "id": "s9",
+        "role": "tip",
+        "title": "Safe Irreversible Actions",
+        "narration": "Irreversible actions like Send, Pay, or Delete are recognized across eighteen languages. Bungee will always halt and explicitly ask for confirmation before clicking them.",
+        "visual": {
+          "kind": "card",
+          "text": "Confirmation on Send & Pay"
+        }
+      },
+      {
+        "id": "s10",
+        "role": "outro",
+        "title": "Wrap Up",
+        "narration": "That is Bungee, the safe AI agent you can rewind. Follow for a new AI how-to every day.",
+        "visual": {
+          "kind": "card",
+          "text": "Safe Desktop AI"
+        }
+      }
+    ],
+    "shorts": [
+      {
+        "id": "t1",
+        "title": "The AI Agent with an Undo Button",
+        "hook": "Most AI desktop agents are terrifying to run, but this open-source tool has a literal rewind button.",
+        "narration": "Most AI desktop agents are terrifying to run, but this open-source tool has a literal rewind button. Meet Bungee. You install it with a single terminal command. Hold Option to speak what you want done across your open apps. Bungee journals every single click before executing it. If it makes an error, just say snap back and it reverts your desktop in reverse order. Run it completely private with Ollama or connect your favorite cloud models.",
+        "visual": {
+          "kind": "rec",
+          "steps": [
+            "r2",
+            "r4",
+            "r6",
+            "r10"
+          ],
+          "cues": {
+            "r2": "Meet Bungee",
+            "r4": "single terminal command",
+            "r6": "snap back",
+            "r10": "private with Ollama"
+          }
+        },
+        "tips": []
+      },
+      {
+        "id": "t2",
+        "title": "Control Your Mac with Local AI Safely",
+        "hook": "Here is how to automate desktop tasks on your Mac with zero telemetry and total safety.",
+        "narration": "Here is how to automate desktop tasks on your Mac with zero telemetry and total safety. Check out Bungee. It lets AI agents control your native apps without sending data to third-party servers. Just install via npx and open the docs. It uses standard macOS accessibility permissions and runs completely offline with LM Studio or Ollama. Irreversible buttons like Pay or Delete always require manual approval. If you do not like the outcome, one click snaps your screen back.",
+        "visual": {
+          "kind": "rec",
+          "steps": [
+            "r5",
+            "r6",
+            "r7",
+            "r9"
+          ],
+          "cues": {
+            "r5": "Check out Bungee",
+            "r6": "snaps your screen back",
+            "r7": "open the docs",
+            "r9": "accessibility permissions"
+          }
+        },
+        "tips": []
+      }
+    ]
   },
-  "factCheck": []
+  "factCheck": [],
+  "recordedAt": "2026-12-30T17:48:42.130Z",
+  "outputs": {
+    "longVideo": "/home/runner/work/ai-news-channel/ai-news-channel/out/2026-12-30/2026-12-30-tutorial.mp4",
+    "shorts": [
+      "/home/runner/work/ai-news-channel/ai-news-channel/out/2026-12-30/2026-12-30-short-1.mp4",
+      "/home/runner/work/ai-news-channel/ai-news-channel/out/2026-12-30/2026-12-30-short-2.mp4"
+    ],
+    "thumbnail": "/home/runner/work/ai-news-channel/ai-news-channel/out/2026-12-30/2026-12-30-thumbnail.jpg",
+    "releaseUrl": "https://github.com/BestSiteIsrael/ai-news-channel/releases/tag/preview-2026-12-30"
+  }
 }
