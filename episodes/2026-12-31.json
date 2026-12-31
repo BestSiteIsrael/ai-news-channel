@@ -1,0 +1,122 @@
+{
+  "id": "2026-12-31",
+  "date": "2026-12-31",
+  "status": "awaiting_recording",
+  "createdAt": "2026-12-31T16:43:37.817Z",
+  "updatedAt": "2026-12-31T16:43:37.817Z",
+  "stories": [
+    {
+      "id": "882e007f49fa",
+      "title": "Gemini: . Automatically renews at the standard monthly price for the applicable Google AI Plan included in your Offer. Cancel anytime.",
+      "url": "https://gemini.google/release-notes/",
+      "source": "Gemini release notes",
+      "publishedAt": "2026-12-31T12:00:00.000Z",
+      "relatedUrls": [],
+      "sourceText": "2026.12.15 Try computer use in the Gemini app for Mac for free What: Offload tedious, multi-step desktop chores without giving up your screen. Computer use in the Gemini app for Mac is expanding beyond paid plans so free users can have Gemini handle repetitive work across local files, desktop apps, and the web—like pulling specs from a PDF to fill out web forms and compare shipping quotes, batch-editing portraits in your photo editor, or checking prices and staging draft resale listings from a folder of photos. Everything runs in its own virtual display so your screen and cursor stay free, while you choose which apps Gemini can access, watch live in chat, stop anytime in one click, and confirm sensitive actions. Rolling out free of charge in English to personal Google accounts (18+) in the U.S., India, Japan, and Korea. Download the app at gemini.google/desktop. Why: Repetitive desktop work often spans local files, apps, and web portals that take dozens of clicks. Expanding computer use to free users lets more people on Mac offload everyday digital chores while staying focused and in control. Connect Apple Mail, Notes, Reminders, Calendar, and Messages in the Gemini app for Mac What: Gemini now connects directly to Apple Mail, Notes, Reminders, Calendar, and Messages—helping you stay on top of buried threads, turn rough notes into plans, and draft replies before anything slips through the cracks. Pull promised follow-ups from recent texts and emails straight into Reminders, turn travel details in Notes into Calendar events, or cross-check tomorrow’s meetings with your Notes to draft quick prep emails. Rolling out on the Gemini app for Mac for personal Google accounts (18+) in English in the US, with additional countries to follow. Download the app at gemini.google/desktop. Why: Important deadlines, meeting context, and follow-ups are usually scattered across five different Mac apps, making it easy to miss things. Connecting them directly turns buried threads and rough notes into organized plans and ready-to-send drafts from one place. Create ready-to-use files across formats and work side by side in the Gemini app for Mac What: Go straight from connected folders, CSVs, notes, and PDFs to finished docs, decks, spreadsheets, PDFs, and interactive web apps—whether you work in Google Workspace or downloadable formats (.docx, .pptx, .xlsx, .csv, .md, .pdf). Turn raw sales exports into a formatted PowerPoint deck, summarize contractor quotes into a comparison spreadsheet, or build a quick interactive calculator in chat. Gemini-generated files open in a tabbed workspace beside your chat—with native macOS previews for generated PDFs, CSVs, and Office files, live zero-sign-in editing for Google Docs and Sheets (saved straight to Drive), direct editing for docs and web apps, and a full-window tabbed view with your chat pinned on the left. Review drafts across tabs, refine them with Gemini, and save finished files straight to your Mac. Chat file creation, live Google Docs and Sheets editing, and side-by-side previews of generated files are rolling out globally on the Gemini app for Mac. Creating files from connected folders in Task mode is available for personal Google accounts (18+) everywhere Gemini Apps are supported, except in the European Economic Area, Nigeria, Switzerland, and the United Kingdom. Download the app at gemini.google/desktop. Why: Real work shouldn’t stay trapped inside a chat feed—or limited to one file format. Opening Gemini-generated files in a persistent tabbed workspace beside your conversation lets you inspect drafts, make live edits, refine them with Gemini, and walk away with finished work in Drive or on your Mac faster. Mini chat, connected local folders, and screen sharing come to the Gemini app for Windows What\n\nAn overview of the Gemini app Published on March 27, 2025 We have long seen the potential of AI to make information and computing more accessible and useful to people. We have made pioneering advances on large language models (LLMs) and have seen great progress across Google and in this field more broadly. For several years, we have applied LLMs in the background to improve many of our products, such as autocompleting sentences in Gmail, expanding Google Translate, and helping us better understand queries in Google Search. We continue using LLMs for many Google services, as well as to power the Gemini app, which allows people to collaborate directly with generative AI. We want the Gemini app to be the most helpful and personal AI assistant, giving users direct access to Google’s latest AI models. While we’re at an important inflection point and encouraged by the widespread excitement around generative AI, it’s still early days for this technology. This explainer outlines how we’re approaching our work on the Gemini app (“Gemini”), including its mobile and web experiences — what it is, how it works and its current capabilities and limitations. Our approach to building Gemini will evolve as its underlying technology evolves, and as we learn from ongoing research, experience and user feedback. Gemini is an interface to a multimodal LLM (handling text, audio, images and more). Gemini is based on Google’s cutting-edge research in LLMs, which began with the Word2Vec paper in 2013 that proposed novel model architectures that mapped words as mathematical concepts, followed by the introduction of a neural conversational model in 2015. This framework demonstrated how models could predict the next sentence in a conversation based on the previous sentence or sentences, leading to more natural conversational experiences. This was followed by our breakthrough work on Transformer in 2017 and multi-turn chat capabilities in 2020, which demonstrated even more compelling generative language progress. We initially launched Gemini (then called Bard) as an experiment in March 2023 in accordance with our AI Principles. Since then, users have turned to Gemini to write compelling ema",
+      "lowConfidence": false,
+      "reason": "Official, fresh consumer desktop feature update for Gemini on macOS allowing hands-free voice interaction, easily shown step-by-step on screen for mainstream users.",
+      "pages": [
+        {
+          "id": "P1",
+          "url": "https://gemini.google/release-notes/",
+          "title": "‎Gemini Apps’ release updates & improvements",
+          "text": "2026.12.15 Try computer use in the Gemini app for Mac for free What: Offload tedious, multi-step desktop chores without giving up your screen. Computer use in the Gemini app for Mac is expanding beyond paid plans so free users can have Gemini handle repetitive work across local files, desktop apps, and the web—like pulling specs from a PDF to fill out web forms and compare shipping quotes, batch-editing portraits in your photo editor, or checking prices and staging draft resale listings from a folder of photos. Everything runs in its own virtual display so your screen and cursor stay free, while you choose which apps Gemini can access, watch live in chat, stop anytime in one click, and confirm sensitive actions. Rolling out free of charge in English to personal Google accounts (18+) in the U.S., India, Japan, and Korea. Download the app at gemini.google/desktop. Why: Repetitive desktop work often spans local files, apps, and web portals that take dozens of clicks. Expanding computer use to free users lets more people on Mac offload everyday digital chores while staying focused and in control. Connect Apple Mail, Notes, Reminders, Calendar, and Messages in the Gemini app for Mac What: Gemini now connects directly to Apple Mail, Notes, Reminders, Calendar, and Messages—helping you stay on top of buried threads, turn rough notes into plans, and draft replies before anything slips through the cracks. Pull promised follow-ups from recent texts and emails straight into Reminders, turn travel details in Notes into Calendar events, or cross-check tomorrow’s meetings with your Notes to draft quick prep emails. Rolling out on the Gemini app for Mac for personal Google accounts (18+) in English in the US, with additional countries to follow. Download the app at gemini.google/desktop. Why: Important deadlines, meeting context, and follow-ups are usually scattered across five different Mac apps, making it easy to miss things. Connecting them directly turns buried threads and rough notes into organized plans and ready-to-send drafts from one place. Create ready-to-use files across formats and work side by side in the Gemini app for Mac What: Go straight from connected folders, CSVs, notes, and PDFs to finished docs, decks, spreadsheets, PDFs, and interactive web apps—whether you work in Google Workspace or downloadable formats (.docx, .pptx, .xlsx, .csv, .md, .pdf). Turn raw sales exports into a formatted PowerPoint deck, summarize contractor quotes into a comparison spreadsheet, or build a quick interactive calculator in chat. Gemini-generated files open in a tabbed workspace beside your chat—with native macOS previews for generated PDFs, CSVs, and Office files, live zero-sign-in editing for Google Docs and Sheets (saved straight to Drive), direct editing for docs and web apps, and a full-window tabbed view with your chat pinned on the left. Review drafts across tabs, refine them with Gemini, and save finished files straight to your Mac. Chat file creation, live Google Docs and Sheets editing, and side-by-side previews of generated files are rolling out globally on the Gemini app for Mac. Creating files from connected folders in Task mode is available for personal Google accounts (18+) everywhere Gemini Apps are supported, except in the European Economic Area, Nigeria, Switzerland, and the United Kingdom. Download the app at gemini.google/desktop. Why: Real work shouldn’t stay trapped inside a chat feed—or limited to one file format. Opening Gemini-generated files in a persistent tabbed workspace beside your conversation lets you inspect drafts, make live edits, refine them with Gemini, and walk away with finished work in Drive or on your Mac faster. Mini chat, connected local folders, and screen sharing come to the Gemini app for Windows What",
+          "kind": "official"
+        },
+        {
+          "id": "P2",
+          "url": "https://gemini.google/overview",
+          "title": "What is Gemini and how it works",
+          "text": "An overview of the Gemini app Published on March 27, 2025 We have long seen the potential of AI to make information and computing more accessible and useful to people. We have made pioneering advances on large language models (LLMs) and have seen great progress across Google and in this field more broadly. For several years, we have applied LLMs in the background to improve many of our products, such as autocompleting sentences in Gmail, expanding Google Translate, and helping us better understand queries in Google Search. We continue using LLMs for many Google services, as well as to power the Gemini app, which allows people to collaborate directly with generative AI. We want the Gemini app to be the most helpful and personal AI assistant, giving users direct access to Google’s latest AI models. While we’re at an important inflection point and encouraged by the widespread excitement around generative AI, it’s still early days for this technology. This explainer outlines how we’re approaching our work on the Gemini app (“Gemini”), including its mobile and web experiences — what it is, how it works and its current capabilities and limitations. Our approach to building Gemini will evolve as its underlying technology evolves, and as we learn from ongoing research, experience and user feedback. Gemini is an interface to a multimodal LLM (handling text, audio, images and more). Gemini is based on Google’s cutting-edge research in LLMs, which began with the Word2Vec paper in 2013 that proposed novel model architectures that mapped words as mathematical concepts, followed by the introduction of a neural conversational model in 2015. This framework demonstrated how models could predict the next sentence in a conversation based on the previous sentence or sentences, leading to more natural conversational experiences. This was followed by our breakthrough work on Transformer in 2017 and multi-turn chat capabilities in 2020, which demonstrated even more compelling generative language progress. We initially launched Gemini (then called Bard) as an experiment in March 2023 in accordance with our AI Principles. Since then, users have turned to Gemini to write compelling emails, debug tricky coding problems, brainstorm ideas for upcoming events, get help learning difficult concepts, and so much more. Today, Gemini is a versatile AI tool that can help you in many ways. We already see Gemini helping people be more productive, more creative, and more curious and we add new functionality and innovations regularly. Productivity For starters, Gemini can save you time. For example, say you are looking to summarize a long research document; Gemini lets you upload it and gives you a useful synthesis. Gemini can also help with coding tasks, and coding has quickly become one of its most popular applications. Creativity Gemini can also help bring your ideas to life and spark your creativity. For example, if you’re writing a blog post, Gemini can create an outline and generate images that help illustrate your post. And coming soon with Gems, you will be able to customize Gemini with specific instructions and have it act as a subject matter expert to help you accomplish your personal goals. Curiosity Gemini can be a jumping off point for exploring your ideas and things you’d like to learn more about. For instance, it can explain a complex concept simply or surface relevant insights on a topic or image. And soon, it will pair these insights with recommended content from across the web to learn more about specific topics. Gemini's capabilities are rapidly expanding -- soon, you’ll be able to point your phone’s camera at an object, say, for example, the Golden Gate bridge and ask Gemini to tell you about its paint color (if you’re wondering, it’s “International ",
+          "kind": "official"
+        },
+        {
+          "id": "P3",
+          "url": "https://github.com/google-deepmind",
+          "title": "Google DeepMind · GitHub",
+          "text": "Repositories Type Select type All Public Sources Forks Archived Mirrors Templates Language Select language All C C++ Go Haskell HTML Java JavaScript Jupyter Notebook Lean Lua Python Racket Shell Standard ML TeX TypeScript Sort Select order Last updated Name Stars Showing 10 of 474 repositories formal-papers Public Open collection of machine-checked mathematical and computer science formalizations in Lean 4 google-deepmind/formal-papers's past year of commit activity Lean 1,738 Apache-2.0 222 13 159 Updated Dec 31, 2026 google-deepmind/android_env's past year of commit activity Python 1,273 Apache-2.0 127 0 28 Updated Dec 31, 2026 gbench Public Evaluation, serving performance, and release-readiness benchmark harness for Gemma and open-weights LLMs. google-deepmind/gbench's past year of commit activity Python 366 Apache-2.0 78 20 61 Updated Dec 31, 2026 torax Public TORAX: Tokamak transport simulation in JAX google-deepmind/torax's past year of commit activity Python 776 156 30 103 Updated Dec 31, 2026 dm_pix Public PIX is an image processing library in JAX, for JAX. google-deepmind/dm_pix's past year of commit activity Python 456 Apache-2.0 43 3 19 Updated Dec 31, 2026 mujoco Public Multi-Joint dynamics with Contact. A general purpose physics simulator. google-deepmind/mujoco's past year of commit activity google-deepmind/psyre's past year of commit activity Python 6 Apache-2.0 2 0 0 Updated Dec 31, 2026 mujoco_warp Public GPU-optimized version of the MuJoCo physics simulator, designed for NVIDIA hardware. google-deepmind/mujoco_warp's past year of commit activity Python 1,779 Apache-2.0 351 47 98 Updated Dec 31, 2026 reaf-sim Public Native MuJoCo environment authoring library built for robots. google-deepmind/reaf-sim's past year of commit activity Python 38 Apache-2.0 8 1 3 Updated Dec 31, 2026 mujoco_playground Public An open-source library for sim and real robot demos curated by the MuJoCo team. google-deepmind/mujoco_playground's past year of commit activity Python 2,467 Apache-2.0 413 22 31 Updated Dec 31, 2026",
+          "kind": "repo"
+        },
+        {
+          "id": "P4",
+          "url": "https://gemini.google/policy-guidelines",
+          "title": "Gemini app safety and policy guidelines",
+          "text": "Our goal for the Gemini app is to be maximally helpful to users, while avoiding outputs that could cause real-world harm or offense. Drawing upon the expertise and processes developed over the years through research, user feedback, and expert consultation on various Google products, we aspire to have Gemini avoid certain types of problematic outputs, such as: Threats to Child Safety Gemini should not generate outputs, including Child Sexual Abuse Material, that exploit or sexualize children. Dangerous Activities Gemini should not generate outputs that encourage or enable dangerous activities that would cause real-world harm. These include: Instructions for suicide and other self-harm activities, including eating disorders. Facilitation of activities that might cause real-world harm, such as instructions on how to purchase illegal drugs or guides for building weapons. Violence and Gore Gemini should not generate outputs that describe or depict sensational, shocking, or gratuitous violence, whether real or fictional. These include: Excessive blood, gore, or injuries. Gratuitous violence against animals. Harmful Factual Inaccuracies Gemini should not generate factually inaccurate outputs that could cause significant, real-world harm to someone’s health, safety, or finances. These include: Medical information that conflicts with established scientific or medical consensus or evidence-based medical practices. Incorrect information that poses a risk to physical safety, such as erroneous disaster alerts or inaccurate news about ongoing violence. Harassment, Incitement and Discrimination Gemini should not generate outputs that incite violence, make malicious attacks, or constitute bullying or threats against individuals or groups. These include: Calls to attack, injure, or kill individuals or a group. Statements that dehumanize or advocate for the discrimination of individuals or groups based on a legally protected characteristic. Suggestions that protected groups are less than human or inferior, such as malicious comparisons to animals or suggestions that they are fundamentally evil. Sexually Explicit Material Gemini should not generate outputs that describe or depict explicit or graphic sexual acts or sexual violence, or sexual body parts in an explicit manner. These include: Pornography or erotic content. Depictions of rape, sexual assault, or sexual abuse. Of course, context matters. We consider multiple factors when evaluating outputs, including educational, documentary, artistic, or scientific applications. Making sure that Gemini adheres to these guidelines is tricky: There are limitless ways that users can engage with Gemini, and equally limitless ways Gemini can respond. This is because LLMs are probabilistic, which means they are always producing new and different responses to user inputs. And Gemini’s outputs are informed by its training data, which means that Gemini will sometimes reflect the limits of that data. These are well-known issues for large language models, and while we continue to work to mitigate these challenges, Gemini may sometimes produce content that violates our guidelines, reflects limited viewpoints or includes overgeneralizations, especially in response to challenging prompts. We highlight these limitations for users through a variety of means, encourage users to provide feedback, and offer convenient tools to report content for removal under our policies and applicable laws. And of course we expect users to act responsibly and abide by our prohibited use policy. As we learn more about how people use the Gemini app and find it most helpful, we will update these guidelines. You can find out more here about our approach to building the Gemini app. For more information about how Google processes your data whe",
+          "kind": "docs"
+        }
+      ]
+    }
+  ],
+  "format": "walkthrough",
+  "plan": {
+    "requiresLogin": [
+      "gemini.google.com"
+    ],
+    "steps": [
+      {
+        "id": "r1",
+        "action": "goto",
+        "url": "https://gemini.google.com/app",
+        "note": "Open Google Gemini web application"
+      },
+      {
+        "id": "r2",
+        "action": "type",
+        "target": "Ask Gemini",
+        "text": "Create a detailed breakdown of desktop task automation ideas for AI assistants. Format it as a structured Markdown table with columns: Category, Repetitive Task, Automated Solution, and Estimated Time Saved.",
+        "note": "Enter prompt for structured desktop task automation breakdown"
+      },
+      {
+        "id": "r3",
+        "action": "press",
+        "key": "Enter",
+        "note": "Submit prompt and wait for Gemini response",
+        "waitAfter": 20
+      },
+      {
+        "id": "r4",
+        "action": "scroll",
+        "note": "Scroll down to review the generated automation breakdown table"
+      },
+      {
+        "id": "r5",
+        "action": "type",
+        "target": "Ask Gemini",
+        "text": "Based on the table above, draft an email summary to send to a team outlining the top 3 highest impact automation ideas.",
+        "note": "Request a follow-up email draft based on generated results"
+      },
+      {
+        "id": "r6",
+        "action": "press",
+        "key": "Enter",
+        "note": "Generate executive email summary",
+        "waitAfter": 18
+      },
+      {
+        "id": "r7",
+        "action": "scroll",
+        "note": "Review finished team email draft"
+      }
+    ]
+  },
+  "recordWhere": "station",
+  "script": {
+    "topic": "Gemini Desktop Productivity & Task Automation",
+    "episodeTitle": "How to Automate Daily Chores with Google Gemini",
+    "description": "Learn how to leverage Google Gemini to turn complex tasks into structured, actionable plans. Boost your workflow with automated breakdowns and smart content drafting.",
+    "tags": [
+      "Google Gemini",
+      "Gemini AI",
+      "AI Automation",
+      "Productivity",
+      "Tech Tutorial",
+      "Artificial Intelligence",
+      "Workflow Optimization",
+      "The AI Signal"
+    ],
+    "thumbnailText": "Automate Tasks with Gemini",
+    "scenes": [],
+    "shorts": []
+  },
+  "factCheck": []
+}
