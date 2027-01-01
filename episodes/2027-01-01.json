@@ -1,0 +1,134 @@
+{
+  "id": "2027-01-01",
+  "date": "2027-01-01",
+  "status": "awaiting_recording",
+  "createdAt": "2027-01-01T16:59:11.415Z",
+  "updatedAt": "2027-01-01T16:59:11.415Z",
+  "stories": [
+    {
+      "id": "d4783cfc3bce",
+      "title": "yasirnoori/unslop-dashboard: A Claude skill that turns a vibecoded dashboard into one that looks designed.",
+      "url": "https://github.com/yasirnoori/unslop-dashboard",
+      "source": "GitHub trending",
+      "publishedAt": "2026-12-31T07:01:02Z",
+      "relatedUrls": [],
+      "sourceText": "A Claude skill that turns a vibecoded dashboard into one that looks designed. I designed the Fintrack dashboard in Figma, then turned its rules into a skill: the spacing, colors, icons, type, cards and small charts. Give Claude your AI-made screen and it applies the same thinking to it. Before After What it does It fixes one layer at a time, in this order: Space. One scale, one idea per card. Color. White surfaces, thin lines, one blue button. Color only where it means something. Icons. One set, one stroke. Type. Big numbers, quiet labels. Charts and details. Small charts, drawn from your real data. It also lists your content first and checks it at the end, so names, numbers and dates stay the same. Install Claude Code git clone https://github.com/yasirnoori/unslop-dashboard.git mkdir -p ~/.claude/skills cp -r unslop-dashboard/unslop-dashboard ~/.claude/skills/ Claude app: zip the inner unslop-dashboard folder and upload it where you manage your skills. Use it Share your code, a screenshot or a Figma frame and say: Unslop this dashboard. Redesign this admin panel with the unslop-dashboard skill. Keep all the data. Example on another product The skill is not only for finance. This is a delivery dashboard, made with the same files. Open examples/before.html and examples/after.html. Before After What is inside unslop-dashboard/ ├── SKILL.md the method, step by step ├── references/components.md every component and why it looks that way └── assets/ ├── unslop.css colors, type, spacing and ready components └── charts.js three small charts, no dependencies Good to know Works best for product screens: dashboards, admin panels, boards. Not for marketing pages. Have a brand color? The skill keeps it and uses it in place of the blue. Fonts are Geist and Inter. Icons are the free Hugeicons set. All free to use. Some status colors are a little darker than in my Figma file, so small text is easier to read. Credits Designed by Yasir Noori. MIT license. Have a project in mind? Book a 15-minute call\n\nSkip to content PlatformGitHubRepository hosting, code review, and collaborationCopilotAI coding agent for tasks, projects, and automated workBuild & ShipActionsCI/CD and automationCode QualityQuality analysis, fixes, and enforcementCodespacesCloud development environmentsSecureCode SecurityVulnerability detection and remediationSecret ProtectionSecret scanning and leak preventionBuildBuild with CopilotCustomize CopilotIntegrationsChangelogChangelogYour source for the latest features, improvements, and fixes across GitHub products, all in one place.Add-onsGitHub Advanced SecurityEnterprise-grade code securityCopilot for businessEnterprise-grade AI featuresPremium SupportEnterprise-grade 24/7 supportPricing yasirnooriunslop-dashboardCodeIssuesPull requestsActionsProjectsSecurity and qualityInsights Folders and filesNameNameLast commit messageLast commit dateparent directory..after.htmlafter.htmlbefore.htmlbefore.html\n\nA Claude skill that turns a vibecoded dashboard into one that looks designed. I designed the Fintrack dashboard in Figma, then turned its rules into a skill: the spacing, colors, icons, type, cards and small charts. Give Claude your AI-made screen and it applies the same thinking to it. Before After What it does It fixes one layer at a time, in this order: Space. One scale, one idea per card. Color. White surfaces, thin lines, one blue button. Color only where it means something. Icons. One set, one stroke. Type. Big numbers, quiet labels. Charts and details. Small charts, drawn from your real data. It also lists your content first and checks it at the end, so names, numbers and dates stay the same. Install Claude Code git clone https://github.com/yasirnoori/unslop-dashboard.git mkdir -p ~/.claude/skills cp -r unslop-dashboard/unslop-dashboard ~/.claude/skills/ Claude app: zip the inner unslop-dashboard folder and upload it where you manage your skills. Use it Share your code, a screenshot or a Figma frame and say: Unslop this dashboard. Redesign this admin panel with the unslop-dashboard skill. Keep all the data. Example on another product The skill is not only for finance. This is a delivery dashboard, made with the same files. Open examples/before.html and examples/after.html. Before After What is inside unslop-dashboard/ ├── SKILL.md the method, step by step ├── references/components.md every component and why it looks that way └── assets/ ├── unslop.css colors, type, spacing and ready components └── charts.js three small charts, no dependencies Good to know Works best for product screens: dashboards, admin panels, boards. Not for marketing pages. Have a brand color? The skill keeps it and uses it in place of the blue. Fonts are Geist and Inter. Icons are the free Hugeicons set. All free to use. Some status colors are a little darker than in my Figma file, so small text is easier to read. Credits Designed by Yasir Noori. MIT license. Have a project in mind? Book a 15-minute call\n\nunslop-dashboard/examples/before.html at main · yasirnoori/unslop-dashboard · GitHub Skip to content Navigation Menu Sign in Products Platform GitHub Repository hosting, code review, and collaboration Copilot AI coding agent for tasks, projects, and automated work Build & Ship Actions CI/CD and automation Code Quality Quality analysis, fixes, and enforcement Codespaces Cloud development environments Secure Code Security Vulnerability detection and remediation Secret Protection Secret scanning and leak prevention All Features Developers Learn Documentation Training Certifications Build Build with Copilot Customize Copilot Integrations Explore Trending repos GitHub Sponsors Developer articles Changelog Changelog Your source for the latest features, improvements, and fixes across GitHub products, all in one place. Businesses By Stage Enterprises Small and medium teams Startups Nonprofits By Industry Healthcare Financial services Manufacturing Government See all industries Evaluate GitHub Why GitHub Customer Stories Bus",
+      "lowConfidence": false,
+      "reason": "Perfect practical 'how to' for everyday vibe-coders and creators: shows screen-by-screen how to install this Claude skill to immediately transform ugly, amateur dashboards into clean, polished designs without writing complex CSS.",
+      "pages": [
+        {
+          "id": "P1",
+          "url": "https://github.com/yasirnoori/unslop-dashboard",
+          "title": "GitHub - yasirnoori/unslop-dashboard: A Claude skill that turns a vibecoded dashboard into one that looks designed. · GitHub",
+          "text": "A Claude skill that turns a vibecoded dashboard into one that looks designed. I designed the Fintrack dashboard in Figma, then turned its rules into a skill: the spacing, colors, icons, type, cards and small charts. Give Claude your AI-made screen and it applies the same thinking to it. Before After What it does It fixes one layer at a time, in this order: Space. One scale, one idea per card. Color. White surfaces, thin lines, one blue button. Color only where it means something. Icons. One set, one stroke. Type. Big numbers, quiet labels. Charts and details. Small charts, drawn from your real data. It also lists your content first and checks it at the end, so names, numbers and dates stay the same. Install Claude Code git clone https://github.com/yasirnoori/unslop-dashboard.git mkdir -p ~/.claude/skills cp -r unslop-dashboard/unslop-dashboard ~/.claude/skills/ Claude app: zip the inner unslop-dashboard folder and upload it where you manage your skills. Use it Share your code, a screenshot or a Figma frame and say: Unslop this dashboard. Redesign this admin panel with the unslop-dashboard skill. Keep all the data. Example on another product The skill is not only for finance. This is a delivery dashboard, made with the same files. Open examples/before.html and examples/after.html. Before After What is inside unslop-dashboard/ ├── SKILL.md the method, step by step ├── references/components.md every component and why it looks that way └── assets/ ├── unslop.css colors, type, spacing and ready components └── charts.js three small charts, no dependencies Good to know Works best for product screens: dashboards, admin panels, boards. Not for marketing pages. Have a brand color? The skill keeps it and uses it in place of the blue. Fonts are Geist and Inter. Icons are the free Hugeicons set. All free to use. Some status colors are a little darker than in my Figma file, so small text is easier to read. Credits Designed by Yasir Noori. MIT license. Have a project in mind? Book a 15-minute call",
+          "kind": "repo"
+        },
+        {
+          "id": "P2",
+          "url": "https://github.com/yasirnoori/unslop-dashboard/tree/main/examples",
+          "title": "unslop-dashboard/examples at main · yasirnoori/unslop-dashboard · GitHub",
+          "text": "Skip to content PlatformGitHubRepository hosting, code review, and collaborationCopilotAI coding agent for tasks, projects, and automated workBuild & ShipActionsCI/CD and automationCode QualityQuality analysis, fixes, and enforcementCodespacesCloud development environmentsSecureCode SecurityVulnerability detection and remediationSecret ProtectionSecret scanning and leak preventionBuildBuild with CopilotCustomize CopilotIntegrationsChangelogChangelogYour source for the latest features, improvements, and fixes across GitHub products, all in one place.Add-onsGitHub Advanced SecurityEnterprise-grade code securityCopilot for businessEnterprise-grade AI featuresPremium SupportEnterprise-grade 24/7 supportPricing yasirnooriunslop-dashboardCodeIssuesPull requestsActionsProjectsSecurity and qualityInsights Folders and filesNameNameLast commit messageLast commit dateparent directory..after.htmlafter.htmlbefore.htmlbefore.html",
+          "kind": "docs"
+        },
+        {
+          "id": "P3",
+          "url": "https://github.com/yasirnoori/unslop-dashboard/blob/main/README.md",
+          "title": "unslop-dashboard/README.md at main · yasirnoori/unslop-dashboard · GitHub",
+          "text": "A Claude skill that turns a vibecoded dashboard into one that looks designed. I designed the Fintrack dashboard in Figma, then turned its rules into a skill: the spacing, colors, icons, type, cards and small charts. Give Claude your AI-made screen and it applies the same thinking to it. Before After What it does It fixes one layer at a time, in this order: Space. One scale, one idea per card. Color. White surfaces, thin lines, one blue button. Color only where it means something. Icons. One set, one stroke. Type. Big numbers, quiet labels. Charts and details. Small charts, drawn from your real data. It also lists your content first and checks it at the end, so names, numbers and dates stay the same. Install Claude Code git clone https://github.com/yasirnoori/unslop-dashboard.git mkdir -p ~/.claude/skills cp -r unslop-dashboard/unslop-dashboard ~/.claude/skills/ Claude app: zip the inner unslop-dashboard folder and upload it where you manage your skills. Use it Share your code, a screenshot or a Figma frame and say: Unslop this dashboard. Redesign this admin panel with the unslop-dashboard skill. Keep all the data. Example on another product The skill is not only for finance. This is a delivery dashboard, made with the same files. Open examples/before.html and examples/after.html. Before After What is inside unslop-dashboard/ ├── SKILL.md the method, step by step ├── references/components.md every component and why it looks that way └── assets/ ├── unslop.css colors, type, spacing and ready components └── charts.js three small charts, no dependencies Good to know Works best for product screens: dashboards, admin panels, boards. Not for marketing pages. Have a brand color? The skill keeps it and uses it in place of the blue. Fonts are Geist and Inter. Icons are the free Hugeicons set. All free to use. Some status colors are a little darker than in my Figma file, so small text is easier to read. Credits Designed by Yasir Noori. MIT license. Have a project in mind? Book a 15-minute call",
+          "kind": "docs"
+        },
+        {
+          "id": "P4",
+          "url": "https://github.com/yasirnoori/unslop-dashboard/blob/main/examples/before.html",
+          "title": "unslop-dashboard/examples/before.html at main · yasirnoori/unslop-dashboard · GitHub",
+          "text": "unslop-dashboard/examples/before.html at main · yasirnoori/unslop-dashboard · GitHub Skip to content Navigation Menu Sign in Products Platform GitHub Repository hosting, code review, and collaboration Copilot AI coding agent for tasks, projects, and automated work Build & Ship Actions CI/CD and automation Code Quality Quality analysis, fixes, and enforcement Codespaces Cloud development environments Secure Code Security Vulnerability detection and remediation Secret Protection Secret scanning and leak prevention All Features Developers Learn Documentation Training Certifications Build Build with Copilot Customize Copilot Integrations Explore Trending repos GitHub Sponsors Developer articles Changelog Changelog Your source for the latest features, improvements, and fixes across GitHub products, all in one place. Businesses By Stage Enterprises Small and medium teams Startups Nonprofits By Industry Healthcare Financial services Manufacturing Government See all industries Evaluate GitHub Why GitHub Customer Stories Business insights Trust Center Add-ons GitHub Advanced Security Enterprise-grade code security Copilot for business Enterprise-grade AI features Premium Support Enterprise-grade 24/7 support Resources Learn & Connect Documentation Resource center Blog Events & webinars Community Forum Customer Stories Integrations Support Customer support Training GitHub Status Company About Partners Changelog GitHub Universe GitHub Universe The event for developers, by developers — talks, workshops, and what’s next for GitHub. Pricing Search / Sign in Sign up Appearance settings You signed in with another tab or window. Reload to refresh your session. You signed out in another tab or window. Reload to refresh your session. You switched accounts on another tab or window. Reload to refresh your session. Dismiss alert {{ message }} yasirnoori unslop-dashboard Repository navigation Code Issues Pull requests Actions Projects Security and quality Insights More items Files Expand file tree main Breadcrumbs unslop-dashboard / examples / before.html Copy path Blame More file actions Blame More file actions Latest commit History History History 8 lines (8 loc) · 3.54 KB main Breadcrumbs unslop-dashboard / examples / before.html Copy path Top File metadata and controls Code Blame 8 lines (8 loc) · 3.54 KB Raw Copy raw file Download raw file Open symbols panel Edit and raw actions 1 2 3 4 5 6 7 8 <!doctype html > < html lang =\" en \" > < head > < meta charset =\" utf-8 \" > < meta name =\" viewport \" content =\" width=device-width \" > < title > ShipFlow Dashboard </ title > < style > body { margin : 0 ; font-family : Inter , system-ui , sans-serif ; background : # f3f4f6 ; color : # 1f2937 } . wrap { display : flex } . sb { width : 230 px ; background : # 1e1b4b ; color : # c7d2fe ; min-height : 100 vh ; padding : 22 px } . sb h2 { color : # fff } . sb a { display : block ; padding : 11 px ; margin : 5 px 0 ; border-radius : 12 px ; color : # c7d2fe ; text-decoration : none } . sb a . on { background : linear-gradient ( 90 deg , # 6366f1 , # a855f7 ) ; color : # fff } . m { flex : 1 ; padding : 29 px } . hd { display : flex ; justify-content : space-between ; align-items : center } . btn { background : linear-gradient ( 90 deg , # 6366f1 , # a855f7 ) ; color : # fff ; border : 0 ; border-radius : 999 px ; padding : 13 px 21 px ; box-shadow : 0 10 px 25 px # a855f766 ; margin-left : 9 px } . g { display : grid ; grid-template-columns : repeat ( 4 , 1 fr ) ; gap : 19 px ; margin : 27 px 0 } . c { background : # fff ; border-radius : 20 px ; padding : 23 px ; box-shadow : 0 10 px 30 px # 0002 } . c b { font-size : 22 px } . k { display : grid ; grid-template-columns : repeat ( 3 , 1 fr ) ; gap : 23 px } . i { border-left : 5 px solid # a855f7 ; background : ",
+          "kind": "docs"
+        }
+      ]
+    }
+  ],
+  "format": "walkthrough",
+  "plan": {
+    "requiresLogin": [
+      "claude.ai"
+    ],
+    "steps": [
+      {
+        "id": "r1",
+        "action": "goto",
+        "url": "https://github.com/yasirnoori/unslop-dashboard",
+        "note": "Open the unslop-dashboard repository on GitHub"
+      },
+      {
+        "id": "r2",
+        "action": "scroll",
+        "target": "What it does",
+        "note": "Scroll to see how the skill cleans up UI layout, colors, and components"
+      },
+      {
+        "id": "r3",
+        "action": "scroll",
+        "target": "Install",
+        "note": "Review installation commands for Claude Code and Claude app"
+      },
+      {
+        "id": "r4",
+        "action": "scroll",
+        "target": "Use it",
+        "note": "Check the recommended prompt syntax for redesigning dashboards"
+      },
+      {
+        "id": "r5",
+        "action": "click",
+        "target": "examples",
+        "note": "Open the examples folder to view sample dashboard code"
+      },
+      {
+        "id": "r6",
+        "action": "click",
+        "target": "before.html",
+        "note": "Examine the unstyled 'before' HTML sample"
+      },
+      {
+        "id": "r7",
+        "action": "goto",
+        "url": "https://claude.ai/new",
+        "note": "Open a fresh chat session in Claude"
+      },
+      {
+        "id": "r8",
+        "action": "type",
+        "target": "Message Claude",
+        "text": "Redesign this admin panel code using the unslop-dashboard skill. Keep all the data, fix the spacing, white surfaces, single stroke icons, and typography.",
+        "note": "Prompt Claude to apply the unslop-dashboard skill rules to your layout"
+      },
+      {
+        "id": "r9",
+        "action": "press",
+        "key": "Enter",
+        "note": "Submit the request and watch Claude output the redesigned dashboard code",
+        "waitAfter": 20
+      }
+    ]
+  },
+  "recordWhere": "station",
+  "script": {
+    "topic": "yasirnoori/unslop-dashboard",
+    "episodeTitle": "How to Turn Ugly Vibecoded UIs into Sleek Dashboards with Claude",
+    "description": "Learn how to use the unslop-dashboard Claude skill to redesign cluttered AI-generated user interfaces. Follow along to install the skill and transform raw code into clean, production-ready dashboard designs.",
+    "tags": [
+      "Claude",
+      "Claude AI",
+      "Claude Skills",
+      "unslop-dashboard",
+      "UI Design",
+      "Vibecoding",
+      "Frontend Development",
+      "AI Coding"
+    ],
+    "thumbnailText": "Unslop Your AI Dashboards",
+    "scenes": [],
+    "shorts": []
+  },
+  "factCheck": []
+}

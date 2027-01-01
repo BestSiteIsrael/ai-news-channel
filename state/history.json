@@ -1,11 +1,6 @@
 {
   "covered": [
     {
-      "url": "https://blog.google/innovation-and-ai/technology/developers-tools/google-ai-ultra-eligible-coding-agents",
-      "title": "Try your Google AI Ultra plan in eligible coding agents",
-      "date": "2026-12-10"
-    },
-    {
       "url": "https://blog.google/innovation-and-ai/technology/ai/playground-expansion",
       "title": "Playground is expanding to more countries and languages around the world.",
       "date": "2026-12-11"
@@ -144,6 +139,11 @@
       "url": "https://gemini.google/release-notes/",
       "title": "Gemini: . Automatically renews at the standard monthly price for the applicable Google AI Plan included in your Offer. Cancel anytime.",
       "date": "2026-12-31"
+    },
+    {
+      "url": "https://github.com/yasirnoori/unslop-dashboard",
+      "title": "yasirnoori/unslop-dashboard: A Claude skill that turns a vibecoded dashboard into one that looks designed.",
+      "date": "2027-01-01"
     }
   ]
 }
